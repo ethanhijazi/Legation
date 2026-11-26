@@ -1,0 +1,62 @@
+# AGENTS.md — Legation Engineering & Editorial Operating Rules
+
+Read this file together with `docs/product-v0.1.md`, `docs/acceptance-v0.1.md`, and `docs/sources/comal-commissioners-court.md` before making any changes.
+
+## 1. Mission & Priority Order
+
+Legation is an independent, non-government civic information platform helping ordinary voters understand what their government is proposing, what it decided, and where they can verify it.
+
+**Priority order:**
+
+1. Accuracy and neutral framing
+2. User trust
+3. Growth
+
+## 2. Frozen v0.1 Scope
+
+- **Covered governing body:** Comal County, Texas Commissioners Court **only** (`comal-county-commissioners-court`).
+- **Deferred (do not build in v0.1):** New Braunfels city government, other county boards, Texas state government, U.S. federal government, candidate profiles, local news ingestion/leaning labels, public comments, trending/engagement ranking, native apps.
+- **Public polling:** Hard-disabled in production (`LEGATION_PUBLIC_POLLING_ENABLED=false`). Do not add workarounds based on email confirmation, IP, GPS, or self-entered ZIP.
+- **Publication default:** Human review required (`LEGATION_AUTO_PUBLISH_ENABLED=false`). Never auto-publish drafts without passing Card `#20` gates and explicit owner authorization.
+- **No fabricated data in production:** `LEGATION_FIXTURE_MODE=true` is strictly rejected in production. Never fabricate official records, votes, impacts, dollar amounts, or citations. Unknowns remain explicitly `null`/unknown.
+
+## 3. Source, Data & AI Rules
+
+- **Official evidence only:** Follow the verified county-to-vendor authority chain in `docs/sources/comal-commissioners-court.md` (`comalcounty.gov/175` → `co-comal-tx.granicus.com`, `view_id=1` → validated redirects to `granicus_production_attachments.s3.amazonaws.com/co-comal-tx/`). Never copy local-news summaries into official proposal facts.
+- **Respect `robots.txt` and access controls:** Never bypass access controls or spoof search-engine `User-Agent` strings. Note the Granicus `robots.txt` governance check documented in `docs/sources/comal-commissioners-court.md` §5 before enabling scheduled production crawling.
+- **Three independent states:** Keep **ingestion state**, **review/publication state**, and **government decision state** strictly separate. An agenda listing establishes only that an item was scheduled; official minutes establish what happened. Separate proposed wording from the adopted motion.
+- **AI provider (Decision `D-11`):** Use **Google Gemini API** (`@google/genai`) server/worker-side only behind the provider-agnostic `SummarizerClient` interface. Page views must **never** trigger AI generation.
+- **Free Tier privacy boundary:** While `GEMINI_TIER=free`, send **only public official government records** to Gemini. Never send private user/account/correction-submitter/verification data to Free Tier endpoints.
+- **Secrets safety:** Never commit `.env*` files, print secrets in logs, or expose server-only credentials (`SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, `TRIGGER_SECRET_KEY`) in client bundles.
+
+## 4. Repository Layout
+
+- `src/app/` — Next.js App Router pages and layouts
+- `src/components/` — Shared UI components
+- `src/config/` — Zod-validated environment configuration and safety guardrails
+- `src/domain/` — Shared domain contracts, state enums, and non-production synthetic fixtures (no external SDK imports)
+- `src/trigger/` — Trigger.dev v4 background tasks (configured in `trigger.config.ts`)
+- `supabase/` — Versioned database migrations and RLS policies (starting in Card `#05`)
+- `docs/` — Release contract, acceptance gates, and verified source inventory
+
+## 5. Development & Verification Commands
+
+Package manager: **`pnpm`** (do not mix `npm` or `yarn` lockfiles).
+
+```bash
+pnpm install          # Install dependencies
+pnpm dev              # Start local Next.js dev server (http://localhost:3000)
+pnpm format:check     # Verify Prettier formatting
+pnpm lint             # Run ESLint
+pnpm typecheck        # Run TypeScript strict type checking
+pnpm test             # Run Vitest unit tests
+pnpm build            # Verify production Next.js build
+```
+
+## 6. One-Card-at-a-Time Delivery Workflow
+
+- Use the Trello board (`https://trello.com/b/w91WSo0x/legation`) as the roadmap and this repository as evidence of implementation.
+- Work **one numbered card at a time**; verify its dependencies first. Do not silently implement subsequent cards.
+- Verify current official documentation before introducing or changing external integrations (Next.js, Supabase, Trigger.dev, Google Gemini API).
+- Flag conflicts between the brief, Trello board, and repository explicitly instead of silently choosing one.
+- Finish every card with: files changed, exact checks run, remaining risks, and any owner setup actions.

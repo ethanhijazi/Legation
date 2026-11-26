@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Legation — How Local Government Records Become Clear</title>
+    <meta
+      name="description"
+      content="An interactive guide to how Legation turns official Comal County Commissioners Court agendas and minutes into clear, citation-backed explanations."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <!-- Minimal Editorial Header -->
+    <header class="site-header" id="siteHeader">
+      <div class="container header-inner">
+        <a href="#top" class="brand" aria-label="Legation Home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 20 20" fill="none">
+              <path
+                d="M4 16.5H16M5.5 14V7.5M10 14V7.5M14.5 14V7.5M3.5 7.5L10 3.5L16.5 7.5H3.5Z"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+          <span class="brand-name">Legation</span>
+          <span class="brand-tag">Comal County Pilot</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Primary">
+          <a href="#how-it-works">How it works</a>
+          <a href="#inside-legation">Inside an item</a>
+          <a href="#safeguards">Safeguards</a>
+          <a href="#coverage">Coverage</a>
+          <a href="#inside-legation" class="nav-cta">Try the preview</a>
+        </nav>
+      </div>
+      <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+    </header>
+
+    <main id="top">
+      <!-- Hero -->
+      <section class="hero">
+        <div class="container hero-grid">
+          <div data-reveal>
+            <div class="eyebrow">
+              <span class="eyebrow-dot" aria-hidden="true"></span>
+              Independent Civic Information · Comal County, TX
+            </div>
+            <h1 class="hero-title">
+              See what your county <em>proposed</em>, what it <em>decided</em>, and where to verify
+              it.
+            </h1>
+            <p class="hero-sub">
+              Legation translates official Comal County Commissioners Court agendas and County Clerk
+              minutes into plain-English pages—where every single claim links directly back to the
+              primary record.
+            </p>
+            <div class="hero-actions">
+              <a href="#how-it-works" class="btn btn-primary">
+                Follow an item step by step
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path
+                    d="M8 3.25V12.75M8 12.75L4 8.75M8 12.75L12 8.75"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </a>
+              <a href="#inside-legation" class="btn btn-secondary">Explore interactive preview</a>
+            </div>
+
+            <div class="hero-footnotes">
+              <span>
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path
+                    d="M3 8.5L6.5 12L13 4.5"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                No account required to read
+              </span>
+              <span>
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path
+                    d="M3 8.5L6.5 12L13 4.5"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                Human-reviewed before publishing
+              </span>
+              <span>
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path
+                    d="M3 8.5L6.5 12L13 4.5"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                Non-government &amp; independent
+              </span>
+            </div>
+          </div>
+
+          <!-- Layered Document-to-Clarity Visual -->
+          <div class="hero-visual" data-reveal data-reveal-delay="1">
+            <div class="doc-stack" id="heroParallax">
+              <div class="raw-record-card">
+                <div class="raw-record-meta">
+                  <span>OFFICIAL AGENDA PDF · ITEM 1</span>
+                  <span>clip_id=1332 · p. 1</span>
+                </div>
+                <p class="raw-record-quote">
+                  &ldquo;9:00 AM SPECIAL AGENDA — 1.
+                  <mark>Canvass results of the November 3, 2026 General Election.</mark>
+                  (Comal County Commissioners Court · Nov 17, 2026)&rdquo;
+                </p>
+              </div>
+
+              <div class="connector-stem" aria-hidden="true">
+                <span class="connector-line"></span>
+                <span>ARCHIVED · RECONCILED WITH CLERK MINUTES · HUMAN APPROVED</span>
+              </div>
+
+              <article class="clarity-card" aria-label="Sample Legation summary card">
+                <div class="clarity-card-head">
+                  <span class="badge badge-pine">Approved · Unanimous &ldquo;AYE&rdquo;</span>
+                  <span class="badge badge-neutral">Actionable Proposal</span>
+                </div>
+                <h2>Official Canvass of the Nov. 3, 2026 General Election</h2>
+                <p>
+                  Commissioners met in special session to formally review and certify Comal
+                  County&rsquo;s November 3 election totals <span class="cite-pill">1</span>. The
+                  Court adopted the official canvass unanimously on a motion by Commissioner Kevin
+                  Webb, seconded by Commissioner Doug Leecock <span class="cite-pill">2</span>.
+                </p>
+                <div class="clarity-split">
+                  <div class="clarity-box">
+                    <span class="clarity-box-label">Scheduled on Agenda</span>
+                    <span class="clarity-box-val">Canvass Nov. 3, 2026 General Election results</span>
+                  </div>
+                  <div class="clarity-box">
+                    <span class="clarity-box-label">Adopted in Minutes</span>
+                    <span class="clarity-box-val">Motion carried unanimously · Clerk attested</span>
+                  </div>
+                </div>
+                <div class="clarity-footer">
+                  <span>2 cited official records</span>
+                  <span>Updated from Granicus · Nov 2026</span>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 1: Why Legation Exists -->
+      <section class="section section-alt">
+        <div class="container">
+          <div class="contrast-header" data-reveal>
+            <div class="eyebrow">
+              <span class="eyebrow-dot" aria-hidden="true"></span>
+              Why it exists
+            </div>
+            <h2 class="section-heading">
+              Public records are online, yet still <em>hard to follow</em>.
+            </h2>
+            <p class="section-lead">
+              Most residents don&rsquo;t have hours every Thursday morning to dig through multi-page
+              PDFs and match them against minutes approved weeks later. Legation closes that gap
+              without adding spin.
+            </p>
+          </div>
+
+          <div class="contrast-grid">
+            <div class="contrast-panel" data-reveal>
+              <div class="contrast-kicker">Without Legation · Raw County Portal</div>
+              <h3>Scattered PDFs, delayed outcomes, and jargon</h3>
+              <ul class="contrast-list">
+                <li>
+                  <span class="list-marker" aria-hidden="true">1</span>
+                  <span>
+                    <strong>Agendas and votes live apart.</strong> An agenda PDF only says an item
+                    was scheduled; learning what passed means hunting for separate County Clerk
+                    minutes 2–4 weeks later.
+                  </span>
+                </li>
+                <li>
+                  <span class="list-marker" aria-hidden="true">2</span>
+                  <span>
+                    <strong>60+ attachments per meeting.</strong> Budget tables, contracts, and plat
+                    exhibits sit behind unlabeled links across dense multi-page files.
+                  </span>
+                </li>
+                <li>
+                  <span class="list-marker" aria-hidden="true">3</span>
+                  <span>
+                    <strong>Hard to tell what actually changed.</strong> Proposed agenda wording can
+                    be amended, deferred, or withdrawn during a vote—easy to miss at a glance.
+                  </span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="contrast-panel is-legation" data-reveal data-reveal-delay="1">
+              <div class="contrast-kicker">With Legation · Structured Civic Record</div>
+              <h3>One calm page per item, tied to primary evidence</h3>
+              <ul class="contrast-list">
+                <li>
+                  <span class="list-marker" aria-hidden="true">✓</span>
+                  <span>
+                    <strong>Proposal and outcome stay separate.</strong> Legation displays verbatim
+                    agenda wording alongside the motion actually adopted once Clerk minutes exist.
+                  </span>
+                </li>
+                <li>
+                  <span class="list-marker" aria-hidden="true">✓</span>
+                  <span>
+                    <strong>Every fact links to its exact excerpt.</strong> Click any footnote to
+                    inspect the exact page, section, and official document version behind a claim.
+                  </span>
+                </li>
+                <li>
+                  <span class="list-marker" aria-hidden="true">✓</span>
+                  <span>
+                    <strong>Unknowns stay explicit.</strong> If minutes are still pending or a
+                    dollar figure wasn&rsquo;t documented, Legation says so plainly instead of
+                    guessing.
+                  </span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Sticky Scrollytelling Walkthrough -->
+      <section class="section" id="how-it-works">
+        <div class="container">
+          <div class="scrolly-intro" data-reveal>
+            <div class="eyebrow">
+              <span class="eyebrow-dot" aria-hidden="true"></span>
+              How Legation works
+            </div>
+            <h2 class="section-heading">
+              Follow one real Comal County item from <em>official notice</em> to
+              <em>public page</em>.
+            </h2>
+            <p class="section-lead">
+              Scroll through the five stages below—or click any step—to see how Legation turns raw
+              county filings into something an ordinary resident can read and verify in two minutes.
+            </p>
+          </div>
+
+          <!-- Mobile Step Pills -->
+          <div class="scrolly-mobile-pills" role="tablist" aria-label="Walkthrough stages">
+            <button class="step-pill is-active" data-stage-trigger="1" type="button">
+              01 · Archive
+            </button>
+            <button class="step-pill" data-stage-trigger="2" type="button">02 · Reconcile</button>
+            <button class="step-pill" data-stage-trigger="3" type="button">03 · Draft</button>
+            <button class="step-pill" data-stage-trigger="4" type="button">04 · Verify</button>
+            <button class="step-pill" data-stage-trigger="5" type="button">05 · Publish</button>
+          </div>
+
+          <div class="scrolly-layout">
+            <!-- Left Column: Narrative Steps -->
+            <div class="scrolly-steps" id="scrollySteps">
+              <article class="scrolly-step is-active" data-stage="1" tabindex="0">
+                <span class="step-num">Stage 01 · Official Discovery</span>
+                <h3>Fetch from the county&rsquo;s official portal and lock a permanent copy</h3>
+                <p>
+                  Legation begins only at Comal County&rsquo;s official
+                  <span class="mono">comalcounty.gov/175</span> authority page and its linked
+                  Granicus records portal. Each agenda PDF or minutes file is saved as an immutable
+                  version with its timestamp and cryptographic fingerprint—never overwritten silently.
+                </p>
+                <div class="step-detail-note">
+                  No news articles, social posts, or third-party commentary ever enter the official
+                  record chain.
+                </div>
+              </article>
+
+              <article class="scrolly-step" data-stage="2" tabindex="0">
+                <span class="step-num">Stage 02 · Outcome Reconciliation</span>
+                <h3>Keep what was scheduled separate from what was actually decided</h3>
+                <p>
+                  Posting an agenda only means the Court plans to consider an item. When the County
+                  Clerk approves official minutes 2–4 weeks later, Legation reconciles the two
+                  records so readers can compare original agenda text against the exact adopted
+                  motion—or see clearly when minutes are still pending.
+                </p>
+                <div class="step-detail-note">
+                  Individual roll-call votes are recorded only when printed in the minutes—never
+                  inferred from attendance.
+                </div>
+              </article>
+
+              <article class="scrolly-step" data-stage="3" tabindex="0">
+                <span class="step-num">Stage 03 · Evidence-Bound Drafting</span>
+                <h3>Draft neutral plain English tethered line-by-line to official text</h3>
+                <p>
+                  Behind the scenes—never on page load—an AI drafting step helps translate formal
+                  agenda language into clear prose using strictly the supplied official excerpts.
+                  Every substantive statement must bind to a resolvable document anchor, and missing
+                  details stay marked as unknown.
+                </p>
+                <div class="step-detail-note">
+                  AI assists with drafting only; it does not decide what is true or what gets
+                  published.
+                </div>
+              </article>
+
+              <article class="scrolly-step" data-stage="4" tabindex="0">
+                <span class="step-num">Stage 04 · Validation &amp; Human Gate</span>
+                <h3>Run automated fact checks, then require a human reviewer&rsquo;s sign-off</h3>
+                <p>
+                  Deterministic checks verify that every citation resolves, dates and amounts match
+                  structured records, and the source file hasn&rsquo;t changed since drafting. Even
+                  when all automated checks pass, nothing goes live until an authorized human
+                  reviewer inspects the evidence side by side and clicks Publish.
+                </p>
+                <div class="step-detail-note">
+                  Auto-publication is OFF by default. Hard validation blockers cannot be bypassed.
+                </div>
+              </article>
+
+              <article class="scrolly-step" data-stage="5" tabindex="0">
+                <span class="step-num">Stage 05 · Transparent Publication</span>
+                <h3>Publish a fast, verifiable page anyone can read—no login needed</h3>
+                <p>
+                  Approved items appear on Home, inside the complete All Proposals directory
+                  (including routine consent items), and in the Meeting Archive. Readers can verify
+                  every footnote, bookmark items if they choose to sign in, or privately report a
+                  factual error for review and visible correction.
+                </p>
+                <div class="step-detail-note">
+                  No public comment threads, no trending algorithms, and no live polling in v0.1.
+                </div>
+              </article>
+            </div>
+
+            <!-- Right Column: Sticky Interactive Visualizer -->
+            <div class="scrolly-stage-wrap">
+              <div class="stage-frame" aria-live="polite">
+                <div class="stage-topbar">
+                  <div class="stage-topbar-left">
+                    <span id="stageLabel">STAGE 01 / 05 · IMMUTABLE ARCHIVE</span>
+                  </div>
+                  <div class="stage-indicator-dots" aria-label="Current stage">
+                    <button
+                      class="stage-dot is-active"
+                      data-stage-trigger="1"
+                      aria-label="Go to Stage 1"
+                      type="button"
+                    ></button>
+                    <button
+                      class="stage-dot"
+                      data-stage-trigger="2"
+                      aria-label="Go to Stage 2"
+                      type="button"
+                    ></button>
+                    <button
+                      class="stage-dot"
+                      data-stage-trigger="3"
+                      aria-label="Go to Stage 3"
+                      type="button"
+                    ></button>
+                    <button
+                      class="stage-dot"
+                      data-stage-trigger="4"
+                      aria-label="Go to Stage 4"
+                      type="button"
+                    ></button>
+                    <button
+                      class="stage-dot"
+                      data-stage-trigger="5"
+                      aria-label="Go to Stage 5"
+                      type="button"
+                    ></button>
+                  </div>
+                </div>
+
+                <div class="stage-canvas">
+                  <!-- Panel 1: Official Discovery & Immutable Snapshot -->
+                  <div class="stage-panel is-active" data-stage-panel="1">
+                    <div class="stage-caption">Verified Authority Chain · Comal County</div>
+                    <div class="source-chain">
+                      <div class="chain-node">
+                        <div class="chain-node-head">
+                          <span class="chain-node-title">1. County Authority Anchor</span>
+                          <span class="badge badge-neutral">Official .gov</span>
+                        </div>
+                        <div class="chain-url">
+                          https://www.comalcounty.gov/175/Agendas-Official-Minutes
+                        </div>
+                      </div>
+
+                      <div class="chain-arrow">↓ embeds official Granicus portal (view_id=1)</div>
+
+                      <div class="chain-node">
+                        <div class="chain-node-head">
+                          <span class="chain-node-title">2. Commissioners Court Portal</span>
+                          <span class="badge badge-neutral">Special Meeting</span>
+                        </div>
+                        <div class="chain-url">
+                          co-comal-tx.granicus.com/AgendaViewer.php?view_id=1&amp;clip_id=1332
+                        </div>
+                      </div>
+
+                      <div class="chain-arrow">↓ fetched &amp; locked as immutable version</div>
+
+                      <div class="chain-node is-highlighted">
+                        <div class="chain-node-head">
+                          <span class="chain-node-title">3. Immutable Document Version</span>
+                          <span class="badge badge-pine">Locked Snapshot</span>
+                        </div>
+                        <div class="hash-strip">
+                          <div class="hash-cell">
+                            <span>Meeting Date</span>
+                            <code>2026-11-17 (Special)</code>
+                          </div>
+                          <div class="hash-cell">
+                            <span>Content Fingerprint</span>
+                            <code>sha256:0e3071cf…6cf5d</code>
+                          </div>
+                          <div class="hash-cell">
+                            <span>Extracted Text</span>
+                            <code>1 page · 1,969 chars</code>
+                          </div>
+                          <div class="hash-cell">
+                            <span>Revision Policy</span>
+                            <code>Append-only history</code>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Panel 2: Agenda vs Outcome Separation -->
+                  <div class="stage-panel" data-stage-panel="2">
+                    <div class="stage-caption">Strict State Separation · Proposed vs. Decided</div>
+                    <div class="dual-track">
+                      <div class="track-card">
+                        <span class="badge badge-neutral">Agenda Listing</span>
+                        <h4>What was scheduled</h4>
+                        <p>
+                          <strong>Item 1:</strong> &ldquo;Canvass results of the November 3, 2026
+                          General Election.&rdquo;
+                        </p>
+                        <div class="track-meta">
+                          Proves: Scheduled for consideration<br />
+                          Does NOT prove: Vote outcome
+                        </div>
+                      </div>
+
+                      <div class="track-card is-outcome">
+                        <span class="badge badge-pine">Clerk-Attested Minutes</span>
+                        <h4>What was actually adopted</h4>
+                        <p>
+                          Motion by <strong>Comm. Kevin Webb</strong>, seconded by
+                          <strong>Comm. Doug Leecock</strong>.
+                          <em>All voting &ldquo;AYE,&rdquo; the motion carried.</em>
+                        </p>
+                        <div class="track-meta">
+                          Attested by: Comal County Clerk<br />
+                          Source: MinutesViewer · clip_id=1332
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="lag-callout">
+                      <strong>What if minutes aren&rsquo;t approved yet?</strong> Recent Comal
+                      County meetings typically take <strong>2–4 weeks</strong> for Clerk approval.
+                      During that window, Legation displays
+                      <span class="mono">Outcome pending / unknown</span> rather than guessing.
+                    </div>
+                  </div>
+
+                  <!-- Panel 3: Evidence-Bound Drafting -->
+                  <div class="stage-panel" data-stage-panel="3">
+                    <div class="stage-caption">Claim-Level Citations &amp; Explicit Unknowns</div>
+                    <div class="binding-grid">
+                      <div class="claim-card">
+                        <div class="claim-row">
+                          <div class="claim-box">
+                            <strong>Plain-English Claim [1]</strong><br />
+                            Commissioners met on Nov. 17 to certify the Nov. 3 general election
+                            results.
+                          </div>
+                          <div class="claim-link-arrow">binds →</div>
+                          <div class="claim-box is-source">
+                            &ldquo;1. Canvass results of the November 3, 2026 General
+                            Election.&rdquo;<br />
+                            <span class="mono">Agenda PDF · p. 1</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="claim-card">
+                        <div class="claim-row">
+                          <div class="claim-box">
+                            <strong>Plain-English Claim [2]</strong><br />
+                            The canvass carried unanimously after a motion by Webb and second by
+                            Leecock.
+                          </div>
+                          <div class="claim-link-arrow">binds →</div>
+                          <div class="claim-box is-source">
+                            &ldquo;Motion by Commissioner Webb, seconded by Commissioner Leecock…
+                            All voting &lsquo;AYE,&rsquo; the motion carried.&rdquo;<br />
+                            <span class="mono">Minutes HTML · Item 1</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="unknowns-box">
+                        <h5>Explicitly Marked Not Documented</h5>
+                        <ul>
+                          <li>Dollar cost / budget impact: Not specified in the official record.</li>
+                          <li>
+                            Subsequent filing confirmation: Not inferred from the adoption vote.
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Panel 4: Deterministic Validators & Human Review -->
+                  <div class="stage-panel" data-stage-panel="4">
+                    <div class="stage-caption">Automated Checks + Mandatory Human Gate</div>
+                    <div class="validator-list">
+                      <div class="validator-row">
+                        <span class="check-label">
+                          <span class="check-dot" aria-hidden="true">✓</span>
+                          Every substantive claim resolves to a stored excerpt
+                        </span>
+                        <span class="badge badge-pine">100% pass</span>
+                      </div>
+                      <div class="validator-row">
+                        <span class="check-label">
+                          <span class="check-dot" aria-hidden="true">✓</span>
+                          Meeting date, item number, and outcome match parsed facts
+                        </span>
+                        <span class="badge badge-pine">Verified</span>
+                      </div>
+                      <div class="validator-row">
+                        <span class="check-label">
+                          <span class="check-dot" aria-hidden="true">✓</span>
+                          Source document hash unchanged since draft creation
+                        </span>
+                        <span class="badge badge-pine">Fresh</span>
+                      </div>
+                    </div>
+
+                    <div class="review-gate-box">
+                      <div class="review-gate-head">
+                        <strong>Reviewer Workbench · Version-Locked Approval</strong>
+                        <span class="badge badge-ochre">Human Gate Active</span>
+                      </div>
+                      <p style="margin: 0; font-size: 0.85rem; color: var(--ink-secondary)">
+                        Reviewer inspects the plain-English summary side-by-side against the county
+                        PDF and Clerk minutes before choosing an audited action:
+                      </p>
+                      <div class="review-actions-mock" aria-hidden="true">
+                        <span class="mock-action is-selected">Publish Approved Version</span>
+                        <span class="mock-action">Request New Summary</span>
+                        <span class="mock-action">Reject with Reason Tag</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Panel 5: Public Presentation -->
+                  <div class="stage-panel" data-stage-panel="5">
+                    <div class="stage-caption">Live Public Page · Readable Without an Account</div>
+                    <div class="public-snapshot">
+                      <div class="public-snapshot-nav">
+                        <span><strong>Legation</strong> · Comal County</span>
+                        <span>No sign-in required</span>
+                      </div>
+                      <div style="display: flex; gap: 7px; flex-wrap: wrap">
+                        <span class="badge badge-pine">Approved</span>
+                        <span class="badge badge-neutral">Special Meeting · Nov 17, 2026</span>
+                      </div>
+                      <h4>Official Canvass of the November 3, 2026 General Election</h4>
+                      <p>
+                        Clear explanation, verbatim agenda wording, clickable official citations,
+                        explicit unknowns, and full decision timeline—plus a private &ldquo;Report a
+                        factual error&rdquo; link if anything looks off.
+                      </p>
+                      <div class="public-snapshot-meta">
+                        <span>✓ Visible in All Proposals</span>
+                        <span>✓ Linked in Meeting Archive</span>
+                        <span>✓ Optional personal bookmark</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Interactive Hands-On Preview ("Inside Legation") -->
+      <section class="section section-alt" id="inside-legation">
+        <div class="container">
+          <div class="app-demo-header" data-reveal>
+            <div>
+              <div class="eyebrow">
+                <span class="eyebrow-dot" aria-hidden="true"></span>
+                Interactive preview
+              </div>
+              <h2 class="section-heading">Inside the Legation app.</h2>
+              <p class="section-lead">
+                Click through how a resident explores an item, inspects source citations, filters
+                all proposals, and checks meeting document availability.
+              </p>
+            </div>
+
+            <div class="demo-tabs" role="tablist" aria-label="App preview screens">
+              <button
+                class="demo-tab is-active"
+                role="tab"
+                aria-selected="true"
+                data-demo-tab="proposal"
+                type="button"
+              >
+                Proposal Detail
+              </button>
+              <button
+                class="demo-tab"
+                role="tab"
+                aria-selected="false"
+                data-demo-tab="directory"
+                type="button"
+              >
+                All Proposals
+              </button>
+              <button
+                class="demo-tab"
+                role="tab"
+                aria-selected="false"
+                data-demo-tab="meetings"
+                type="button"
+              >
+                Meeting Archive
+              </button>
+            </div>
+          </div>
+
+          <div class="browser-shell" data-reveal data-reveal-delay="1">
+            <div class="browser-bar">
+              <div class="browser-dots" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+              <div class="browser-url" id="demoUrlBar">
+                legation.org/proposals/comal-2026-11-17-item-1
+              </div>
+              <span class="browser-note">Illustrative Walkthrough</span>
+            </div>
+
+            <!-- DEMO VIEW 1: PROPOSAL DETAIL WITH LIVE CITATION INSPECTOR -->
+            <div class="demo-view is-active" data-demo-panel="proposal">
+              <div class="example-switcher">
+                <span class="example-switcher-label">
+                  Compare how Legation presents a decided item vs. one awaiting Clerk minutes:
+                </span>
+                <div class="example-buttons">
+                  <button
+                    class="example-btn is-active"
+                    data-example="canvass"
+                    type="button"
+                  >
+                    Decided · Nov 17 Election Canvass
+                  </button>
+                  <button class="example-btn" data-example="pending" type="button">
+                    Minutes Pending · Nov 19 Regular Session
+                  </button>
+                </div>
+              </div>
+
+              <div class="proposal-workspace" id="proposalWorkspace">
+                <!-- Populated dynamically by script so citations stay synchronized -->
+              </div>
+            </div>
+
+            <!-- DEMO VIEW 2: ALL PROPOSALS DIRECTORY & DETERMINISTIC HIGHLIGHTS -->
+            <div class="demo-view" data-demo-panel="directory">
+              <div class="directory-top">
+                <div class="filter-pills" role="group" aria-label="Filter items by type">
+                  <button class="filter-pill is-active" data-filter="all" type="button">
+                    All covered items (4)
+                  </button>
+                  <button class="filter-pill" data-filter="actionable" type="button">
+                    Actionable
+                  </button>
+                  <button class="filter-pill" data-filter="consent" type="button">
+                    Consent / Routine
+                  </button>
+                  <button class="filter-pill" data-filter="hearing" type="button">
+                    Public Hearing
+                  </button>
+                  <button class="filter-pill" data-filter="executive" type="button">
+                    Executive Session
+                  </button>
+                </div>
+                <span class="mono" style="color: var(--ink-muted)">
+                  Routine items stay visible · No trending sort
+                </span>
+              </div>
+
+              <div class="directory-list" id="directoryList">
+                <article class="dir-item is-highlight" data-type="actionable">
+                  <div class="dir-item-head">
+                    <div style="display: flex; gap: 7px; flex-wrap: wrap">
+                      <span class="badge badge-pine">Approved</span>
+                      <span class="badge badge-neutral">Actionable Proposal</span>
+                    </div>
+                    <span class="mono" style="color: var(--ink-muted)">Nov 17, 2026 · Item 1</span>
+                  </div>
+                  <h4>Canvass results of the November 3, 2026 General Election</h4>
+                  <p>
+                    Commissioners Court formally canvassed and certified official Comal County
+                    election returns in special session.
+                  </p>
+                  <div class="why-highlighted">
+                    <strong>Why this is highlighted:</strong> Countywide official election
+                    certification recorded in Clerk-attested minutes (deterministic rule—not an AI
+                    score).
+                  </div>
+                </article>
+
+                <article class="dir-item" data-type="consent">
+                  <div class="dir-item-head">
+                    <div style="display: flex; gap: 7px; flex-wrap: wrap">
+                      <span class="badge badge-pine">Approved</span>
+                      <span class="badge badge-neutral">Consent / Routine</span>
+                    </div>
+                    <span class="mono" style="color: var(--ink-muted)">Oct 22, 2026 · Claims</span>
+                  </div>
+                  <h4>Approve Claims and Accounts Payable Report (10.22.26)</h4>
+                  <p>
+                    Routine approval of scheduled county vendor payments and payroll disbursements
+                    listed in the October 22 Claims attachment.
+                  </p>
+                </article>
+
+                <article class="dir-item" data-type="hearing">
+                  <div class="dir-item-head">
+                    <div style="display: flex; gap: 7px; flex-wrap: wrap">
+                      <span class="badge badge-ochre">Outcome Pending</span>
+                      <span class="badge badge-neutral">Public Hearing</span>
+                    </div>
+                    <span class="mono" style="color: var(--ink-muted)">Nov 19, 2026 · Hearing</span>
+                  </div>
+                  <h4>Public Hearing on Proposed Subdivision Plat Revision</h4>
+                  <p>
+                    Scheduled public hearing to receive resident comment on a proposed replat in
+                    unincorporated Comal County. Official minutes pending Clerk approval.
+                  </p>
+                </article>
+
+                <article class="dir-item" data-type="executive">
+                  <div class="dir-item-head">
+                    <div style="display: flex; gap: 7px; flex-wrap: wrap">
+                      <span class="badge badge-neutral">Closed Session Listed</span>
+                      <span class="badge badge-neutral">Executive Session</span>
+                    </div>
+                    <span class="mono" style="color: var(--ink-muted)">Oct 22, 2026 · Ch. 551</span>
+                  </div>
+                  <h4>Executive Session — Consultation with Counsel (Tex. Gov&rsquo;t Code §551.071)</h4>
+                  <p>
+                    Documented strictly as listed on the official agenda and noted in minutes;
+                    closed deliberations are not public records and are never speculated upon.
+                  </p>
+                </article>
+              </div>
+            </div>
+
+            <!-- DEMO VIEW 3: MEETING ARCHIVE -->
+            <div class="demo-view" data-demo-panel="meetings">
+              <div
+                style="
+                  display: flex;
+                  flex-wrap: wrap;
+                  justify-content: space-between;
+                  gap: 10px;
+                  margin-bottom: 18px;
+                "
+              >
+                <p style="margin: 0; font-size: 0.88rem; color: var(--ink-secondary)">
+                  Meetings preserve original agenda order and disclose document gaps honestly
+                  (including the typical 2–4 week County Clerk minutes lag).
+                </p>
+                <span class="badge badge-pine">Source: Comal County Granicus</span>
+              </div>
+
+              <div class="archive-table">
+                <div class="archive-row">
+                  <div class="archive-date">
+                    Dec 3, 2026
+                    <span>Upcoming · 8:30 AM</span>
+                  </div>
+                  <div>
+                    <div class="archive-title">Commissioners Court Regular Meeting</div>
+                    <div class="archive-sub">
+                      Scheduled upcoming agenda posted (event_id=740 · 3-page PDF)
+                    </div>
+                  </div>
+                  <div class="archive-docs">
+                    <span class="badge badge-pine">Agenda PDF</span>
+                    <span class="badge badge-neutral">Not Yet Held</span>
+                  </div>
+                </div>
+
+                <div class="archive-row">
+                  <div class="archive-date">
+                    Nov 19, 2026
+                    <span>Regular Session</span>
+                  </div>
+                  <div>
+                    <div class="archive-title">Commissioners Court Regular Meeting</div>
+                    <div class="archive-sub">
+                      Meeting held; official minutes awaiting Clerk review &amp; approval
+                    </div>
+                  </div>
+                  <div class="archive-docs">
+                    <span class="badge badge-pine">Agenda PDF</span>
+                    <span class="badge badge-ochre">Minutes Pending</span>
+                  </div>
+                </div>
+
+                <div class="archive-row">
+                  <div class="archive-date">
+                    Nov 17, 2026
+                    <span>Special · 00h 10m</span>
+                  </div>
+                  <div>
+                    <div class="archive-title">Commissioners Court Special Meeting</div>
+                    <div class="archive-sub">
+                      1 agenda item reconciled · Canvass of Nov. 3 General Election (clip_id=1332)
+                    </div>
+                  </div>
+                  <div class="archive-docs">
+                    <span class="badge badge-pine">Agenda PDF</span>
+                    <span class="badge badge-pine">Clerk Minutes</span>
+                    <span class="badge badge-neutral">1 Attachment</span>
+                  </div>
+                </div>
+
+                <div class="archive-row">
+                  <div class="archive-date">
+                    Oct 22, 2026
+                    <span>Regular · 00h 45m</span>
+                  </div>
+                  <div>
+                    <div class="archive-title">Commissioners Court Regular Meeting</div>
+                    <div class="archive-sub">
+                      Minutes approved by County Clerk Bobbie Koepp on Nov 9, 2026 (clip_id=1319)
+                    </div>
+                  </div>
+                  <div class="archive-docs">
+                    <span class="badge badge-pine">Agenda PDF</span>
+                    <span class="badge badge-pine">Clerk Minutes</span>
+                    <span class="badge badge-neutral">60 Attachments</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4: Three Independent States & Safeguards -->
+      <section class="section" id="safeguards">
+        <div class="container">
+          <div style="max-width: 700px" data-reveal>
+            <div class="eyebrow">
+              <span class="eyebrow-dot" aria-hidden="true"></span>
+              Built for accuracy first
+            </div>
+            <h2 class="section-heading">
+              Three states that <em>never</em> blur together.
+            </h2>
+            <p class="section-lead">
+              Civic confusion often happens when fetching a document, reviewing a summary, and
+              recording a county vote get mixed into one status label. Legation tracks all three
+              independently.
+            </p>
+          </div>
+
+          <div class="states-band">
+            <div class="state-card" data-reveal>
+              <span class="state-index">01 · Ingestion State</span>
+              <h3>Did we retrieve the record?</h3>
+              <p>
+                Tracks whether the county portal was checked, bytes were archived, or a source file
+                changed after retrieval.
+              </p>
+              <div class="state-tokens">
+                <span class="state-token">Discovered</span>
+                <span class="state-token">Archived</span>
+                <span class="state-token">Source Revised</span>
+                <span class="state-token">Stale</span>
+              </div>
+            </div>
+
+            <div class="state-card" data-reveal data-reveal-delay="1">
+              <span class="state-index">02 · Editorial State</span>
+              <h3>Has a human verified our page?</h3>
+              <p>
+                Unpublished drafts and reviewer notes are strictly isolated from the public site
+                until approved.
+              </p>
+              <div class="state-tokens">
+                <span class="state-token">Draft</span>
+                <span class="state-token">Blocked</span>
+                <span class="state-token">Pending Review</span>
+                <span class="state-token">Published</span>
+                <span class="state-token">Corrected</span>
+              </div>
+            </div>
+
+            <div class="state-card" data-reveal data-reveal-delay="2">
+              <span class="state-index">03 · Government Decision State</span>
+              <h3>What did the Court actually do?</h3>
+              <p>
+                Established only by official County Clerk minutes or approved decision records—never
+                assumed from an agenda.
+              </p>
+              <div class="state-tokens">
+                <span class="state-token">Scheduled</span>
+                <span class="state-token">Amended</span>
+                <span class="state-token">Deferred</span>
+                <span class="state-token">Approved</span>
+                <span class="state-token">Pending Minutes</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="commitments-grid">
+            <div class="commitment-item" data-reveal>
+              <h4>AI does not guarantee truth or neutrality</h4>
+              <p>
+                AI models help draft plain-English explanations from official text, and automated
+                checks catch broken citations or mismatched facts. Neither guarantees zero errors—so
+                human review, visible sources, and public correction notices remain essential.
+              </p>
+            </div>
+            <div class="commitment-item" data-reveal data-reveal-delay="1">
+              <h4>Visible corrections, never silent edits</h4>
+              <p>
+                If a resident flags a factual error—or if Comal County revises a posted record—an
+                item can be updated or retracted with a dated public correction notice while
+                preserving its prior version history.
+              </p>
+            </div>
+            <div class="commitment-item" data-reveal data-reveal-delay="1">
+              <h4>No outrage mechanics or opaque feeds</h4>
+              <p>
+                Legation deliberately omits public comment threads, trending scores, and engagement
+                ranking. Highlights follow published deterministic rules and tell you plainly why an
+                item is surfaced.
+              </p>
+            </div>
+            <div class="commitment-item" data-reveal data-reveal-delay="2">
+              <h4>Read freely, save optionally</h4>
+              <p>
+                Every public meeting, proposal, citation, and methodology note is readable without
+                creating an account. Optional accounts exist solely for personal bookmarks—never
+                required to read.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 5: Coverage & Pilot Boundary -->
+      <section class="section section-alt" id="coverage">
+        <div class="container">
+          <div class="coverage-card" data-reveal>
+            <div class="eyebrow">
+              <span class="eyebrow-dot" aria-hidden="true"></span>
+              v0.1 Pilot Scope
+            </div>
+            <h2 class="section-heading" style="margin-bottom: 12px">
+              Starting deep in one county before expanding.
+            </h2>
+            <p class="section-lead">
+              Version 0.1 is a focused accuracy and trust proof covering one governing body inside a
+              clearly disclosed window—never claiming to represent all government activity.
+            </p>
+
+            <div class="coverage-grid">
+              <div class="coverage-col">
+                <h3>Included in v0.1 Pilot</h3>
+                <div class="coverage-rows">
+                  <div class="coverage-row">
+                    <strong>Comal County, Texas Commissioners Court</strong>
+                    <span>
+                      Regular Thursday 8:30 AM sessions, special meetings, workshops, and documented
+                      outcomes.
+                    </span>
+                  </div>
+                  <div class="coverage-row">
+                    <strong>One Verified Official Source Path</strong>
+                    <span>
+                      <span class="mono">comalcounty.gov/175</span> and its county-linked Granicus
+                      portal (agendas, Clerk minutes, and attachments).
+                    </span>
+                  </div>
+                  <div class="coverage-row">
+                    <strong>Documented Pilot Window &amp; Freshness</strong>
+                    <span>
+                      Bounded initial backfill (latest completed meetings + upcoming agendas) with
+                      visible last-checked timestamps and known gaps.
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="coverage-col is-excluded">
+                <h3>Intentionally Deferred for Later</h3>
+                <div class="coverage-rows">
+                  <div class="coverage-row">
+                    <strong>Other Jurisdictions</strong>
+                    <span>
+                      City of New Braunfels, other Comal County boards, Texas state legislature, and
+                      U.S. federal government.
+                    </span>
+                  </div>
+                  <div class="coverage-row">
+                    <strong>Live Public Polling &amp; Comments</strong>
+                    <span>
+                      Disabled in v0.1. If polling is ever introduced later, responses will always
+                      be clearly disclosed as voluntary, nonrepresentative opinion samples—not
+                      official votes.
+                    </span>
+                  </div>
+                  <div class="coverage-row">
+                    <strong>Local News &amp; Commentary</strong>
+                    <span>
+                      Third-party articles and commentary never establish official proposal facts in
+                      v0.1.
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="disclosure-banner">
+              <strong>Independent Civic Disclosure:</strong> Legation is an independent,
+              non-government project and is not affiliated with, endorsed by, or acting on behalf of
+              Comal County, the Comal County Commissioners Court, or the Comal County Clerk. Official
+              legal authority always rests with the county&rsquo;s primary records.
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Editorial Footer -->
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-inner">
+          <div class="footer-brand">
+            <a href="#top" class="brand">
+              <span class="brand-mark" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 20 20" fill="none">
+                  <path
+                    d="M4 16.5H16M5.5 14V7.5M10 14V7.5M14.5 14V7.5M3.5 7.5L10 3.5L16.5 7.5H3.5Z"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </span>
+              <span class="brand-name">Legation</span>
+            </a>
+            <p>
+              Helping ordinary residents quickly understand what their local government proposed,
+              what it decided, and where to verify every claim in the primary record.
+            </p>
+          </div>
+
+          <nav class="footer-links" aria-label="Footer">
+            <a href="#how-it-works">How it works</a>
+            <a href="#inside-legation">Interactive preview</a>
+            <a href="#safeguards">Safeguards</a>
+            <a href="#coverage">Pilot coverage</a>
+          </nav>
+        </div>
+
+        <div class="footer-bottom">
+          <span>Legation v0.1 · Interactive Concept Walkthrough</span>
+          <span>Grounded in Comal County Commissioners Court public records</span>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      (() => {
+        const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        /* -------------------------------------------------------------------
+           1. Scroll Progress Bar & Sticky Header State + Subtle Hero Parallax
+           ------------------------------------------------------------------- */
+        const header = document.getElementById("siteHeader");
+        const progressEl = document.getElementById("scrollProgress");
+        const heroParallax = document.getElementById("heroParallax");
+        let ticking = false;
+
+        function updateOnScroll() {
+          const scrollY = window.scrollY;
+          const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          const progress = docHeight > 0 ? Math.min(Math.max(scrollY / docHeight, 0), 1) : 0;
+
+          if (progressEl) {
+            progressEl.style.transform = `scaleX(${progress})`;
+          }
+          if (header) {
+            header.classList.toggle("is-scrolled", scrollY > 12);
+          }
+          if (heroParallax && !prefersReducedMotion && window.innerWidth > 980) {
+            const offset = Math.min(scrollY * 0.06, 26);
+            heroParallax.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0)`;
+          }
+          ticking = false;
+        }
+
+        window.addEventListener(
+          "scroll",
+          () => {
+            if (!ticking) {
+              window.requestAnimationFrame(updateOnScroll);
+              ticking = true;
+            }
+          },
+          { passive: true }
+        );
+        updateOnScroll();
+
+        /* -------------------------------------------------------------------
+           2. Editorial Scroll Reveal Choreography
+           ------------------------------------------------------------------- */
+        const revealEls = document.querySelectorAll("[data-reveal]");
+        if ("IntersectionObserver" in window && !prefersReducedMotion) {
+          const revealObserver = new IntersectionObserver(
+            (entries, observer) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add("is-visible");
+                  observer.unobserve(entry.target);
+                }
+              });
+            },
+            { threshold: 0.14, rootMargin: "0px 0px -40px 0px" }
+          );
+          revealEls.forEach((el) => revealObserver.observe(el));
+        } else {
+          revealEls.forEach((el) => el.classList.add("is-visible"));
+        }
+
+        /* -------------------------------------------------------------------
+           3. Sticky Scrollytelling ("How One County Item Becomes Public")
+           ------------------------------------------------------------------- */
+        const stageLabels = {
+          1: "STAGE 01 / 05 · IMMUTABLE ARCHIVE",
+          2: "STAGE 02 / 05 · PROPOSAL VS. OUTCOME",
+          3: "STAGE 03 / 05 · EVIDENCE-BOUND DRAFT",
+          4: "STAGE 04 / 05 · VALIDATION & HUMAN GATE",
+          5: "STAGE 05 / 05 · PUBLIC PRESENTATION",
+        };
+
+        const stepCards = Array.from(document.querySelectorAll(".scrolly-step"));
+        const stagePanels = Array.from(document.querySelectorAll("[data-stage-panel]"));
+        const stageTriggers = Array.from(document.querySelectorAll("[data-stage-trigger]"));
+        const stageLabelEl = document.getElementById("stageLabel");
+        let activeStage = 1;
+
+        function setStage(stageNumber) {
+          const num = Number(stageNumber);
+          if (!num || num === activeStage) return;
+          activeStage = num;
+
+          stepCards.forEach((card) => {
+            card.classList.toggle("is-active", Number(card.dataset.stage) === num);
+          });
+          stagePanels.forEach((panel) => {
+            panel.classList.toggle("is-active", Number(panel.dataset.stagePanel) === num);
+          });
+          stageTriggers.forEach((btn) => {
+            btn.classList.toggle("is-active", Number(btn.dataset.stageTrigger) === num);
+          });
+          if (stageLabelEl && stageLabels[num]) {
+            stageLabelEl.textContent = stageLabels[num];
+          }
+        }
+
+        stepCards.forEach((card) => {
+          card.addEventListener("click", () => setStage(card.dataset.stage));
+          card.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              setStage(card.dataset.stage);
+            }
+          });
+        });
+
+        stageTriggers.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const target = btn.dataset.stageTrigger;
+            setStage(target);
+            const targetCard = stepCards.find((c) => c.dataset.stage === target);
+            if (targetCard && window.innerWidth > 980) {
+              targetCard.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "center" });
+            }
+          });
+        });
+
+        if ("IntersectionObserver" in window) {
+          const scrollyObserver = new IntersectionObserver(
+            (entries) => {
+              if (window.innerWidth <= 980) return;
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  setStage(entry.target.dataset.stage);
+                }
+              });
+            },
+            { rootMargin: "-38% 0px -45% 0px", threshold: 0.05 }
+          );
+          stepCards.forEach((card) => scrollyObserver.observe(card));
+        }
+
+        /* -------------------------------------------------------------------
+           4. Interactive App Preview: Tabs, Live Citation Inspector & Filters
+           ------------------------------------------------------------------- */
+        const demoTabs = Array.from(document.querySelectorAll("[data-demo-tab]"));
+        const demoPanels = Array.from(document.querySelectorAll("[data-demo-panel]"));
+        const demoUrlBar = document.getElementById("demoUrlBar");
+
+        const demoUrls = {
+          proposal: "legation.org/proposals/comal-2026-11-17-item-1",
+          directory: "legation.org/proposals?body=comal-commissioners-court",
+          meetings: "legation.org/meetings/comal-county",
+        };
+
+        demoTabs.forEach((tab) => {
+          tab.addEventListener("click", () => {
+            const target = tab.dataset.demoTab;
+            demoTabs.forEach((t) => {
+              const isMatch = t.dataset.demoTab === target;
+              t.classList.toggle("is-active", isMatch);
+              t.setAttribute("aria-selected", String(isMatch));
+            });
+            demoPanels.forEach((panel) => {
+              panel.classList.toggle("is-active", panel.dataset.demoPanel === target);
+            });
+            if (demoUrlBar && demoUrls[target]) {
+              demoUrlBar.textContent = demoUrls[target];
+            }
+          });
+        });
+
+        // Proposal Detail Interactive Examples
+        const proposalExamples = {
+          canvass: {
+            url: "legation.org/proposals/comal-2026-11-17-item-1",
+            statusBadge: { text: 'Approved · Unanimous "AYE"', cls: "badge-pine" },
+            typeBadge: "Actionable Proposal",
+            meetingMeta: "Special Meeting · Nov 17, 2026",
+            title: "Canvass Results of the November 3, 2026 General Election",
+            verbatim: "1. Canvass results of the November 3, 2026 General Election.",
+            summaryHtml: `
+              The Comal County Commissioners Court held a 10-minute special session on November 17, 2026 to formally review and certify official returns from the November 3 General Election <button type="button" class="cite-btn is-active" data-cite="1">[1]</button>.
+              Commissioner Kevin Webb moved to approve the official canvass, seconded by Commissioner Doug Leecock, and the motion carried with all members present voting &ldquo;AYE&rdquo; <button type="button" class="cite-btn" data-cite="2">[2]</button>.
+              The Comal County Clerk attested the minutes and attached the official precinct canvass report <button type="button" class="cite-btn" data-cite="3">[3]</button>.
+            `,
+            proposed: "Canvass official returns from the Nov. 3, 2026 General Election.",
+            decided:
+              'Motion by Comm. Webb, second by Comm. Leecock; carried unanimously ("AYE").',
+            affectedScope: "Comal County voters and election precincts covered in the canvass report.",
+            unknowns:
+              "Budget / dollar impact: Not specified in the official record. Post-canvass state transmittal timing is not inferred from this vote.",
+            timeline: [
+              { date: "Nov 13, 2026", text: "Official Special Meeting agenda posted (AgendaViewer · clip_id=1332)" },
+              { date: "Nov 17, 2026", text: "Commissioners Court convened (00h 10m) and adopted canvass unanimously" },
+              { date: "Attested", text: "Official Clerk minutes & 2.27 MB canvass attachment archived" },
+            ],
+            citations: [
+              {
+                id: "1",
+                ref: "Agenda PDF · p. 1 · 9:00 AM Special Agenda",
+                excerpt:
+                  "“1. Canvass results of the November 3, 2026 General Election.”",
+                source: "AgendaViewer.php?view_id=1&clip_id=1332 · SHA-256 verified",
+              },
+              {
+                id: "2",
+                ref: "Official Minutes HTML · Item 1 · Action",
+                excerpt:
+                  "“Motion made by Commissioner Kevin Webb, seconded by Commissioner Doug Leecock… All voting ‘AYE,’ the motion carried.”",
+                source: "MinutesViewer.php?view_id=1&clip_id=1332 · Clerk attested",
+              },
+              {
+                id: "3",
+                ref: "Official Attachment · MetaViewer PDF",
+                excerpt:
+                  "Official November 3, 2026 General Election canvass totals and precinct turnout tables attached to Item 1.",
+                source: "MetaViewer.php?view_id=1&clip_id=1332&meta_id=91530 (2.27 MB)",
+              },
+            ],
+          },
+          pending: {
+            url: "legation.org/proposals/comal-2026-11-19-item-4",
+            statusBadge: { text: "Outcome Pending · Awaiting Minutes", cls: "badge-ochre" },
+            typeBadge: "Public Hearing & Action",
+            meetingMeta: "Regular Meeting · Nov 19, 2026",
+            title: "Public Hearing & Consideration of Subdivision Plat Revision",
+            verbatim:
+              "Public hearing and possible action regarding proposed replat in unincorporated Comal County.",
+            summaryHtml: `
+              This item was scheduled on the November 19, 2026 Commissioners Court regular agenda for a public hearing and possible vote on a proposed subdivision plat revision <button type="button" class="cite-btn is-active" data-cite="1">[1]</button>.
+              Although the meeting date has passed and meeting video is posted, official County Clerk minutes have not yet been published <button type="button" class="cite-btn" data-cite="2">[2]</button>.
+              Legation keeps the decision status explicitly pending until certified minutes confirm what the Court adopted.
+            `,
+            proposed: "Hold a public hearing and consider approving the requested subdivision replat.",
+            decided:
+              "Outcome pending / unknown — official minutes not yet approved by County Clerk (typical 2–4 week lag).",
+            affectedScope:
+              "Specific parcel count and affected road frontage are not summarized until official minutes/exhibits are verified.",
+            unknowns:
+              "Final vote, amendments, individual commissioner votes, and any conditions attached during the meeting remain undocumented until official minutes post.",
+            timeline: [
+              { date: "Nov 16, 2026", text: "Official Regular Meeting agenda posted on Granicus" },
+              { date: "Nov 19, 2026", text: "Regular meeting held (clip_id=1335 · video reference linked)" },
+              { date: "Pending", text: "Awaiting County Clerk minutes approval before recording outcome" },
+            ],
+            citations: [
+              {
+                id: "1",
+                ref: "Agenda PDF · Nov 19, 2026 · Action Agenda",
+                excerpt:
+                  "“Public hearing and consider approval of proposed subdivision plat revision.” (Scheduled notice only.)",
+                source: "AgendaViewer.php?view_id=1&clip_id=1335 · Immutable snapshot",
+              },
+              {
+                id: "2",
+                ref: "Source Freshness Check · Granicus Index",
+                excerpt:
+                  "MinutesViewer link absent on archive-2026 row as of latest source check; within normal 2–4 week Clerk review window.",
+                source: "ViewPublisher.php?view_id=1 · Monitored automatically",
+              },
+            ],
+          },
+        };
+
+        const proposalWorkspace = document.getElementById("proposalWorkspace");
+        const exampleBtns = Array.from(document.querySelectorAll("[data-example]"));
+
+        function renderProposalExample(key) {
+          const data = proposalExamples[key];
+          if (!data || !proposalWorkspace) return;
+
+          if (demoUrlBar) {
+            demoUrlBar.textContent = data.url;
+          }
+
+          proposalWorkspace.innerHTML = `
+            <div>
+              <div class="proposal-meta-row">
+                <span class="badge ${data.statusBadge.cls}">${data.statusBadge.text}</span>
+                <span class="badge badge-neutral">${data.typeBadge}</span>
+                <span class="mono" style="color: var(--ink-muted)">${data.meetingMeta}</span>
+              </div>
+              <h3 class="proposal-title">${data.title}</h3>
+              <div class="verbatim-box">
+                <span class="verbatim-label">Verbatim Official Agenda Wording</span>
+                <p class="verbatim-text">${data.verbatim}</p>
+              </div>
+              <p class="proposal-summary">${data.summaryHtml}</p>
+
+              <div class="proposal-facts-grid">
+                <div class="fact-tile">
+                  <span class="fact-tile-label">What Was Proposed</span>
+                  <p class="fact-tile-body">${data.proposed}</p>
+                </div>
+                <div class="fact-tile">
+                  <span class="fact-tile-label">What Was Decided</span>
+                  <p class="fact-tile-body">${data.decided}</p>
+                </div>
+                <div class="fact-tile">
+                  <span class="fact-tile-label">Documented Scope</span>
+                  <p class="fact-tile-body">${data.affectedScope}</p>
+                </div>
+                <div class="fact-tile is-unknown">
+                  <span class="fact-tile-label">Explicit Unknowns</span>
+                  <p class="fact-tile-body">${data.unknowns}</p>
+                </div>
+              </div>
+
+              <div class="timeline-strip">
+                <h4>Official Decision Timeline</h4>
+                <div class="timeline-items">
+                  ${data.timeline
+                    .map(
+                      (row) => `
+                    <div class="timeline-row">
+                      <span class="timeline-date">${row.date}</span>
+                      <span>${row.text}</span>
+                    </div>
+                  `
+                    )
+                    .join("")}
+                </div>
+              </div>
+            </div>
+
+            <aside class="evidence-drawer" aria-label="Cited official evidence">
+              <div class="evidence-drawer-head">
+                <span class="evidence-drawer-title">Official Source Evidence</span>
+                <span class="badge badge-pine">${data.citations.length} Citations</span>
+              </div>
+              <p class="evidence-hint">
+                Click any footnote number <span class="mono">[1]</span> in the summary—or any card
+                below—to trace a claim back to its exact record.
+              </p>
+              ${data.citations
+                .map(
+                  (cite, idx) => `
+                <div class="evidence-card ${idx === 0 ? "is-active" : ""}" data-evidence-id="${cite.id}" tabindex="0">
+                  <div class="evidence-card-top">
+                    <span>CITATION [${cite.id}]</span>
+                    <span>${cite.ref}</span>
+                  </div>
+                  <p class="evidence-excerpt">${cite.excerpt}</p>
+                  <div class="evidence-source-tag">${cite.source}</div>
+                </div>
+              `
+                )
+                .join("")}
+            </aside>
+          `;
+
+          const citeBtns = Array.from(proposalWorkspace.querySelectorAll("[data-cite]"));
+          const evidenceCards = Array.from(proposalWorkspace.querySelectorAll("[data-evidence-id]"));
+
+          function activateCitation(id) {
+            citeBtns.forEach((btn) => btn.classList.toggle("is-active", btn.dataset.cite === id));
+            evidenceCards.forEach((card) =>
+              card.classList.toggle("is-active", card.dataset.evidenceId === id)
+            );
+          }
+
+          citeBtns.forEach((btn) => {
+            btn.addEventListener("click", () => activateCitation(btn.dataset.cite));
+          });
+          evidenceCards.forEach((card) => {
+            card.addEventListener("click", () => activateCitation(card.dataset.evidenceId));
+            card.addEventListener("keydown", (e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                activateCitation(card.dataset.evidenceId);
+              }
+            });
+          });
+        }
+
+        exampleBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            exampleBtns.forEach((b) => b.classList.toggle("is-active", b === btn));
+            renderProposalExample(btn.dataset.example);
+          });
+        });
+
+        renderProposalExample("canvass");
+
+        // Directory Category Filters
+        const filterPills = Array.from(document.querySelectorAll("[data-filter]"));
+        const dirItems = Array.from(document.querySelectorAll("#directoryList .dir-item"));
+
+        filterPills.forEach((pill) => {
+          pill.addEventListener("click", () => {
+            const type = pill.dataset.filter;
+            filterPills.forEach((p) => p.classList.toggle("is-active", p === pill));
+            dirItems.forEach((item) => {
+              const visible = type === "all" || item.dataset.type === type;
+              item.style.display = visible ? "grid" : "none";
+            });
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
