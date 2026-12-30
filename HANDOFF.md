@@ -1,7 +1,7 @@
 # Legation agent handoff
 
 **Current task — [#07 Human-checked benchmark](https://trello.com/c/ld9tvipD), started on Ethan's instruction and still open.**
-**Next action:** build assisted or plain worksheets for the remaining HTML-minutes development meetings (1332, 1314, 1315) and have Ethan check them. Clip 1319 labels are saved and pinned. [#11](https://trello.com/c/DJ6BFXTm) matches them on all compared fields. #12 has not started. One development meeting cannot establish accuracy or close Gate 2.
+**Next action:** Ethan checks the plain worksheets for 1332 (1 item), 1314 (35) and 1315 (35), sent to him on 2026-12-30, and returns each `labels-CLIP.json`. Run `pnpm benchmark save CLIP FILE`, commit the pinned hash and run `pnpm benchmark score CLIP`. Clip 1319 labels are saved and pinned. #12 has not started. Development scores cannot establish accuracy or close Gate 2.
 
 Updated 2026-12-30. `main` contains [PR #3](https://github.com/ethanhijazi/Legation/pull/3) and [PR #4](https://github.com/ethanhijazi/Legation/pull/4) (`10fb3ee`). Start new work from `main` on a new branch. The [Trello board](https://trello.com/b/w91WSo0x/legation) supplies the roadmap. Live board checked 2026-12-30. #04 is Done. #07, #11, #14, #17, #21 and #29 are in Needs review. The table below reports repository evidence and prior development checks. Check the live board and [acceptance gates](docs/acceptance-v0.1.md) before changing status.
 
@@ -59,6 +59,7 @@ Live #07 and #11 are in Needs review. The #07 completion flag remains set despit
 - **Score, `legation-items-v3`.** 27 of 27 items found, none extra, and 27 of 27 on title, kind, presenter, amounts, dates and attachments. Before the item 25 decision the title score was 26 of 27. The parser's rules were shaped by this meeting, so this is a regression check and not an accuracy claim.
 - **Outcomes are labelled but not scored**, because the parser does not interpret them until #12.
 - **PR #4 check.** On `10fb3ee`, format, lint, types, 88 tests, build, `extract:check`, `items:check` and `tests/run.sql` (PostgreSQL 16) passed. v3 parses the five development meetings with no lost keys. The site was opened in Chromium at 390 and 1280px. No sign-in was made against hosted Supabase. Migrations 00300 and 00400 are not recorded as applied there.
+- **Fixed: shared progress.** 1314 and 1315 share an agenda, and saved worksheet progress was keyed by agenda only. Finished 1314 answers opened as finished on 1315. The key now includes the meeting and minutes. Chromium confirmed 1315 opens at 0 of 35. Discard any 1314 or 1315 worksheet built before this fix.
 - **Known gap.** The blind worksheet does not save progress. Fix that before anyone uses it.
 
 ## Next steps for #07
