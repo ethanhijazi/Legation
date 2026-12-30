@@ -1,7 +1,7 @@
 # Legation agent handoff
 
-**Current engineering task — [#11 Parse meeting items and structured facts](https://trello.com/c/DJ6BFXTm), started and still open.**
-The October 22, 2026 development pair parses. #12 has not started. **[#07 Human-checked benchmark](https://trello.com/c/ld9tvipD) remains open.** Development can proceed, but the sample alone cannot establish accuracy or close Gate 2.
+**Current task — [#07 Human-checked benchmark](https://trello.com/c/ld9tvipD), started on Ethan's instruction and still open.**
+Waiting on Ethan for two things: finished labels for clip 1319, and permission to download the other seven proposed meetings. [#11](https://trello.com/c/DJ6BFXTm) is paused until labels exist. #12 has not started. The sample alone cannot establish accuracy or close Gate 2.
 
 Updated 2026-12-30 on branch `claude/fervent-einstein-u426rf`, based on `main` at `56b5f58` plus the environment note from `claude/stoic-ptolemy-38fmsj` (`bff8dab`). The #11 work is on that branch and is not merged. The [Trello board](https://trello.com/b/w91WSo0x/legation) supplies the roadmap. The available export was last active November 26, 2026. The table below reports repository evidence and prior development checks. Check the live board and [acceptance gates](docs/acceptance-v0.1.md) before changing status.
 
@@ -29,7 +29,7 @@ The [check script](scripts/check-extraction.mts) pins both hashes. Expected cove
 | #00–#04                              | [Release scope](docs/product-v0.1.md), [source audit](docs/sources/comal-commissioners-court.md) and Next.js scaffold exist. The export marked #01 and #03 done and #04 awaiting review. Owner account protections, budgets and alerts for #02 need separate confirmation.                                                                         |
 | [#05](https://trello.com/c/pJcfFXPY) | [Supabase migrations and access tests](supabase/README.md) exist. Use a disposable database for synthetic seeds and access tests. Check hosted migration state separately.                                                                                                                                                                         |
 | [#06](https://trello.com/c/a1I62tz3) | [Development checks](README.md#development-services-card-06) and a Trigger.dev smoke task exist. Private Supabase reads and writes were verified. Verify current worker, preview and Gemini connectivity when needed. A ready worker alone does not prove a task completed.                                                                        |
-| [#07](https://trello.com/c/ld9tvipD) | Earlier benchmark tooling is absent from the merged tree. Recover or rebuild it as a separate task. Preserve original records for at least six diverse meetings and 30 items, keep holdouts untouched and have Ethan verify boundaries, facts and outcomes.                                                                                        |
+| [#07](https://trello.com/c/ld9tvipD) | [Selection, worksheet and scorer](README.md#human-checked-benchmark-07-in-progress) exist. Eight meetings are proposed: five development and three holdout. Only clip 1319 is archived. No labels exist. The blind holdout worksheet is not built.                                                                                                 |
 | [#08](https://trello.com/c/pvcRSSHH) | [Discovery](src/discovery/) found the October 22 meeting, clip 1319. Offline and live indexes are local SQLite files. Scheduled collection is off.                                                                                                                                                                                                 |
 | [#09](https://trello.com/c/YOJtYevz) | [Archive](src/documents/) verified the agenda PDF and HTML minutes in private development storage. Reruns reused versions. Manifests live in the bucket. Postgres synchronization remains open.                                                                                                                                                    |
 | [#10](https://trello.com/c/CrFY7BsN) | [Extraction](src/extraction/) preserves raw and normalized text, versions and citation locations. Output stays in `.discovery/extractions/`. OCR is disabled. The development pair passed. Full benchmark validation awaits #07.                                                                                                                   |
@@ -42,8 +42,16 @@ The [check script](scripts/check-extraction.mts) pins both hashes. Expected cove
 - **Repeated numbers are solved for this pair.** Clip 1319 prints Action 1–4, Workshop 1–2, then Action resumes at 5–25. Identity is meeting, section and printed number. The key drops the clock time (8:30 AM on the agenda, 8:31 AM in the minutes) and "CONTINUED". See [README](README.md#agenda-and-minutes-items-11-in-progress).
 - **Parsed is not proven.** The parser was written while looking at clip 1319, so passing on it says little about other meetings. The agenda layout rules are untested on any other real agenda. Consent groups are tested only with synthetic text, because clip 1319 has none.
 - **Remaining for #11:** compare with reviewed #07 labels, apply the migration to the development database, then store items. Storage also needs the open #09 Postgres synchronization.
-- **Owner decisions:** confirm that proclamations count as actionable items (Action 2–4). Decide how to treat a revised agenda that renumbers items, before storing more than one version.
+- **Owner decisions, 2026-12-30:** proclamations on the action agenda count as actionable items. When a revised agenda renumbers items, send it to Ethan and never match items automatically. The second rule is not coded yet. Build it before storing more than one agenda version.
 - **For #12, from reading the minutes.** Item 10's agenda title says Lot 1542RR. In the minutes, county staff call that a typo and the motion establishes Lot 1540RR. Item 25 is titled only "EXECUTIVE SESSIONS:", but its text contains a public vote on a release agreement. Items 20 and 21 record no action. The parser leaves all of this uninterpreted.
+
+## Next steps for #07
+
+- **Permission first.** The Granicus `robots.txt` excludes unnamed bots. Do not set the archive or document permission flags for a benchmark meeting until Ethan approves that list. Keep downloads single, spaced and limited to it.
+- Confirm that clip 1326 minutes are posted. They were pending on 2026-11-26. If they are still missing, propose another recent regular meeting and pick it without reading its contents.
+- Archive holdouts without extracting, parsing or reading them. Build the blind worksheet from page images only.
+- Save Ethan's 1319 labels, run the scorer and report every mismatch.
+- Ask Ethan to label the outcomes. Do not fill them in or suggest them.
 
 ## Operating limits and updates
 
@@ -51,4 +59,4 @@ The [check script](scripts/check-extraction.mts) pins both hashes. Expected cove
 - Reuse stored originals. For approved fresh downloads, follow the [archive instructions](README.md#comal-county-discovery-and-private-document-archive). The verified S3 path-style route preserves the exact bucket and county key. Keep its URL checks and request delays.
 - Keep credentials, raw records, local indexes and holdouts out of Git. Record only public identifiers and check results.
 - **Refresh this file with every card or material change.** Update the date, verified base revision, progress row, next action, checks, unresolved decisions and owner actions. Keep one current snapshot. Report whether changes are local, pushed or merged. Only record a Trello move after verifying it.
-- Checks for #11 on 2026-12-30 with Node 24.24.0 passed: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (70 tests), `pnpm build`, `git diff --check`, `pnpm extract:check`, `pnpm items:check`, and `supabase/tests/run.sql` on a disposable PostgreSQL 16 database. CI uses PostgreSQL 17 and has not run on this branch. Rerun applicable checks after changes.
+- Checks for #11 and #07 on 2026-12-30 with Node 24.24.0 passed: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (74 tests), `pnpm build`, `git diff --check`, `pnpm extract:check`, `pnpm items:check`, and `supabase/tests/run.sql` on a disposable PostgreSQL 16 database. CI uses PostgreSQL 17 and has not run on this branch. Rerun applicable checks after changes.

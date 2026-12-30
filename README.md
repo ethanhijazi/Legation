@@ -223,6 +223,27 @@ offsets. It exercises five agenda pages and 31 minutes sections, including
 27 tables. It does not evaluate decisions or open held-out documents.
 The full human-reviewed #07 benchmark remains outstanding.
 
+## Human-checked benchmark (#07, in progress)
+
+[`benchmark/meetings.json`](benchmark/meetings.json) lists the proposed meetings. Development
+meetings may shape the parser. Holdout meetings stay closed until the final evaluation, and
+the command refuses to open them. Meetings that share an agenda file must stay in one split.
+
+```bash
+pnpm benchmark list
+LEGATION_APP_ENV=development pnpm benchmark worksheet 1319
+LEGATION_APP_ENV=development pnpm benchmark save 1319 /path/to/labels-1319.json
+LEGATION_APP_ENV=development pnpm benchmark score 1319
+```
+
+`worksheet` writes one offline page to the ignored `.benchmark/` directory. It shows images of
+the agenda pages beside the parsed answers, so extraction mistakes stay visible. `save` checks
+the finished labels against the archived documents, stores them in the private bucket and pins
+their hash in `meetings.json`. `score` lists every mismatch with its denominator.
+
+Development labels are `prefilled`: the reviewer sees the parser's answer first, which can hide
+mistakes. Holdout labels must be `blind`. The blind worksheet is not built yet.
+
 ## Agenda and minutes items (#11, in progress)
 
 ```bash
@@ -244,7 +265,7 @@ revised agenda renumbers its items, the same key can refer to a different item.
   cite both pages.
 - **Kinds** come from the title wording, or from the section when the title has none.
   `kindBasis` records which. Proclamations on the action agenda count as actionable
-  because that agenda says its subjects will be "acted upon".
+  because that agenda says its subjects will be "acted upon". Ethan confirmed this on 2026-12-30.
 - **Facts** are only the dollar amounts and dates printed in a title. Their meaning is
   not inferred. Missing details stay null or empty.
 - **Minutes** discussion, motions and votes stay in `uninterpreted`. Outcomes belong

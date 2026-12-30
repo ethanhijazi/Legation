@@ -1,0 +1,63 @@
+{
+  "status": "proposed",
+  "meetings": [
+    {
+      "meeting": "granicus:view=1:clip=1319",
+      "date": "2026-10-22",
+      "split": "development",
+      "reason": "Long regular meeting. Numbering restarts by section.",
+      "labels": null
+    },
+    {
+      "meeting": "granicus:view=1:clip=1332",
+      "date": "2026-11-17",
+      "split": "development",
+      "reason": "Short special meeting.",
+      "labels": null
+    },
+    {
+      "meeting": "granicus:view=1:clip=1314",
+      "date": "2026-10-15",
+      "split": "development",
+      "reason": "Split meeting, part 1. Shares its agenda file with part 2.",
+      "sharesAgendaWith": "granicus:view=1:clip=1315",
+      "labels": null
+    },
+    {
+      "meeting": "granicus:view=1:clip=1315",
+      "date": "2026-10-15",
+      "split": "development",
+      "reason": "Split meeting, part 2. Shares its agenda file with part 1.",
+      "sharesAgendaWith": "granicus:view=1:clip=1314",
+      "labels": null
+    },
+    {
+      "meeting": "granicus:view=1:clip=20",
+      "date": "2019-04-11",
+      "split": "development",
+      "reason": "Oldest record. Minutes are a PDF, which the parser should hold for review.",
+      "labels": null
+    },
+    {
+      "meeting": "granicus:view=1:clip=1326",
+      "date": "2026-11-05",
+      "split": "holdout",
+      "reason": "Recent regular meeting, close to what the pilot would publish.",
+      "labels": null
+    },
+    {
+      "meeting": "granicus:view=1:clip=777",
+      "date": "2023-11-16",
+      "split": "holdout",
+      "reason": "Older regular meeting under different templates or staff.",
+      "labels": null
+    },
+    {
+      "meeting": "granicus:view=1:clip=778",
+      "date": "2023-11-16",
+      "split": "holdout",
+      "reason": "Special meeting on the same date as clip 777.",
+      "labels": null
+    }
+  ]
+}
