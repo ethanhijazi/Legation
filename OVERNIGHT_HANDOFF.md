@@ -31,3 +31,20 @@ four cases (stage without evidence, missing unknowns, empty claim evidence, publ
 Run a full Draft 2020-12 validator and formatting in a working checkout. Ethan reviews the
 rubric after #07. #15 conflicts with D-11 on provider. #17 requires the unavailable runtime
 for direct access tests. #21 depends on #04 review. Next independent research is #29.
+
+## #29 checkpoint 78c208fbc440a9580f33434573a7dd73a8edf605 · 2026-12-30 UTC
+
+docs/polling-and-verification.md and HANDOFF.md pushed. Six primary links checked
+and topic scan passed. Trello verified Needs review. No live integration or eligibility
+tests. D-06, permitted use, retention, provider terms and jurisdiction matching open.
+
+**Next card #04 verification** on a clean, working Cloud checkout. Preserve any dirty
+snapshot separately. Fetch the overnight branch and resolve its current SHA with
+`git rev-parse HEAD`. The SHA above is the content checkpoint before this log commit.
+Run Node 24, pinned pnpm, frozen install, format, lint, typecheck, tests, build and
+dev shell. Check the #07 PDF command on synthetic PDFs with test doubles and verify
+the offline browser download against labelsSchema. Do not open holdouts.
+Then #17 is independent of labels once #05/#06 can be tested on disposable services.
+#21 awaits #04 and #14 review. #12 and #13 remain blocked on #07, #11 and split meetings.
+All later work depends on those gates. No new acceptance or deployment claimed.
+Cloud still reports failed. No usage reset reported.
