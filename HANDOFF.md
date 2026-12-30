@@ -1,7 +1,7 @@
 # Legation agent handoff
 
 **Current task — [#07 Human-checked benchmark](https://trello.com/c/ld9tvipD), started on Ethan's instruction and still open.**
-**Next action:** Ethan checks the plain worksheets for 1332 (1 item), 1314 (35) and 1315 (35), sent to him on 2026-12-30, and returns each `labels-CLIP.json`. Run `pnpm benchmark save CLIP FILE`, commit the pinned hash and run `pnpm benchmark score CLIP`. Clip 1319 labels are saved and pinned. #12 has not started. Development scores cannot establish accuracy or close Gate 2.
+**Next action:** Ethan returned filled worksheets for 1332, 1314 and 1315 on 2026-12-30. **They are not saved or pinned.** Confirm who did the review and settle the 1315 outcome rule below, then save and score. Clip 1319 labels are saved and pinned. #12 has not started. Development scores cannot establish accuracy or close Gate 2.
 
 Updated 2026-12-30. `main` contains [PR #3](https://github.com/ethanhijazi/Legation/pull/3) and [PR #4](https://github.com/ethanhijazi/Legation/pull/4) (`10fb3ee`). Start new work from `main` on a new branch. The [Trello board](https://trello.com/b/w91WSo0x/legation) supplies the roadmap. Live board checked 2026-12-30. #04 is Done. #07, #11, #14, #17, #21 and #29 are in Needs review. The table below reports repository evidence and prior development checks. Check the live board and [acceptance gates](docs/acceptance-v0.1.md) before changing status.
 
@@ -61,6 +61,14 @@ Live #07 and #11 are in Needs review. The #07 completion flag remains set despit
 - **PR #4 check.** On `10fb3ee`, format, lint, types, 88 tests, build, `extract:check`, `items:check` and `tests/run.sql` (PostgreSQL 16) passed. v3 parses the five development meetings with no lost keys. The site was opened in Chromium at 390 and 1280px. No sign-in was made against hosted Supabase. Migrations 00300 and 00400 are not recorded as applied there.
 - **Fixed: shared progress.** 1314 and 1315 share an agenda, and saved worksheet progress was keyed by agenda only. Finished 1314 answers opened as finished on 1315. The key now includes the meeting and minutes. Chromium confirmed 1315 opens at 0 of 35. Discard any 1314 or 1315 worksheet built before this fix.
 - **Known gap.** The blind worksheet does not save progress. Fix that before anyone uses it.
+
+## Returned worksheets for 1332, 1314 and 1315 (2026-12-30, unsaved)
+
+- **Who reviewed is unconfirmed.** All 71 items were finished within four seconds across three files, and the files say `prefilled` under Ethan's name. If an AI filled them in, the method must be `assisted` and Ethan must confirm his own check.
+- **Three parser mistakes were real and are fixed in `legation-items-v4`.** Amounts kept a following comma ("$29,260,"). Two file names on one printed line became one attachment. "Non-" at a line end became "Non- Capital". The agenda text confirmed all three, and the 1314 minutes list the two files separately. Across the five development meetings nothing else changed.
+- **Unsaved comparison with v4.** 1314 and 1315 differ only on the executive session title, where Ethan's 1319 decision (heading only) should apply. 1332 differs only on type: the worksheet says action item and the parser says unknown.
+- **1315 outcome rule is open.** Its minutes repeat the whole agenda but record nothing under items 1-29. The worksheet says `no_action`, although the 1314 minutes record approvals for most of the same items. Publishing "no action" would be wrong. Use one outcome per item across both parts before #12.
+- **For #12.** 1314 item 2 has a motion and second but no recorded vote. 1315's minutes cite Local Government Code Chapter 252 where the agenda cites Chapter 262.
 
 ## Next steps for #07
 

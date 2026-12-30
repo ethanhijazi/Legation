@@ -2,7 +2,7 @@ import type { DocumentVersion } from "../documents/archive.mts";
 import type { AgendaItemKind } from "../domain/states.ts";
 import { cite, type Extraction } from "../extraction/extract.mts";
 
-export const itemParserVersion = "legation-items-v3";
+export const itemParserVersion = "legation-items-v4";
 
 /** Verbatim words with only whitespace normalized. A page break splits the references. */
 export interface Quote {
@@ -146,7 +146,7 @@ export function classify(
 const months =
   "(?:January|February|March|April|May|June|July|August|September|October|November|December)";
 const factPatterns = {
-  amount: /\$\d[\d,]*(?:\.\d+)?(?: (?:thousand|million|billion)\b)?/g,
+  amount: /\$\d+(?:,\d{3})*(?:\.\d+)?(?: (?:thousand|million|billion)\b)?/g,
   date: new RegExp(`\\b${months} (?:\\d{1,2}(?:-\\d{1,2})?, )?\\d{4}\\b`, "g"),
 } as const;
 /** Only amounts and dates printed in the title. The role of each one is left unstated. */
