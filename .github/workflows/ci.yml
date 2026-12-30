@@ -43,8 +43,27 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      - name: Install native PDF tools
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils util-linux
+
       - name: Run unit tests
         run: pnpm test
 
       - name: Build Next.js app
         run: pnpm build
+
+  database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 127.0.0.1:5432:5432
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild disposable database and verify reader permissions
+        working-directory: supabase
+        run: psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -f tests/run.sql

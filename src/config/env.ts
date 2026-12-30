@@ -1,3 +1,4 @@
+import { isAnonKey } from "./supabase-key.mts";
 import { z } from "zod";
 import { V01_JURISDICTION_SLUG, type AppEnvironment } from "@/domain/states";
 
@@ -23,7 +24,10 @@ const publicEnvSchema = z.object({
   NEXT_PUBLIC_APP_ENV: z.enum(["development", "test", "production"]).default("development"),
   NEXT_PUBLIC_SITE_URL: z.string().url().default("http://localhost:3000"),
   NEXT_PUBLIC_SUPABASE_URL: optionalUrlString,
-  NEXT_PUBLIC_SUPABASE_ANON_KEY: optionalNonEmptyString,
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: optionalNonEmptyString.refine(
+    (key) => !key || isAnonKey(key),
+    "Use a Supabase publishable key or legacy anon key.",
+  ),
 });
 
 const serverEnvSchema = publicEnvSchema
@@ -37,7 +41,6 @@ const serverEnvSchema = publicEnvSchema
       .default("false")
       .transform(() => false as const),
     SUPABASE_SERVICE_ROLE_KEY: optionalNonEmptyString,
-    TRIGGER_PROJECT_REF: optionalNonEmptyString,
     TRIGGER_SECRET_KEY: optionalNonEmptyString,
     GEMINI_API_KEY: optionalNonEmptyString,
     GEMINI_MODEL_ID: z.string().trim().min(1).default("gemini-2.5-flash-lite"),
@@ -95,7 +98,6 @@ export function parseServerEnv(raw: Record<string, string | undefined>): ServerE
     LEGATION_AUTO_PUBLISH_ENABLED: raw.LEGATION_AUTO_PUBLISH_ENABLED ?? "false",
     LEGATION_PUBLIC_POLLING_ENABLED: raw.LEGATION_PUBLIC_POLLING_ENABLED ?? "false",
     SUPABASE_SERVICE_ROLE_KEY: raw.SUPABASE_SERVICE_ROLE_KEY,
-    TRIGGER_PROJECT_REF: raw.TRIGGER_PROJECT_REF,
     TRIGGER_SECRET_KEY: raw.TRIGGER_SECRET_KEY,
     GEMINI_API_KEY: raw.GEMINI_API_KEY,
     GEMINI_MODEL_ID: raw.GEMINI_MODEL_ID ?? "gemini-2.5-flash-lite",

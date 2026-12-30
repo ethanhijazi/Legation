@@ -1,0 +1,11 @@
+.env
+.env.*
+.trigger/
+supabase/.temp/
+supabase/.branches/
+*.pem
+*.log
+*.tsbuildinfo
+
+.discovery/
+.benchmark/
