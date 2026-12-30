@@ -11,6 +11,7 @@ const SYNTHETIC_FIXTURE_PROPOSALS: readonly PublishedProposalSummary[] = [
     jurisdiction: V01_JURISDICTION_SLUG,
     meetingExternalId: "synthetic:granicus:view=1:clip=0",
     meetingDateIso: "2026-10-22",
+    itemSection: "SYNTHETIC AGENDA",
     itemNumber: "SYNTHETIC-1",
     itemKind: "actionable_proposal",
     originalTitle:
