@@ -48,3 +48,16 @@ Then #17 is independent of labels once #05/#06 can be tested on disposable servi
 #21 awaits #04 and #14 review. #12 and #13 remain blocked on #07, #11 and split meetings.
 All later work depends on those gates. No new acceptance or deployment claimed.
 Cloud still reports failed. No usage reset reported.
+
+## Overnight #04 · 2026-12-30 UTC
+
+A separate Dot scratch checkout reconstructed all 79 files from GitHub at 8abf70c.
+Git tree abd5cb02e4d926ea1a87335024060a88d1f0e0c0 matched before install.
+The original failed snapshot remains untouched. Node 24.24.0, pnpm 12.23.0 frozen install,
+lint, typecheck, test (80), build, PostgreSQL 17.12 tests/run.sql and pnpm dev passed.
+Chromium checked HTTP 200, fixture banner and scope at 390px. Prettier flagged HANDOFF.md,
+then both handoffs were formatted. Next generated a local AGENTS.md footer, excluded here.
+Python jsonschema Draft 2020-12 schema check passed. No hosted access or approvals.
+
+Next: #17 authorization on synthetic data. #07 labels and #12 gates remain open.
+Verified starting SHA: 8abf70c105e90379beab7e554afa7c0466925382. Resolve latest log commit on dev/legation-overnight.
