@@ -75,3 +75,147 @@ src/domain/         Shared domain state/record contracts and synthetic dev fixtu
 src/trigger/        Trigger.dev background task directory
 supabase/           Database migrations and RLS policies (starting in Card #05)
 ```
+
+## Trigger.dev development smoke test
+
+From the project root, run `npx trigger.dev@latest login` and authorize the CLI
+in your browser. Run `npx trigger.dev@latest dev` and keep it running.
+In the Development dashboard for `proj_gaouizpkxjfokcjnwwxe`, test
+`legation-smoke` with `{}`. A completed run returns `{"ok":true}` without
+reading records or calling external APIs.
+
+For server-side triggering, configure the development `TRIGGER_SECRET_KEY`
+in the ignored `.env.local`. Keep it out of browser code and version control.
+
+## Development services (Card #06)
+
+Use Node 24 and copy `.env.example` to `.env.local` only if the file is absent.
+Set both `LEGATION_APP_ENV` and `NEXT_PUBLIC_APP_ENV` to `development`.
+Keep polling and auto-publication disabled. Never put a server credential in a
+`NEXT_PUBLIC_` variable. The smoke command reads the environment and the
+ignored local file. Missing settings or failed checks return a nonzero exit code.
+
+1. **Supabase** — Use a separate development project with Auth and Storage.
+   Verify its ref in the dashboard before linking. With Supabase CLI 3.8,
+   sign in using `supabase login --no-browser`. From this directory run
+   `supabase db push --remote=<development-ref> --skip-vault --dry-run`.
+   Check the target and pending versions before repeating without `--dry-run`.
+   This command needs a direct database connection. Never include the synthetic seed. Keep the
+   `legation` schema private. See [database checks](supabase/README.md).
+   Set `SUPABASE_DEV_PROJECT_REF` independently of `NEXT_PUBLIC_SUPABASE_URL`.
+   Set `NEXT_PUBLIC_SUPABASE_ANON_KEY` to the publishable or legacy anon key.
+   Supply `SUPABASE_SERVICE_ROLE_KEY` only to the trusted check process.
+2. **Gemini** — Use a development-only Google AI Studio key restricted to
+   the Gemini API. Confirm quotas, spending limits and alerts with the owner.
+   Set `GEMINI_API_KEY` securely and choose an available `GEMINI_MODEL_ID`.
+   Decision D-11 selects Gemini in place of the card's original provider.
+3. **Vercel** — Scope development variables to Preview. Set
+   `VERCEL_PREVIEW_URL` locally to a deployment-specific HTTPS URL ending
+   in `.vercel.app`. Use a preview showing the development banner. A protected
+   preview requiring sign-in will fail the unauthenticated check. Keep access
+   controls enabled and verify that preview separately.
+4. Run `pnpm smoke:dev`. On the managed cloud proxy use
+   `NODE_USE_ENV_PROXY=1 pnpm smoke:dev`. Allow the exact Supabase project
+   and preview hosts plus `generativelanguage.googleapis.com`. The command
+   reads the published view, checks bucket privacy, uploads a unique synthetic
+   text marker under `legation-raw/smoke/`, checks privileged and denied
+   downloads, and deletes the marker in a finally block. Inspect that prefix
+   after an interruption or cleanup error. The Gemini check reads model
+   capabilities without sending records or generating text. The preview check
+   requests only the home page.
+5. Verify Trigger.dev separately using the smoke task above. In a remote
+   terminal use `npx trigger.dev@latest login --no-browser`. With the worker
+   active, run `npx trigger.dev@latest tasks trigger legation-smoke --env dev --payload '{}'`
+   and confirm completion in the development dashboard.
+
+Production requires a separate Supabase project, Vercel Production variables,
+Trigger.dev production keys and a separately budgeted Gemini key. Keep these
+out of preview deployments, development shells and CI test logs.
+
+## Comal County discovery and private document archive
+
+Use Node 24.5 or newer and the development Supabase settings from the smoke
+check. In a fresh workspace, rebuild the live index first. For an authorized
+one-day development check, run the commands below one at a time, leaving at
+least ten seconds between runs. Keep permission flags command-local.
+
+```bash
+LEGATION_DISCOVERY_APPROVED=true LEGATION_COMAL_ARCHIVE_PERMISSION=true pnpm discover archive 2026-10-22 2026-10-22
+LEGATION_APP_ENV=development LEGATION_COMAL_DOCUMENT_PERMISSION=true pnpm documents granicus:view=1:clip=1319 agenda
+LEGATION_APP_ENV=development LEGATION_COMAL_DOCUMENT_PERMISSION=true pnpm documents granicus:view=1:clip=1319 minutes
+```
+
+Discovery checks the single Granicus publisher page and selects an inclusive
+1–92 day window. The explicit archive permission only covers the documented
+default robots exclusion for a single day. Specific restrictions still apply.
+Incremental mode checks both RSS feeds and reuses a recent archive until feeds
+change or 24 hours pass. RSS publication dates never set meeting dates.
+Neither recurring polling nor publication is enabled.
+
+```bash
+pnpm discover offline 2026-10-15 2026-11-17 /path/to/index.html
+pnpm discover offline 2026-10-15 2026-11-17 /path/to/index.html /path/to/agendas.xml /path/to/minutes.xml
+```
+
+The CLI keeps offline and live SQLite indexes separate in `.discovery/`.
+Document downloads accept only discovered live links. Granicus uses a legacy
+S3 bucket name containing underscores. The importer validates its single
+redirect before converting the same bucket and key to
+[AWS path-style addressing](https://docs.aws.amazon.com/AmazonS3/latest/userguide/VirtualHosting.html#path-style-access).
+The workspace needs access to `co-comal-tx.granicus.com` and `s3.amazonaws.com`.
+The transport accepts only `/granicus_production_attachments/co-comal-tx/<hex>.pdf`
+on S3. Treat all downloaded files as untrusted. Never render raw HTML.
+
+The private development bucket `legation-raw` stores original bytes under
+`sha256/<hash>` and append-only manifests under
+`versions/<sha256(meeting ID + "/" + kind)>/`. Start at `first.json` and
+follow `<version ID>.json` for each successor. The manifests record the source,
+redirect and final URLs, SHA-256, MIME type, size, retrieval time and predecessor.
+Identical reruns verify stored bytes and reuse the existing version.
+
+Only `saved` and `unchanged` in the local `document_attempts` table indicate
+verified storage. Retry interrupted runs with the same command. An object alone
+does not establish completion. This workflow does not write Postgres tables.
+
+## Text extraction and citation checks (#10)
+
+Use Node 24 on Linux with Poppler (`pdfinfo`, `pdftotext`) and util-linux
+(`/usr/bin/prlimit`). CI installs both packages. Use the development Supabase
+environment from the archive step. No county requests or AI calls are needed.
+
+```bash
+LEGATION_APP_ENV=development pnpm extract granicus:view=1:clip=1319 agenda
+LEGATION_APP_ENV=development pnpm extract granicus:view=1:clip=1319 minutes
+LEGATION_APP_ENV=development pnpm extract:check
+```
+
+An optional final version UUID selects an earlier revision. Otherwise the
+command follows the private manifest chain to the latest version. It checks
+the source link, object size and SHA-256 before parsing. Missing or mismatched
+bytes fail the run. Derived JSON stays in the ignored local directory
+`.discovery/extractions/`, keyed by document UUID, parser and engine version.
+Identical reruns reuse the file. Bump the parser version for changes to output.
+
+Each part contains raw parser text, normalized text and a mapping between
+them. PDF parts have one-based page numbers. HTML parts use heading or table
+labels and an opening offset in the UTF-8 decoded HTML. Raw HTML extraction
+means inert text with block separators after removing active content. Render
+all excerpts as escaped plain text. Never render the original markup.
+
+Use `cite(result, start, end)` from `src/extraction/extract.mts`. Offsets
+are zero-based UTF-16 code units with an exclusive end. Join normalized
+parts with one newline. A citation must start and end on text within a single
+part. Its raw offsets refer to that part's raw string. Split citations at
+boundaries. Changing the source version or parser requires fresh offsets.
+
+Exit code 2 means `needs_review`. Blank or sparse pages, parser warnings,
+irregular tables, suspicious characters and unsupported formats block
+citations for the document. Layout checks are heuristic. A scanned page
+with a readable header can still need manual review. OCR is disabled.
+Extraction status does not imply editorial approval or publication.
+
+The read-only `extract:check` verifies the archived October 22, 2026 development
+pair against pinned hashes, page anchors, HTML table locations and raw text
+offsets. It exercises five agenda pages and 31 minutes sections, including
+27 tables. It does not evaluate decisions or open held-out documents.
+The full human-reviewed #07 benchmark remains outstanding.

@@ -1,8 +1,7 @@
 import { defineConfig } from "@trigger.dev/sdk";
 
 export default defineConfig({
-  // Set TRIGGER_PROJECT_REF in local .env / CI / Trigger.dev environment (never hardcode secrets here).
-  project: process.env.TRIGGER_PROJECT_REF ?? "proj_legation_dev_placeholder",
+  project: "proj_gaouizpkxjfokcjnwwxe",
   dirs: ["./src/trigger"],
   maxDuration: 300,
   retries: {

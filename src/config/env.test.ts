@@ -96,3 +96,16 @@ describe("getSyntheticFixtureProposals safety boundary", () => {
     ).toThrow(/prohibited in production/i);
   });
 });
+
+describe("public Supabase credentials", () => {
+  it.each(["anon", "service_role"])("checks the role of a legacy %s key", (role) => {
+    const payload = Buffer.from(JSON.stringify({ role })).toString("base64url");
+    const parse = () => parseServerEnv({ NEXT_PUBLIC_SUPABASE_ANON_KEY: `test.${payload}.test` });
+    if (role === "anon") expect(parse).not.toThrow();
+    else expect(parse).toThrow(/publishable key/);
+  });
+
+  it("rejects private keys in the public slot", () => {
+    expect(() => parseServerEnv({ NEXT_PUBLIC_SUPABASE_ANON_KEY: "sb_secret_test" })).toThrow();
+  });
+});

@@ -78,6 +78,7 @@ export interface ReviewDecisionRecord {
  * Source-specific connectors (implemented in Card #08) must satisfy this contract.
  */
 export interface SourceAdapter {
+  discover(index: string, window: DiscoveryWindow): DiscoveredMeeting[];
   readonly sourceId: string;
   readonly jurisdiction: JurisdictionSlug;
   readonly allowedHosts: readonly string[];
@@ -91,4 +92,17 @@ export interface SummarizerClient {
   readonly providerName: "google-gemini" | string;
   readonly modelId: string;
   readonly allowPrivateUserData: boolean;
+}
+
+export type DiscoveryWindow = { from: string; through: string; asOf: string };
+export interface DiscoveredMeeting {
+  externalId: string;
+  meetingDate: string;
+  title: string;
+  cancelled: boolean;
+  agenda: string | null;
+  minutes: string | null;
+  video: string | null;
+  attachments: string[];
+  minutesStatus: "available" | "pending" | "missing" | "not_expected";
 }
