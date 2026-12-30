@@ -19,6 +19,8 @@ LEGATION_APP_ENV=development pnpm extract granicus:view=1:clip=1319 minutes beb7
 
 The [check script](scripts/check-extraction.mts) pins both hashes. Expected coverage is five agenda pages and 31 minutes sections, including 27 tables. It verified 1,549 agenda and 3,880 minutes token positions. This checks text locations only. If credentials are unavailable, continue with synthetic tests and record the skipped live check.
 
+**Cloud environment check, 2026-12-30** (base `56b5f58`, Claude Code on the web, Node 24.24.0): `pnpm smoke:dev` with `NODE_USE_ENV_PROXY=1` passed Supabase and Gemini model metadata. The Vercel check did not run: `VERCEL_PREVIEW_URL` is unset, and both preview hosts on the network allowlist redirect to Vercel Authentication. Verify the preview's development banner in a signed-in browser. `pnpm extract:check` passed (1,549 agenda and 3,880 minutes tokens). The Trigger.dev task was not run. #06 stays open for those two checks. In this environment the Gemini key is a proxy-injected network secret and `GEMINI_API_KEY` is a placeholder. Keep the Supabase service key as an environment variable: a network secret would also replace the anon key in denial tests.
+
 ## Progress by Trello card
 
 | Cards                                | Evidence and remaining work                                                                                                                                                                                                                                                 |
