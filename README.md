@@ -225,7 +225,7 @@ The full human-reviewed #07 benchmark remains outstanding.
 
 ## Human-checked benchmark (#07, in progress)
 
-[`benchmark/meetings.json`](benchmark/meetings.json) lists the proposed meetings. Development
+[`benchmark/meetings.json`](benchmark/meetings.json) lists the approved meetings. Development
 meetings may shape the parser. Holdout meetings stay closed until the final evaluation, and
 the command refuses to open them. Meetings that share an agenda file must stay in one split.
 

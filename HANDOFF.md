@@ -1,7 +1,7 @@
 # Legation agent handoff
 
 **Current task — [#07 Human-checked benchmark](https://trello.com/c/ld9tvipD), started on Ethan's instruction and still open.**
-Waiting on Ethan for two things: finished labels for clip 1319, and permission to download the other seven proposed meetings. [#11](https://trello.com/c/DJ6BFXTm) is paused until labels exist. #12 has not started. The sample alone cannot establish accuracy or close Gate 2.
+Waiting on Ethan's finished labels for clip 1319. All eight benchmark meetings are archived. [#11](https://trello.com/c/DJ6BFXTm) is paused until labels exist. #12 has not started. The sample alone cannot establish accuracy or close Gate 2.
 
 Updated 2026-12-30 on branch `claude/fervent-einstein-u426rf`, based on `main` at `56b5f58` plus the environment note from `claude/stoic-ptolemy-38fmsj` (`bff8dab`). The #11 work is on that branch and is not merged. The [Trello board](https://trello.com/b/w91WSo0x/legation) supplies the roadmap. The available export was last active November 26, 2026. The table below reports repository evidence and prior development checks. Check the live board and [acceptance gates](docs/acceptance-v0.1.md) before changing status.
 
@@ -29,7 +29,7 @@ The [check script](scripts/check-extraction.mts) pins both hashes. Expected cove
 | #00–#04                              | [Release scope](docs/product-v0.1.md), [source audit](docs/sources/comal-commissioners-court.md) and Next.js scaffold exist. The export marked #01 and #03 done and #04 awaiting review. Owner account protections, budgets and alerts for #02 need separate confirmation.                                                                         |
 | [#05](https://trello.com/c/pJcfFXPY) | [Supabase migrations and access tests](supabase/README.md) exist. Use a disposable database for synthetic seeds and access tests. Check hosted migration state separately.                                                                                                                                                                         |
 | [#06](https://trello.com/c/a1I62tz3) | [Development checks](README.md#development-services-card-06) and a Trigger.dev smoke task exist. Private Supabase reads and writes were verified. Verify current worker, preview and Gemini connectivity when needed. A ready worker alone does not prove a task completed.                                                                        |
-| [#07](https://trello.com/c/ld9tvipD) | [Selection, worksheet and scorer](README.md#human-checked-benchmark-07-in-progress) exist. Eight meetings are proposed: five development and three holdout. Only clip 1319 is archived. No labels exist. The blind holdout worksheet is not built.                                                                                                 |
+| [#07](https://trello.com/c/ld9tvipD) | [Selection, worksheet and scorer](README.md#human-checked-benchmark-07-in-progress) exist. Ethan approved eight meetings on 2026-12-30: five development and three holdout. All 16 documents are in private development storage. No labels exist. The blind holdout worksheet is not built.                                                        |
 | [#08](https://trello.com/c/pvcRSSHH) | [Discovery](src/discovery/) found the October 22 meeting, clip 1319. Offline and live indexes are local SQLite files. Scheduled collection is off.                                                                                                                                                                                                 |
 | [#09](https://trello.com/c/YOJtYevz) | [Archive](src/documents/) verified the agenda PDF and HTML minutes in private development storage. Reruns reused versions. Manifests live in the bucket. Postgres synchronization remains open.                                                                                                                                                    |
 | [#10](https://trello.com/c/CrFY7BsN) | [Extraction](src/extraction/) preserves raw and normalized text, versions and citation locations. Output stays in `.discovery/extractions/`. OCR is disabled. The development pair passed. Full benchmark validation awaits #07.                                                                                                                   |
@@ -47,9 +47,16 @@ The [check script](scripts/check-extraction.mts) pins both hashes. Expected cove
 
 ## Next steps for #07
 
-- **Permission first.** The Granicus `robots.txt` excludes unnamed bots. Do not set the archive or document permission flags for a benchmark meeting until Ethan approves that list. Keep downloads single, spaced and limited to it.
-- Confirm that clip 1326 minutes are posted. They were pending on 2026-11-26. If they are still missing, propose another recent regular meeting and pick it without reading its contents.
-- Archive holdouts without extracting, parsing or reading them. Build the blind worksheet from page images only.
+- **Downloads are done.** Ethan's permission covered those seven meetings once. The Granicus `robots.txt` still excludes unnamed bots, so ask again before any other download.
+- **Holdouts (1326, 777, 778) are stored and unopened.** Do not extract, parse or read them. Build their blind worksheet from page images only.
+- **Holdout gap.** The 777 and 778 minutes are PDFs, and the minutes parser reads only HTML. Only 1326 can test modern minutes. Consider one more recent regular meeting, with Ethan's approval.
+- **Parser gaps found on development meetings, all held for review.** Fix these under #11.
+  - 1315 minutes: items without a video link have no title link, so 34 of 35 are not read.
+  - 1314 agenda: a presenter with a nickname in parentheses stays in the title (Action 28). A numbered topic inside the executive session is flagged (Action 31).
+  - 20 agenda: titles ending in "(Pct. 1)" without a period are flagged.
+  - 20 minutes: PDF minutes are not supported.
+  - 1332: "Canvass results" on a special agenda has no clear kind. Ethan's label should decide it.
+- **Split meetings.** 1314 and 1315 share one agenda, so each would store the same 35 items. Part 2's minutes also list all 35. Decide how to avoid duplicates and wrong outcomes before storage and before #12.
 - Save Ethan's 1319 labels, run the scorer and report every mismatch.
 - Ask Ethan to label the outcomes. Do not fill them in or suggest them.
 
