@@ -5,7 +5,13 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { blindWorksheet } from "../src/benchmark/blind.mts";
-import { firstPassSchema, labelsSchema, score, selectionSchema } from "../src/benchmark/labels.mts";
+import {
+  firstPassSchema,
+  labelsSchema,
+  score,
+  selectionSchema,
+  validateWorksheetImport,
+} from "../src/benchmark/labels.mts";
 import { worksheet } from "../src/benchmark/worksheet.mts";
 import { readOriginal } from "../src/documents/archive.mts";
 import { privateStorage } from "../src/documents/storage.mts";
@@ -95,8 +101,7 @@ async function run() {
   } else if (command === "save" && file) {
     const labels = labelsSchema.parse(JSON.parse(readFileSync(file, "utf8")));
     const { storage, agenda, minutes } = await parse(entry.meeting);
-    if (labels.minutesSha256 !== minutes.sha256) throw Error("Labels used different minutes");
-    score(labels, agenda);
+    validateWorksheetImport(labels, agenda, minutes);
     // Labels are hours of human work, so keep them in private storage and pin the hash in Git.
     const body = Buffer.from(JSON.stringify(labels));
     const hash = digest(body);

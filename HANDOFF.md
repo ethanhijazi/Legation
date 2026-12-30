@@ -120,3 +120,16 @@ lint, typecheck, 87 tests and build passed. No archived pairs rescored, no hoste
 #11 remains in Needs review.
 
 Next: #07 reviewed labels for clip 1319, followed by #11 scoring and owner split-agenda resolution.
+
+## Overnight #07 import checks · 2026-12-30 UTC
+
+scripts/benchmark.mts now checks exact development worksheet coverage and the document pair
+before saving. src/benchmark/labels.mts and benchmark.test.ts preserve separate rescoring.
+Synthetic CLI save with test doubles rejected an incomplete worksheet before any write and
+accepted a complete worksheet with readback. Full format:check, lint, typecheck, 88 tests,
+build and git diff --check passed. No production or private data writes. The #14 schema
+also passed Python Draft 2020-12 checks for two valid and four invalid synthetic examples.
+No further numbered card has its prerequisite artifacts. Holdout HTML rendering, sealed
+evaluation and the hosted review checks remain unverified.
+
+Next: #07 Ethan reviews 1319 and returns labels. #11 scoring and split meeting policy gate #12.

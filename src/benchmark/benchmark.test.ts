@@ -1,7 +1,14 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import type { ParsedItems } from "../parsing/items.mts";
-import { itemValues, type Labels, labelsSchema, score, selectionSchema } from "./labels.mts";
+import {
+  itemValues,
+  type Labels,
+  labelsSchema,
+  score,
+  selectionSchema,
+  validateWorksheetImport,
+} from "./labels.mts";
 import { worksheet } from "./worksheet.mts";
 
 const meeting = "granicus:view=1:clip=77";
@@ -105,4 +112,31 @@ test("shows county text as text and never as markup", () => {
   const html = worksheet(parsed("agenda", [item("1", attack)]), parsed("minutes"), ["data:,"]);
   expect(html).not.toContain(attack);
   expect(html).not.toContain("<img src=x");
+});
+
+test("worksheet import accounts for every card exactly once before a private save", () => {
+  const agenda = parsed("agenda", [item("1", "One"), item("2", "Two")]);
+  const minutes = parsed("minutes");
+  const reviewed = labels(agenda);
+  const partial = { ...reviewed, items: reviewed.items.slice(0, 1) };
+  expect(() => validateWorksheetImport(partial, agenda, minutes)).toThrow("incomplete");
+  const withExtra = { ...partial, extraItems: [agenda.items[1]!.key!] };
+  expect(() => validateWorksheetImport(withExtra, agenda, minutes)).not.toThrow();
+  expect(() =>
+    validateWorksheetImport({ ...reviewed, extraItems: withExtra.extraItems }, agenda, minutes),
+  ).toThrow("repeats");
+  expect(() =>
+    validateWorksheetImport({ ...partial, extraItems: ["other"] }, agenda, minutes),
+  ).toThrow("unknown key");
+  expect(() => validateWorksheetImport({ ...reviewed, method: "blind" }, agenda, minutes)).toThrow(
+    "evaluation",
+  );
+  expect(() => validateWorksheetImport(reviewed, agenda, { ...minutes, meeting: "other" })).toThrow(
+    "minutes",
+  );
+  expect(() =>
+    validateWorksheetImport(reviewed, { ...agenda, sha256: "c".repeat(64) }, minutes),
+  ).toThrow("agenda");
+  // A future parser run is scored against saved truth, not required to reproduce it.
+  expect(score(reviewed, parsed("agenda", [])).missedItems).toHaveLength(2);
 });
