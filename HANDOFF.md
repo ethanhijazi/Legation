@@ -57,6 +57,7 @@ The [check script](scripts/check-extraction.mts) pins both hashes. Expected cove
   - 20 minutes: PDF minutes are not supported.
   - 1332: "Canvass results" on a special agenda has no clear kind. Ethan's label should decide it.
 - **Split meetings.** 1314 and 1315 share one agenda, so each would store the same 35 items. Part 2's minutes also list all 35. Decide how to avoid duplicates and wrong outcomes before storage and before #12.
+- **Agent first pass, at Ethan's request (2026-12-30).** An agent read the 1319 page images and minutes without the parser's answers. It agreed with the parser on every compared agenda field except the type of Action 1. Ethan has an assisted worksheet with 12 of 27 items marked for a closer look. Agreement between two AI readings is not a human label. Never save the agent's answers as labels.
 - Save Ethan's 1319 labels, run the scorer and report every mismatch.
 - Ask Ethan to label the outcomes. Do not fill them in or suggest them.
 
@@ -66,4 +67,4 @@ The [check script](scripts/check-extraction.mts) pins both hashes. Expected cove
 - Reuse stored originals. For approved fresh downloads, follow the [archive instructions](README.md#comal-county-discovery-and-private-document-archive). The verified S3 path-style route preserves the exact bucket and county key. Keep its URL checks and request delays.
 - Keep credentials, raw records, local indexes and holdouts out of Git. Record only public identifiers and check results.
 - **Refresh this file with every card or material change.** Update the date, verified base revision, progress row, next action, checks, unresolved decisions and owner actions. Keep one current snapshot. Report whether changes are local, pushed or merged. Only record a Trello move after verifying it.
-- Checks for #11 and #07 on 2026-12-30 with Node 24.24.0 passed: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (74 tests), `pnpm build`, `git diff --check`, `pnpm extract:check`, `pnpm items:check`, and `supabase/tests/run.sql` on a disposable PostgreSQL 16 database. CI uses PostgreSQL 17 and has not run on this branch. Rerun applicable checks after changes.
+- Checks for #11 and #07 on 2026-12-30 with Node 24.24.0 passed: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (75 tests), `pnpm build`, `git diff --check`, `pnpm extract:check`, `pnpm items:check`, and `supabase/tests/run.sql` on a disposable PostgreSQL 16 database. CI uses PostgreSQL 17 and has not run on this branch. Rerun applicable checks after changes.

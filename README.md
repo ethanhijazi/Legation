@@ -241,6 +241,10 @@ the agenda pages beside the parsed answers, so extraction mistakes stay visible.
 the finished labels against the archived documents, stores them in the private bucket and pins
 their hash in `meetings.json`. `score` lists every mismatch with its denominator.
 
+`worksheet CLIP FIRST_PASS.json` adds an agent's independent reading. Items where the agent and
+parser disagree come first, and its suggested outcome is preselected with a quote. Those labels
+are marked `assisted`. The reviewer still answers for every item.
+
 Development labels are `prefilled`: the reviewer sees the parser's answer first, which can hide
 mistakes. Holdout labels must be `blind`. The blind worksheet is not built yet.
 

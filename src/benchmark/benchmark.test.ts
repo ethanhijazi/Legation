@@ -80,6 +80,26 @@ test("refuses labels for another document and incomplete labels", () => {
     labelsSchema.parse({ ...truth, items: [{ ...truth.items[0], outcome: "" }] }),
   ).toThrow();
 });
+test("puts disagreements first and marks the labels as assisted", () => {
+  const agenda = parsed("agenda", [item("1", "Approve $5.", "$5"), item("2", "Approve $7.", "$7")]);
+  const reading = (number: string, amount: string) => ({
+    section: "action",
+    number,
+    ...itemValues(agenda.items[Number(number) - 1]!),
+    amounts: [amount],
+    outcome: "approved" as const,
+    evidence: "Synthetic discussion.",
+    attention: null,
+  });
+  const html = worksheet(agenda, agenda, ["data:,"], [reading("1", "$5"), reading("2", "$9")]);
+  expect(html).toContain("Look closely (1)");
+  expect(html).toContain("different dollar amount: $9");
+  expect(html.indexOf("action/2")).toBeLessThan(html.indexOf("action/1"));
+  expect(html).toContain('"method":"assisted"');
+  expect(html).toContain('value="approved" selected');
+  const missing = worksheet(agenda, agenda, ["data:,"], [reading("1", "$5")]);
+  expect(missing).toContain("did not find this item");
+});
 test("shows county text as text and never as markup", () => {
   const attack = "</script><img src=x onerror=alert(1)>";
   const html = worksheet(parsed("agenda", [item("1", attack)]), parsed("minutes"), ["data:,"]);

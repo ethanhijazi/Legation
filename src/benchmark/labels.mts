@@ -55,8 +55,11 @@ export const labelsSchema = z.strictObject({
   schema: z.literal("legation-labels-v1"),
   meeting: meetingId,
   reviewer: text,
-  /** Prefilled labels show the parser's answer first, so they are weaker evidence. */
-  method: z.enum(["prefilled", "blind"]),
+  /**
+   * Prefilled labels show the parser's answer first, so they are weaker evidence.
+   * Assisted labels also show an agent's suggested outcome. Only blind labels show nothing.
+   */
+  method: z.enum(["prefilled", "assisted", "blind"]),
   agendaSha256: sha256,
   minutesSha256: sha256,
   completedAt: z.iso.datetime(),
@@ -96,7 +99,37 @@ export function itemValues(item: ParsedItems["items"][number]) {
     attachments: item.attachments.map((a) => a.title.text),
   };
 }
+/** One agent's independent reading. It helps the reviewer and never counts as a label. */
+export const firstPassSchema = z.array(
+  z.strictObject({
+    section: text,
+    number: text,
+    title: text,
+    kind: z.enum(keysOf(kinds)),
+    presenter: text.nullable(),
+    amounts: z.array(text),
+    dates: z.array(text),
+    attachments: z.array(text),
+    outcome: z.enum(keysOf(outcomes)),
+    evidence: text,
+    attention: text.nullable(),
+  }),
+);
+export type FirstPass = z.infer<typeof firstPassSchema>;
+
 const fields = ["title", "kind", "presenter", "amounts", "dates", "attachments"] as const;
+
+/** Fields where two readings differ. Curly and straight quotes count as the same. */
+export function differences(
+  a: ReturnType<typeof itemValues>,
+  b: Pick<FirstPass[number], (typeof fields)[number]>,
+) {
+  const plain = (value: string | string[] | null) =>
+    JSON.stringify(value === null ? null : [value].flat().map(clean))
+      .replace(/[‘’]/g, "'")
+      .replace(/[“”]/g, '\\"');
+  return fields.filter((field) => plain(a[field]) !== plain(b[field]));
+}
 
 /** Compare one parsed agenda with its reviewed labels. Counts are reported, never averaged away. */
 export function score(labels: Labels, parsed: ParsedItems) {

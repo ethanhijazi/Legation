@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { labelsSchema, score, selectionSchema } from "../src/benchmark/labels.mts";
+import { firstPassSchema, labelsSchema, score, selectionSchema } from "../src/benchmark/labels.mts";
 import { worksheet } from "../src/benchmark/worksheet.mts";
 import { readOriginal } from "../src/documents/archive.mts";
 import { privateStorage } from "../src/documents/storage.mts";
@@ -62,8 +62,11 @@ async function run() {
   if (command === "worksheet") {
     const { agenda, minutes, pdf } = await parse(entry.meeting);
     mkdirSync(".benchmark", { recursive: true, mode: 0o700 });
-    const path = `.benchmark/worksheet-${clip}.html`;
-    writeFileSync(path, worksheet(agenda, minutes, pageImages(pdf)), { mode: 0o600 });
+    const path = `.benchmark/worksheet-${clip}${file ? "-assisted" : ""}.html`;
+    const firstPass = file
+      ? firstPassSchema.parse(JSON.parse(readFileSync(file, "utf8")))
+      : undefined;
+    writeFileSync(path, worksheet(agenda, minutes, pageImages(pdf), firstPass), { mode: 0o600 });
     console.log({ path, items: agenda.items.length });
   } else if (command === "save" && file) {
     const labels = labelsSchema.parse(JSON.parse(readFileSync(file, "utf8")));
@@ -85,7 +88,7 @@ async function run() {
     if (!body || digest(body) !== entry.labels) throw Error("Missing or changed labels");
     const result = score(labelsSchema.parse(JSON.parse(body.toString("utf8"))), agenda);
     console.dir(result, { depth: null });
-  } else throw Error("Use list, worksheet CLIP, save CLIP FILE or score CLIP");
+  } else throw Error("Use list, worksheet CLIP [FIRST_PASS], save CLIP FILE or score CLIP");
 }
 run().catch((error) => {
   console.error("Benchmark failed:", error.message);
