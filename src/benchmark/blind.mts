@@ -71,6 +71,7 @@ function collect(reviewer, rows) {
   const items = rows.map(row => {
     const section = row.section.trim().toLowerCase().replace(/\\s+/g, "-");
     const key = meeting + "/" + section + "/" + row.number.trim();
+    if (section.includes("/") || row.number.includes("/")) throw Error("Invalid item key");
     if (!section || !row.number.trim() || !row.title.trim() || !row.note.trim() ||
         seen.has(key)) throw Error("Check blank or duplicate item " + key);
     if (!row.minutes && (row.match !== "no" || row.outcome !== "unclear"))

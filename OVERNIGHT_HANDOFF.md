@@ -87,3 +87,14 @@ No records, account integration, review actions or poll controls added.
 
 Next: #07 synthetic end-to-end worksheet verification. #22 depends on #16 and #18.
 Verified starting SHA: a51dba1f58114168152210cd7cc7da207a8dcd6b. Resolve latest log commit on dev/legation-overnight.
+
+## Overnight #07 verification · 2026-12-30 UTC
+
+Updated src/benchmark/blind.mts and blind.test.ts. Reject ambiguous slash-containing keys.
+The actual CLI ran with a synthetic PDF pair and Node storage/archive doubles. Chromium
+loaded both page images, completed the form and downloaded JSON accepted by labelsSchema.
+Eight benchmark tests, targeted lint, typecheck and formatting passed. No holdouts or private
+records accessed. No accuracy claim. #07 remains in review for Ethan's labels.
+
+Next: #11 require owner review before matching revised agendas.
+Verified starting SHA: 4976abea2cf3d6eea966f2da48f34481b397bb76. Resolve latest log commit on dev/legation-overnight.
