@@ -3,7 +3,7 @@
 **Current task — [#07 Human-checked benchmark](https://trello.com/c/ld9tvipD), started on Ethan's instruction and still open.**
 **Next action:** Ethan finishes `worksheet-1319-assisted.html` in Chrome or Safari and sends back `labels-1319.json`. Then run `pnpm benchmark save 1319 <file>`, commit the pinned hash in `benchmark/meetings.json`, run `pnpm benchmark score 1319` and report every mismatch. All eight benchmark meetings are archived. [#11](https://trello.com/c/DJ6BFXTm) has its known gaps fixed and waits for labels. #12 has not started. The sample alone cannot establish accuracy or close Gate 2.
 
-Updated 2026-12-30 on branch `claude/fervent-einstein-u426rf`, based on `main` at `56b5f58` plus the environment note from `claude/stoic-ptolemy-38fmsj` (`bff8dab`). The #11 and #07 work is pushed to that branch through `b7b8fdd`, plus this handoff update. It is not merged and has no pull request. The [Trello board](https://trello.com/b/w91WSo0x/legation) supplies the roadmap. The available export was last active November 26, 2026. The table below reports repository evidence and prior development checks. Check the live board and [acceptance gates](docs/acceptance-v0.1.md) before changing status.
+Updated 2026-12-30. The #11 and #07 work reaches `main` through [PR #3](https://github.com/ethanhijazi/Legation/pull/3). Start new work from `main` on a new branch. The [Trello board](https://trello.com/b/w91WSo0x/legation) supplies the roadmap. The available export was last active November 26, 2026. The table below reports repository evidence and prior development checks. Check the live board and [acceptance gates](docs/acceptance-v0.1.md) before changing status.
 
 ## Resume in a fresh checkout
 
@@ -21,6 +21,8 @@ LEGATION_APP_ENV=development pnpm extract granicus:view=1:clip=1319 minutes beb7
 The [check script](scripts/check-extraction.mts) pins both hashes. Expected coverage is five agenda pages and 31 minutes sections, including 27 tables. It verified 1,549 agenda and 3,880 minutes token positions. This checks text locations only. If credentials are unavailable, continue with synthetic tests and record the skipped live check.
 
 **Cloud environment check, 2026-12-30** (base `56b5f58`, Claude Code on the web, Node 24.24.0): `pnpm smoke:dev` with `NODE_USE_ENV_PROXY=1` passed Supabase and Gemini model metadata. The Vercel check did not run: `VERCEL_PREVIEW_URL` is unset, and both preview hosts on the network allowlist redirect to Vercel Authentication. Verify the preview's development banner in a signed-in browser. `pnpm extract:check` passed (1,549 agenda and 3,880 minutes tokens). The Trigger.dev task was not run. #06 stays open for those two checks. In this environment the Gemini key is a proxy-injected network secret and `GEMINI_API_KEY` is a placeholder. Keep the Supabase service key as an environment variable: a network secret would also replace the anon key in denial tests.
+
+**While Ethan labels clip 1319,** useful work that does not need the labels is the blind holdout worksheet (page images only) for #07. Do not start #12, store items or tune the parser on holdouts. Without the development Supabase credentials, only the synthetic tests run.
 
 ## Progress by Trello card
 
@@ -64,4 +66,4 @@ The [check script](scripts/check-extraction.mts) pins both hashes. Expected cove
 - Keep credentials, raw records, local indexes and holdouts out of Git. Record only public identifiers and check results.
 - **Refresh this file with every card or material change.** Update the date, verified base revision, progress row, next action, checks, unresolved decisions and owner actions. Keep one current snapshot. Report whether changes are local, pushed or merged. Only record a Trello move after verifying it.
 - The worksheet was tested in Chromium, with scripts on and off. It was not tested in Safari.
-- Checks for #11 and #07 on 2026-12-30 with Node 24.24.0 passed: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (78 tests), `pnpm build`, `git diff --check`, `pnpm extract:check`, `pnpm items:check`, and `supabase/tests/run.sql` on a disposable PostgreSQL 16 database. CI uses PostgreSQL 17 and has not run on this branch. Rerun applicable checks after changes.
+- Checks for #11 and #07 on 2026-12-30 with Node 24.24.0 passed: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (78 tests), `pnpm build`, `git diff --check`, `pnpm extract:check`, `pnpm items:check`, and `supabase/tests/run.sql` on a disposable PostgreSQL 16 database. CI repeats the build, tests and database checks on PostgreSQL 17. See PR #3 for its result. Rerun applicable checks after changes.
