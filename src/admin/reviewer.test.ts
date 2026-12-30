@@ -1,0 +1,103 @@
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { NextRequest } from "next/server";
+import { GET, POST } from "@/app/api/admin/session/route";
+import { reviewerCookie } from "./reviewer";
+
+const site = "https://legation.example";
+const endpoint = site + "/api/admin/session";
+const token = "synthetic.reviewer.session";
+const calls: string[] = [];
+let authorized = false;
+const user = {
+  id: "synthetic",
+  is_anonymous: false,
+  user_metadata: { admin: true },
+  factors: [{ id: "factor", factor_type: "totp", status: "verified" }],
+};
+function request(method: string, origin = site, session?: string) {
+  const headers = new Headers({ origin });
+  if (session) headers.set("cookie", reviewerCookie + "=" + session);
+  const form = new URLSearchParams({
+    email: "test@example.com",
+    password: "synthetic-only",
+    code: "123456",
+    action: session ? "logout" : "login",
+  });
+  return new NextRequest(endpoint, { method, headers, body: method === "POST" ? form : undefined });
+}
+beforeEach(() => {
+  authorized = false;
+  calls.length = 0;
+  vi.stubEnv("NEXT_PUBLIC_SITE_URL", site);
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://aaaaaaaaaaaaaaaaaaaa.supabase.co");
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "sb_publishable_fixture");
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const path = new URL(String(input)).pathname;
+      calls.push(path);
+      if (path.endsWith("/user")) return Response.json(user);
+      if (path.endsWith("/legation_reviewer_access")) {
+        if (new Headers(init?.headers).get("authorization") !== "Bearer " + token)
+          throw Error("Wrong session");
+        return Response.json(authorized);
+      }
+      if (path.endsWith("/challenge")) return Response.json({ id: "challenge" });
+      if (path.endsWith("/token") || path.endsWith("/verify"))
+        return Response.json({
+          user,
+          access_token: path.endsWith("/verify") ? token : "synthetic.first.factor",
+          refresh_token: "fixture",
+          expires_in: 3600,
+          token_type: "bearer",
+        });
+      if (path.endsWith("/logout")) return new Response(null, { status: 204 });
+      throw Error("Unexpected call");
+    }),
+  );
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
+test("anonymous or malformed sessions never reach Supabase", async () => {
+  expect((await GET(request("GET"))).status).toBe(403);
+  expect((await GET(request("GET", site, "bad"))).status).toBe(403);
+  expect(calls).toEqual([]);
+});
+test("user-controlled metadata cannot grant access and role is rechecked", async () => {
+  const req = request("GET", site, token);
+  expect((await GET(req)).status).toBe(403);
+  authorized = true;
+  const response = await GET(req);
+  expect(response.status).toBe(200);
+  expect(response.headers.get("cache-control")).toContain("no-store");
+  authorized = false;
+  expect((await GET(req)).status).toBe(403);
+});
+test("reject cross-origin login and logout before contacting auth", async () => {
+  for (const session of [undefined, token])
+    expect((await POST(request("POST", "https://other.example", session))).status).toBe(403);
+  expect(calls).toEqual([]);
+});
+test("denied account gets no cookie and its new session ends", async () => {
+  const result = await POST(request("POST"));
+  expect(result.cookies.has(reviewerCookie)).toBe(false);
+  expect(calls.at(-1)).toBe("/auth/v1/logout");
+});
+test("verified reviewer receives only an HTTP-only access cookie and can log out", async () => {
+  authorized = true;
+  const result = await POST(request("POST"));
+  expect(calls).toContain("/auth/v1/factors/factor/verify");
+  expect(result.cookies.get(reviewerCookie)).toMatchObject({
+    value: token,
+    httpOnly: true,
+    secure: true,
+    sameSite: "strict",
+    maxAge: 900,
+  });
+  expect(result.headers.get("location")).toBe(site + "/admin");
+  const logout = await POST(request("POST", site, token));
+  expect(logout.cookies.get(reviewerCookie)?.maxAge).toBe(0);
+  expect(calls.at(-1)).toBe("/auth/v1/logout");
+});

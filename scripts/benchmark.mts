@@ -1,10 +1,17 @@
-// Card #07. Never opens holdout documents: only development meetings pass openMeeting().
+// Card #07. Only blind image rendering can access holdouts.
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { firstPassSchema, labelsSchema, score, selectionSchema } from "../src/benchmark/labels.mts";
+import { blindWorksheet } from "../src/benchmark/blind.mts";
+import {
+  firstPassSchema,
+  labelsSchema,
+  score,
+  selectionSchema,
+  validateWorksheetImport,
+} from "../src/benchmark/labels.mts";
 import { worksheet } from "../src/benchmark/worksheet.mts";
 import { readOriginal } from "../src/documents/archive.mts";
 import { privateStorage } from "../src/documents/storage.mts";
@@ -46,7 +53,7 @@ function pageImages(pdf: Buffer) {
         env: { NODE_ENV: "production", PATH: "/usr/bin:/bin", LANG: "C", HOME: "/nonexistent" },
       },
     );
-    if (result.status !== 0) throw Error("Could not draw the agenda pages");
+    if (result.status !== 0) throw Error("Could not draw document pages");
     return readdirSync(dir)
       .sort()
       .map((f) => "data:image/png;base64," + readFileSync(join(dir, f)).toString("base64"));
@@ -57,6 +64,29 @@ function pageImages(pdf: Buffer) {
 async function run() {
   const [command, clip, file] = process.argv.slice(2);
   if (command === "list") return console.table(selection.meetings, ["meeting", "date", "split"]);
+  if (command === "blind") {
+    const entry = selection.meetings.find((m) => m.meeting === "granicus:view=1:clip=" + clip);
+    if (selection.status !== "approved" || entry?.split !== "holdout" || file !== "--evaluation")
+      throw Error("Use blind CLIP --evaluation only for approved holdouts at final evaluation");
+    const storage = await privateStorage();
+    const minutes = await readOriginal(storage, entry.meeting, "minutes");
+    if (minutes.version.contentType !== "application/pdf")
+      throw Error("Blind review requires PDF minutes. HTML rendering is unavailable.");
+    const agenda = await readOriginal(storage, entry.meeting, "agenda");
+    if (agenda.version.contentType !== "application/pdf") throw Error("Expected PDF agenda");
+    const html = blindWorksheet(
+      entry.meeting,
+      agenda.version.sha256,
+      minutes.version.sha256,
+      pageImages(agenda.bytes),
+      pageImages(minutes.bytes),
+    );
+    mkdirSync(".benchmark", { recursive: true, mode: 0o700 });
+    const path = `.benchmark/worksheet-${clip}-blind.html`;
+    writeFileSync(path, html, { mode: 0o600, flag: "wx" });
+    console.log({ path });
+    return;
+  }
   const entry = openMeeting(clip);
   const objectPath = (hash: string) => `benchmark/labels/${clip}/${hash}.json`;
   if (command === "worksheet") {
@@ -71,8 +101,7 @@ async function run() {
   } else if (command === "save" && file) {
     const labels = labelsSchema.parse(JSON.parse(readFileSync(file, "utf8")));
     const { storage, agenda, minutes } = await parse(entry.meeting);
-    if (labels.minutesSha256 !== minutes.sha256) throw Error("Labels used different minutes");
-    score(labels, agenda);
+    validateWorksheetImport(labels, agenda, minutes);
     // Labels are hours of human work, so keep them in private storage and pin the hash in Git.
     const body = Buffer.from(JSON.stringify(labels));
     const hash = digest(body);

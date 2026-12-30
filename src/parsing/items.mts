@@ -2,7 +2,7 @@ import type { DocumentVersion } from "../documents/archive.mts";
 import type { AgendaItemKind } from "../domain/states.ts";
 import { cite, type Extraction } from "../extraction/extract.mts";
 
-export const itemParserVersion = "legation-items-v2";
+export const itemParserVersion = "legation-items-v3";
 
 /** Verbatim words with only whitespace normalized. A page break splits the references. */
 export interface Quote {
@@ -206,11 +206,21 @@ export function finish(
         item.key = null;
         item.issues.push("duplicate-number-in-section");
       }
+  // Even an uninterrupted 1..N sequence can refer to different proposals after
+  // a revision. Keep printed evidence, but never join revised rows by number.
+  if (version.kind === "agenda" && version.supersedesId !== null) {
+    issues.push("revised-agenda-needs-owner-review");
+    for (const item of items) {
+      item.key = null;
+      item.issues.push("unresolved-revision-identity");
+    }
+  }
   if (!items.length) issues.push("no-items");
   return {
     meeting: version.meeting,
     documentKind: version.kind,
     documentVersionId: version.id,
+    supersedesId: version.supersedesId,
     sourceUrl: version.sourceUrl,
     sha256: version.sha256,
     textParserVersion: result.parserVersion,

@@ -12,3 +12,11 @@ grant usage on schema storage to anon, authenticated;
 grant select, insert on storage.objects to anon, authenticated;
 -- Ensure even a broad unrelated allow policy cannot expose the raw bucket.
 create policy fixture_allow on storage.objects for all using (true);
+create table auth.sessions (id uuid primary key, user_id uuid, created_at timestamptz default now(), not_after timestamptz);
+create function auth.jwt() returns jsonb language sql stable as $$
+ select nullif(current_setting('request.jwt.claims',true),'')::jsonb
+$$;
+create function auth.uid() returns uuid language sql stable as $$
+ select (auth.jwt()->>'sub')::uuid
+$$;
+grant usage on schema auth to authenticated;

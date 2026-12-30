@@ -169,3 +169,27 @@ export function score(labels: Labels, parsed: ParsedItems) {
     criticalErrors: errors.filter((e) => e.field === "amounts" || e.field === "dates").length,
   };
 }
+
+/** Check the source pair and coverage at import only. Future parser versions may find different items. */
+export function validateWorksheetImport(labels: Labels, agenda: ParsedItems, minutes: ParsedItems) {
+  if (
+    agenda.documentKind !== "agenda" ||
+    agenda.meeting !== labels.meeting ||
+    agenda.sha256 !== labels.agendaSha256
+  )
+    throw Error("Labels used a different agenda");
+  if (
+    minutes.documentKind !== "minutes" ||
+    minutes.meeting !== labels.meeting ||
+    minutes.sha256 !== labels.minutesSha256
+  )
+    throw Error("Labels used different minutes");
+  if (labels.method === "blind") throw Error("Blind labels require separate evaluation");
+  const required = new Set(agenda.items.map((i) => i.key));
+  if (required.has(null) || required.size !== agenda.items.length)
+    throw Error("Resolve ambiguous agenda identities before saving");
+  for (const key of [...labels.items.map((i) => i.key), ...labels.extraItems]) {
+    if (!required.delete(key)) throw Error("Worksheet repeats an item or contains an unknown key");
+  }
+  if (required.size) throw Error("Worksheet is incomplete. Review every item or mark it extra.");
+}

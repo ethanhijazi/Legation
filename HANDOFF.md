@@ -3,7 +3,7 @@
 **Current task — [#07 Human-checked benchmark](https://trello.com/c/ld9tvipD), started on Ethan's instruction and still open.**
 **Next action:** Ethan finishes `worksheet-1319-assisted.html` in Chrome or Safari and sends back `labels-1319.json`. Then run `pnpm benchmark save 1319 <file>`, commit the pinned hash in `benchmark/meetings.json`, run `pnpm benchmark score 1319` and report every mismatch. All eight benchmark meetings are archived. [#11](https://trello.com/c/DJ6BFXTm) has its known gaps fixed and waits for labels. #12 has not started. The sample alone cannot establish accuracy or close Gate 2.
 
-Updated 2026-12-30. The #11 and #07 work reaches `main` through [PR #3](https://github.com/ethanhijazi/Legation/pull/3). Start new work from `main` on a new branch. The [Trello board](https://trello.com/b/w91WSo0x/legation) supplies the roadmap. The available export was last active November 26, 2026. The table below reports repository evidence and prior development checks. Check the live board and [acceptance gates](docs/acceptance-v0.1.md) before changing status.
+Updated 2026-12-30. The #11 and #07 work reaches `main` through [PR #3](https://github.com/ethanhijazi/Legation/pull/3). Continue overnight work on `dev/legation-overnight` until reviewed. The [Trello board](https://trello.com/b/w91WSo0x/legation) supplies the roadmap. Live board checked 2026-12-30. #04 is Done. #07, #11, #14, #17, #21 and #29 are in Needs review. The table below reports repository evidence and prior development checks. Check the live board and [acceptance gates](docs/acceptance-v0.1.md) before changing status.
 
 ## Resume in a fresh checkout
 
@@ -22,29 +22,34 @@ The [check script](scripts/check-extraction.mts) pins both hashes. Expected cove
 
 **Cloud environment check, 2026-12-30** (base `56b5f58`, Claude Code on the web, Node 24.24.0): `pnpm smoke:dev` with `NODE_USE_ENV_PROXY=1` passed Supabase and Gemini model metadata. The Vercel check did not run: `VERCEL_PREVIEW_URL` is unset, and both preview hosts on the network allowlist redirect to Vercel Authentication. Verify the preview's development banner in a signed-in browser. `pnpm extract:check` passed (1,549 agenda and 3,880 minutes tokens). The Trigger.dev task was not run. #06 stays open for those two checks. In this environment the Gemini key is a proxy-injected network secret and `GEMINI_API_KEY` is a placeholder. Keep the Supabase service key as an environment variable: a network secret would also replace the anon key in denial tests.
 
-**While Ethan labels clip 1319,** useful work that does not need the labels is the blind holdout worksheet (page images only) for #07. Do not start #12, store items or tune the parser on holdouts. Without the development Supabase credentials, only the synthetic tests run.
+**Overnight branch, 2026-12-30.** See [OVERNIGHT_HANDOFF.md](OVERNIGHT_HANDOFF.md).
+The PDF-only blind worksheet now has an evaluation-only command. No holdouts were accessed.
+After saved Cloud startup failed, the separate Dot scratch checkout passed pnpm and browser checks. See the dated evidence below.
+Live #07 and #11 are in Needs review. The #07 completion flag remains set despite missing labels. Do not start #12, store items or tune the parser on holdouts. Without the development Supabase credentials, only the synthetic tests run.
 
 ## Progress by Trello card
 
 | Cards                                | Evidence and remaining work                                                                                                                                                                                                                                                                                                                                                                     |
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| #00–#04                              | [Release scope](docs/product-v0.1.md), [source audit](docs/sources/comal-commissioners-court.md) and Next.js scaffold exist. The export marked #01 and #03 done and #04 awaiting review. Owner account protections, budgets and alerts for #02 need separate confirmation.                                                                                                                      |
+| #00–#04                              | [Release scope](docs/product-v0.1.md), [source audit](docs/sources/comal-commissioners-court.md) and Next.js scaffold exist. Live #01, #03 and #04 are complete. Owner account protections, budgets and alerts for #02 need separate confirmation.                                                                                                                                              |
 | [#05](https://trello.com/c/pJcfFXPY) | [Supabase migrations and access tests](supabase/README.md) exist. Use a disposable database for synthetic seeds and access tests. Check hosted migration state separately.                                                                                                                                                                                                                      |
 | [#06](https://trello.com/c/a1I62tz3) | [Development checks](README.md#development-services-card-06) and a Trigger.dev smoke task exist. Private Supabase reads and writes were verified. Verify current worker, preview and Gemini connectivity when needed. A ready worker alone does not prove a task completed.                                                                                                                     |
-| [#07](https://trello.com/c/ld9tvipD) | [Selection, worksheet and scorer](README.md#human-checked-benchmark-07-in-progress) exist. Ethan approved eight meetings on 2026-12-30: five development and three holdout. All 16 documents are in private development storage. No labels exist. The blind holdout worksheet is not built.                                                                                                     |
+| [#07](https://trello.com/c/ld9tvipD) | [Selection, worksheet and scorer](README.md#human-checked-benchmark-07-in-progress) exist. Ethan approved eight meetings on 2026-12-30: five development and three holdout. All 16 documents are in private development storage. No labels exist. PDF blind rendering added on the overnight branch. HTML minutes remain blocked.                                                               |
 | [#08](https://trello.com/c/pvcRSSHH) | [Discovery](src/discovery/) found the October 22 meeting, clip 1319. Offline and live indexes are local SQLite files. Scheduled collection is off.                                                                                                                                                                                                                                              |
 | [#09](https://trello.com/c/YOJtYevz) | [Archive](src/documents/) verified the agenda PDF and HTML minutes in private development storage. Reruns reused versions. Manifests live in the bucket. Postgres synchronization remains open.                                                                                                                                                                                                 |
 | [#10](https://trello.com/c/CrFY7BsN) | [Extraction](src/extraction/) preserves raw and normalized text, versions and citation locations. Output stays in `.discovery/extractions/`. OCR is disabled. The development pair passed. Full benchmark validation awaits #07.                                                                                                                                                                |
 | [#11](https://trello.com/c/DJ6BFXTm) | [Parsing](src/parsing/) reads the 2026 HTML minutes and the 2019 and 2026 agendas among the development meetings, with section identity, titles, kinds, attachments and cited title facts. A [migration](supabase/migrations/20261230000300_item_sections.sql) replaces the item number constraint. It is tested locally and not applied to the hosted project. Accuracy is unproven until #07. |
 | #12–#13                              | [#12](https://trello.com/c/dxXIS1mw) traces a real agenda item to a recorded outcome. [#13](https://trello.com/c/YAKtHngL) adds scheduling and retries. Neither has started. Keep these separate.                                                                                                                                                                                               |
-| #14–#38                              | Follow Gates 3–6 for editorial controls, public features, security and pilot launch. No release approval is implied here.                                                                                                                                                                                                                                                                       |
+| #14                                  | [Editorial rubric](docs/neutrality-and-publication.md) and [schema](docs/summary-v1.schema.json) drafted on dev/legation-overnight. Needs Ethan and #07 review. Synthetic V8 subset checks only. #15 names OpenAI but D-11 specifies Gemini. Resolve before implementation.                                                                                                                     |
+| #29                                  | [Verification memo](docs/polling-and-verification.md) drafted 2026-12-30. Needs review. Six primary links checked and contract topics scanned. No integration or live tests. Ethan must review D-06, access and privacy.                                                                                                                                                                        |
+| Other #15–#38                        | Follow Gates 3–6 for editorial controls, public features, security and pilot launch. No release approval is implied here.                                                                                                                                                                                                                                                                       |
 
 ## State of #11
 
 - **Repeated numbers are solved for this pair.** Clip 1319 prints Action 1–4, Workshop 1–2, then Action resumes at 5–25. Identity is meeting, section and printed number. The key drops the clock time (8:30 AM on the agenda, 8:31 AM in the minutes) and "CONTINUED". See [README](README.md#agenda-and-minutes-items-11-in-progress).
 - **Parsed is not proven.** The rules were shaped by the five development meetings, so passing on them says little about others. Consent groups are tested only with synthetic text, because no parsed development agenda has a consent section.
 - **Remaining for #11:** compare with reviewed #07 labels, apply the migration to the development database, then store items. Storage also needs the open #09 Postgres synchronization.
-- **Owner decisions, 2026-12-30:** proclamations on the action agenda count as actionable items. When a revised agenda renumbers items, send it to Ethan and never match items automatically. The second rule is not coded yet. Build it before storing more than one agenda version.
+- **Owner decisions, 2026-12-30:** proclamations on the action agenda count as actionable items. When a revised agenda renumbers items, send it to Ethan and never match items automatically. The v3 parser now withholds keys on all revised agendas. Owner identity resolution and storage remain open.
 - **For #12, from reading the minutes.** Item 10's agenda title says Lot 1542RR. In the minutes, county staff call that a typo and the motion establishes Lot 1540RR. Item 25 is titled only "EXECUTIVE SESSIONS:", but its text contains a public vote on a release agreement. Items 20 and 21 record no action. The parser leaves all of this uninterpreted.
 
 ## Next steps for #07
@@ -67,3 +72,64 @@ The [check script](scripts/check-extraction.mts) pins both hashes. Expected cove
 - **Refresh this file with every card or material change.** Update the date, verified base revision, progress row, next action, checks, unresolved decisions and owner actions. Keep one current snapshot. Report whether changes are local, pushed or merged. Only record a Trello move after verifying it.
 - The worksheet was tested in Chromium, with scripts on and off. It was not tested in Safari.
 - Checks for #11 and #07 on 2026-12-30 with Node 24.24.0 passed: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (78 tests), `pnpm build`, `git diff --check`, `pnpm extract:check`, `pnpm items:check`, and `supabase/tests/run.sql` on a disposable PostgreSQL 16 database. CI repeats the build, tests and database checks on PostgreSQL 17. See PR #3 for its result. Rerun applicable checks after changes.
+
+## Overnight #04 · 2026-12-30 UTC
+
+A separate Dot scratch checkout reconstructed all 79 files from GitHub at 8abf70c.
+Git tree abd5cb02e4d926ea1a87335024060a88d1f0e0c0 matched before install.
+The original failed snapshot remains untouched. Node 24.24.0, pnpm 12.23.0 frozen install,
+lint, typecheck, test (80), build, PostgreSQL 17.12 tests/run.sql and pnpm dev passed.
+Chromium checked HTTP 200, fixture banner and scope at 390px. Prettier flagged HANDOFF.md,
+then both handoffs were formatted. Next generated a local AGENTS.md footer, excluded here.
+Python jsonschema Draft 2020-12 schema check passed. No hosted access or approvals.
+
+## Overnight #17 · 2026-12-30 UTC
+
+Added @supabase/supabase-js and lock, src/admin, /admin and login, /api/admin/session,
+migration 00400 and disposable SQL tests. See docs/reviewer-access.md for restricted provisioning.
+Frozen install, format:check, lint, typecheck, 85 Vitest tests, build, git diff --check,
+PostgreSQL 17 tests/run.sql and Chromium anonymous redirect, API denial and failed login passed.
+Provider success used synthetic responses. No hosted migration, invitation, enrollment, account
+or storage changes. Verify those and recovery in development before enabling reviewer use.
+No review actions until #18.
+
+## Overnight #21 · 2026-12-30 UTC
+
+Added the app layout, navigation, home, proposals, example detail, meetings, methodology,
+saved and shared record components. See docs/layout-review.md. Runtime rendering prevents
+a cached test banner from appearing under a different server environment. Format, lint,
+typecheck, 85 tests and build passed. Chromium tested 7 routes at 320, 390 and 1280px,
+4 list states, admin redirect and denied API. Local production-mode checks passed with
+fixtures off and /proposals/example returning 404. No deployment. Ethan reviews layouts.
+No records, account integration, review actions or poll controls added.
+
+## Overnight #07 verification · 2026-12-30 UTC
+
+Updated src/benchmark/blind.mts and blind.test.ts. Reject ambiguous slash-containing keys.
+The actual CLI ran with a synthetic PDF pair and Node storage/archive doubles. Chromium
+loaded both page images, completed the form and downloaded JSON accepted by labelsSchema.
+Eight benchmark tests, targeted lint, typecheck and formatting passed. No holdouts or private
+records accessed. No accuracy claim. #07 remains in review for Ethan's labels.
+
+## Overnight #11 · 2026-12-30 UTC
+
+Updated src/parsing/items.mts, its synthetic PDF test and README. v3 preserves titles,
+numbers and spans but withholds all match keys on superseding agendas. This conservative
+choice also holds formatting-only changes for owner identity review. Full format:check,
+lint, typecheck, 87 tests and build passed. No archived pairs rescored, no hosted writes.
+#11 remains in Needs review.
+
+Next: #07 reviewed labels for clip 1319, followed by #11 scoring and owner split-agenda resolution.
+
+## Overnight #07 import checks · 2026-12-30 UTC
+
+scripts/benchmark.mts now checks exact development worksheet coverage and the document pair
+before saving. src/benchmark/labels.mts and benchmark.test.ts preserve separate rescoring.
+Synthetic CLI save with test doubles rejected an incomplete worksheet before any write and
+accepted a complete worksheet with readback. Full format:check, lint, typecheck, 88 tests,
+build and git diff --check passed. No production or private data writes. The #14 schema
+also passed Python Draft 2020-12 checks for two valid and four invalid synthetic examples.
+No further numbered card has its prerequisite artifacts. Holdout HTML rendering, sealed
+evaluation and the hosted review checks remain unverified.
+
+Next: #07 Ethan reviews 1319 and returns labels. #11 scoring and split meeting policy gate #12.

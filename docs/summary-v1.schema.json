@@ -1,0 +1,745 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Legation review draft v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "itemKey",
+    "kind",
+    "stage",
+    "stageEvidence",
+    "explanation",
+    "proposal",
+    "change",
+    "scope",
+    "meetingDate",
+    "decisionDate",
+    "effectiveDate",
+    "deadline",
+    "proposedCost",
+    "approvedAmount",
+    "appropriation",
+    "spending",
+    "motion",
+    "votes",
+    "unknowns"
+  ],
+  "properties": {
+    "schema": {
+      "const": "legation-summary-v1"
+    },
+    "itemKey": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "$ref": "#/$defs/claim"
+    },
+    "stage": {
+      "enum": [
+        "scheduled",
+        "amended",
+        "deferred",
+        "withdrawn",
+        "approved",
+        "rejected",
+        "unknown"
+      ]
+    },
+    "stageEvidence": {
+      "anyOf": [
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/span"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "explanation": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/claim"
+      }
+    },
+    "proposal": {
+      "anyOf": [
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/claim"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "change": {
+      "anyOf": [
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/claim"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "scope": {
+      "anyOf": [
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/claim"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "meetingDate": {
+      "anyOf": [
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/claim"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "decisionDate": {
+      "anyOf": [
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/claim"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "effectiveDate": {
+      "anyOf": [
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/claim"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "deadline": {
+      "anyOf": [
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/claim"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "proposedCost": {
+      "anyOf": [
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/claim"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "approvedAmount": {
+      "anyOf": [
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/claim"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "appropriation": {
+      "anyOf": [
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/claim"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "spending": {
+      "anyOf": [
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/claim"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "motion": {
+      "anyOf": [
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/claim"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "votes": {
+      "anyOf": [
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/claim"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "unknowns": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "proposal",
+          "change",
+          "scope",
+          "meetingDate",
+          "decisionDate",
+          "effectiveDate",
+          "deadline",
+          "proposedCost",
+          "approvedAmount",
+          "appropriation",
+          "spending",
+          "motion",
+          "votes",
+          "stage"
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "attributedTo",
+        "evidence"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attributedTo": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/span"
+          }
+        }
+      }
+    },
+    "span": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "documentVersionId",
+        "spanId"
+      ],
+      "properties": {
+        "documentVersionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "spanId": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "stage": {
+        "const": "unknown"
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "stageEvidence": {
+        "type": "null"
+      },
+      "unknowns": {
+        "contains": {
+          "const": "stage"
+        }
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "stageEvidence": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "$ref": "#/$defs/span"
+        }
+      },
+      "unknowns": {
+        "not": {
+          "contains": {
+            "const": "stage"
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "proposal": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "unknowns": {
+            "contains": {
+              "const": "proposal"
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "unknowns": {
+            "not": {
+              "contains": {
+                "const": "proposal"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "change": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "unknowns": {
+            "contains": {
+              "const": "change"
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "unknowns": {
+            "not": {
+              "contains": {
+                "const": "change"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scope": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "unknowns": {
+            "contains": {
+              "const": "scope"
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "unknowns": {
+            "not": {
+              "contains": {
+                "const": "scope"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "meetingDate": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "unknowns": {
+            "contains": {
+              "const": "meetingDate"
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "unknowns": {
+            "not": {
+              "contains": {
+                "const": "meetingDate"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "decisionDate": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "unknowns": {
+            "contains": {
+              "const": "decisionDate"
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "unknowns": {
+            "not": {
+              "contains": {
+                "const": "decisionDate"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "effectiveDate": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "unknowns": {
+            "contains": {
+              "const": "effectiveDate"
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "unknowns": {
+            "not": {
+              "contains": {
+                "const": "effectiveDate"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "deadline": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "unknowns": {
+            "contains": {
+              "const": "deadline"
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "unknowns": {
+            "not": {
+              "contains": {
+                "const": "deadline"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "proposedCost": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "unknowns": {
+            "contains": {
+              "const": "proposedCost"
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "unknowns": {
+            "not": {
+              "contains": {
+                "const": "proposedCost"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "approvedAmount": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "unknowns": {
+            "contains": {
+              "const": "approvedAmount"
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "unknowns": {
+            "not": {
+              "contains": {
+                "const": "approvedAmount"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "appropriation": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "unknowns": {
+            "contains": {
+              "const": "appropriation"
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "unknowns": {
+            "not": {
+              "contains": {
+                "const": "appropriation"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "spending": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "unknowns": {
+            "contains": {
+              "const": "spending"
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "unknowns": {
+            "not": {
+              "contains": {
+                "const": "spending"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "motion": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "unknowns": {
+            "contains": {
+              "const": "motion"
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "unknowns": {
+            "not": {
+              "contains": {
+                "const": "motion"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "votes": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "unknowns": {
+            "contains": {
+              "const": "votes"
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "unknowns": {
+            "not": {
+              "contains": {
+                "const": "votes"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
