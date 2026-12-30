@@ -3,7 +3,7 @@
 **Current task — [#07 Human-checked benchmark](https://trello.com/c/ld9tvipD), started on Ethan's instruction and still open.**
 **Next action:** Ethan finishes `worksheet-1319-assisted.html` in Chrome or Safari and sends back `labels-1319.json`. Then run `pnpm benchmark save 1319 <file>`, commit the pinned hash in `benchmark/meetings.json`, run `pnpm benchmark score 1319` and report every mismatch. All eight benchmark meetings are archived. [#11](https://trello.com/c/DJ6BFXTm) has its known gaps fixed and waits for labels. #12 has not started. The sample alone cannot establish accuracy or close Gate 2.
 
-Updated 2026-12-30. The #11 and #07 work reaches `main` through [PR #3](https://github.com/ethanhijazi/Legation/pull/3). Start new work from `main` on a new branch. The [Trello board](https://trello.com/b/w91WSo0x/legation) supplies the roadmap. The available export was last active November 26, 2026. The table below reports repository evidence and prior development checks. Check the live board and [acceptance gates](docs/acceptance-v0.1.md) before changing status.
+Updated 2026-12-30. The #11 and #07 work reaches `main` through [PR #3](https://github.com/ethanhijazi/Legation/pull/3). Continue overnight work on `dev/legation-overnight` until reviewed. The [Trello board](https://trello.com/b/w91WSo0x/legation) supplies the roadmap. Live board checked 2026-12-30. #04 is Done. #07, #11, #14, #17, #21 and #29 are in Needs review. The table below reports repository evidence and prior development checks. Check the live board and [acceptance gates](docs/acceptance-v0.1.md) before changing status.
 
 ## Resume in a fresh checkout
 
@@ -24,14 +24,14 @@ The [check script](scripts/check-extraction.mts) pins both hashes. Expected cove
 
 **Overnight branch, 2026-12-30.** See [OVERNIGHT_HANDOFF.md](OVERNIGHT_HANDOFF.md).
 The PDF-only blind worksheet now has an evaluation-only command. No holdouts were accessed.
-Synthetic V8 checks passed. Cloud startup failed before pnpm or browser checks.
+After saved Cloud startup failed, the separate Dot scratch checkout passed pnpm and browser checks. See the dated evidence below.
 Live #07 and #11 are in Needs review. The #07 completion flag remains set despite missing labels. Do not start #12, store items or tune the parser on holdouts. Without the development Supabase credentials, only the synthetic tests run.
 
 ## Progress by Trello card
 
 | Cards                                | Evidence and remaining work                                                                                                                                                                                                                                                                                                                                                                     |
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| #00–#04                              | [Release scope](docs/product-v0.1.md), [source audit](docs/sources/comal-commissioners-court.md) and Next.js scaffold exist. The export marked #01 and #03 done and #04 awaiting review. Owner account protections, budgets and alerts for #02 need separate confirmation.                                                                                                                      |
+| #00–#04                              | [Release scope](docs/product-v0.1.md), [source audit](docs/sources/comal-commissioners-court.md) and Next.js scaffold exist. Live #01, #03 and #04 are complete. Owner account protections, budgets and alerts for #02 need separate confirmation.                                                                                                                                              |
 | [#05](https://trello.com/c/pJcfFXPY) | [Supabase migrations and access tests](supabase/README.md) exist. Use a disposable database for synthetic seeds and access tests. Check hosted migration state separately.                                                                                                                                                                                                                      |
 | [#06](https://trello.com/c/a1I62tz3) | [Development checks](README.md#development-services-card-06) and a Trigger.dev smoke task exist. Private Supabase reads and writes were verified. Verify current worker, preview and Gemini connectivity when needed. A ready worker alone does not prove a task completed.                                                                                                                     |
 | [#07](https://trello.com/c/ld9tvipD) | [Selection, worksheet and scorer](README.md#human-checked-benchmark-07-in-progress) exist. Ethan approved eight meetings on 2026-12-30: five development and three holdout. All 16 documents are in private development storage. No labels exist. PDF blind rendering added on the overnight branch. HTML minutes remain blocked.                                                               |
@@ -49,7 +49,7 @@ Live #07 and #11 are in Needs review. The #07 completion flag remains set despit
 - **Repeated numbers are solved for this pair.** Clip 1319 prints Action 1–4, Workshop 1–2, then Action resumes at 5–25. Identity is meeting, section and printed number. The key drops the clock time (8:30 AM on the agenda, 8:31 AM in the minutes) and "CONTINUED". See [README](README.md#agenda-and-minutes-items-11-in-progress).
 - **Parsed is not proven.** The rules were shaped by the five development meetings, so passing on them says little about others. Consent groups are tested only with synthetic text, because no parsed development agenda has a consent section.
 - **Remaining for #11:** compare with reviewed #07 labels, apply the migration to the development database, then store items. Storage also needs the open #09 Postgres synchronization.
-- **Owner decisions, 2026-12-30:** proclamations on the action agenda count as actionable items. When a revised agenda renumbers items, send it to Ethan and never match items automatically. The second rule is not coded yet. Build it before storing more than one agenda version.
+- **Owner decisions, 2026-12-30:** proclamations on the action agenda count as actionable items. When a revised agenda renumbers items, send it to Ethan and never match items automatically. The v3 parser now withholds keys on all revised agendas. Owner identity resolution and storage remain open.
 - **For #12, from reading the minutes.** Item 10's agenda title says Lot 1542RR. In the minutes, county staff call that a typo and the motion establishes Lot 1540RR. Item 25 is titled only "EXECUTIVE SESSIONS:", but its text contains a public vote on a release agreement. Items 20 and 21 record no action. The parser leaves all of this uninterpreted.
 
 ## Next steps for #07
@@ -83,8 +83,6 @@ Chromium checked HTTP 200, fixture banner and scope at 390px. Prettier flagged H
 then both handoffs were formatted. Next generated a local AGENTS.md footer, excluded here.
 Python jsonschema Draft 2020-12 schema check passed. No hosted access or approvals.
 
-Next: #17 authorization on synthetic data. #07 labels and #12 gates remain open.
-
 ## Overnight #17 · 2026-12-30 UTC
 
 Added @supabase/supabase-js and lock, src/admin, /admin and login, /api/admin/session,
@@ -94,8 +92,6 @@ PostgreSQL 17 tests/run.sql and Chromium anonymous redirect, API denial and fail
 Provider success used synthetic responses. No hosted migration, invitation, enrollment, account
 or storage changes. Verify those and recovery in development before enabling reviewer use.
 No review actions until #18.
-
-Next: #21 layout shells for owner review. #12 remains blocked by human labels and the split agenda.
 
 ## Overnight #21 · 2026-12-30 UTC
 
@@ -107,8 +103,6 @@ typecheck, 85 tests and build passed. Chromium tested 7 routes at 320, 390 and 1
 fixtures off and /proposals/example returning 404. No deployment. Ethan reviews layouts.
 No records, account integration, review actions or poll controls added.
 
-Next: #07 synthetic end-to-end worksheet verification. #22 depends on #16 and #18.
-
 ## Overnight #07 verification · 2026-12-30 UTC
 
 Updated src/benchmark/blind.mts and blind.test.ts. Reject ambiguous slash-containing keys.
@@ -117,4 +111,12 @@ loaded both page images, completed the form and downloaded JSON accepted by labe
 Eight benchmark tests, targeted lint, typecheck and formatting passed. No holdouts or private
 records accessed. No accuracy claim. #07 remains in review for Ethan's labels.
 
-Next: #11 require owner review before matching revised agendas.
+## Overnight #11 · 2026-12-30 UTC
+
+Updated src/parsing/items.mts, its synthetic PDF test and README. v3 preserves titles,
+numbers and spans but withholds all match keys on superseding agendas. This conservative
+choice also holds formatting-only changes for owner identity review. Full format:check,
+lint, typecheck, 87 tests and build passed. No archived pairs rescored, no hosted writes.
+#11 remains in Needs review.
+
+Next: #07 reviewed labels for clip 1319, followed by #11 scoring and owner split-agenda resolution.

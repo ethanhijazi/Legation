@@ -368,3 +368,22 @@ test("refuses unreviewed extractions and mismatched documents", () => {
   expect(() => parseMinutes({ ...v, sha256: "0" }, text, bytes)).toThrow(/different/);
   expect(() => parseMinutes(v, text, Buffer.from("changed"))).toThrow(/integrity/);
 });
+
+test("a superseding agenda cannot inherit item keys even with continuous numbering", () => {
+  const bytes = pdf([pageOne, pageTwo, pageThree]);
+  const source = version(bytes, "agenda", 77);
+  const revision = { ...source, supersedesId: "00000000-0000-4000-8000-000000000076" };
+  const text = extract(revision, bytes);
+  const parsed = parseAgenda(revision, text);
+  expect(parsed.status).toBe("needs_review");
+  expect(parsed.supersedesId).toBe(revision.supersedesId);
+  expect(parsed.issues).toContain("revised-agenda-needs-owner-review");
+  expect(parsed.items).toHaveLength(7);
+  for (const item of parsed.items) {
+    expect(item.key).toBeNull();
+    expect(item.issues).toContain("unresolved-revision-identity");
+    expect(item.printedNumber.refs.length).toBeGreaterThan(0);
+    expect(item.title.refs[0]?.documentVersionId).toBe(revision.id);
+  }
+  expect(uncoveredText(text, parsed)).toBe("");
+});

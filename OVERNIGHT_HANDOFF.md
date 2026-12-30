@@ -1,5 +1,27 @@
 # Legation overnight · 2026-12-30 UTC
 
+## Current state · 2026-12-30
+
+Use GitHub branch `dev/legation-overnight` as the authoritative checkout. Main remains
+at ccacc5c. Never push scratch Git history. The separate Dot computer has a reconstructed
+working copy, with a different local base commit and a Next-generated AGENTS.md footer.
+Every connector checkpoint was verified by comparing the staged tree to GitHub.
+The saved Legation Cloud snapshot is still dirty and untouched. No usage reset occurred.
+
+- Done: #04 verified on the separate Dot computer.
+- Needs review: #07, #11, #14, #17, #21 and #29. #07 still has an older completion
+  checkbox despite the list move. All eight label pins remain null.
+- Next: #07. Ethan returns reviewed labels-1319.json. Follow HANDOFF.md for save
+  and score. Resolve 1314/1315 duplication before #12. Do not open holdouts.
+- #15 requests OpenAI while approved D-11 specifies Gemini. Resolve before building.
+  #17 needs hosted development provisioning, MFA and recovery checks. #21 needs
+  design review. #29 needs owner and privacy decisions. No production changes.
+- Results below are chronological. Later checks supersede earlier scratch limitations.
+  Resolve the exact current SHA with `git rev-parse origin/dev/legation-overnight`
+  after fetching in a normal clone. Do not use a scratch-only commit as a base.
+
+## Original baseline
+
 Branch `dev/legation-overnight` from main `ccacc5c140a873f6c06da725b6a0e9921c72b572`.
 Resolve the current checkpoint with `git rev-parse HEAD` after checkout.
 
@@ -98,3 +120,14 @@ records accessed. No accuracy claim. #07 remains in review for Ethan's labels.
 
 Next: #11 require owner review before matching revised agendas.
 Verified starting SHA: 4976abea2cf3d6eea966f2da48f34481b397bb76. Resolve latest log commit on dev/legation-overnight.
+
+## Overnight #11 · 2026-12-30 UTC
+
+Updated src/parsing/items.mts, its synthetic PDF test and README. v3 preserves titles,
+numbers and spans but withholds all match keys on superseding agendas. This conservative
+choice also holds formatting-only changes for owner identity review. Full format:check,
+lint, typecheck, 87 tests and build passed. No archived pairs rescored, no hosted writes.
+#11 remains in Needs review.
+
+Next: #07 reviewed labels for clip 1319, followed by #11 scoring and owner split-agenda resolution.
+Verified starting SHA: caeb43124ed082eb0ca66ab260eb78723c12f553. Resolve latest log commit on dev/legation-overnight.
