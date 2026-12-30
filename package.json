@@ -25,6 +25,7 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
     "@trigger.dev/sdk": "4.9.10",
     "cheerio": "^1.2.0",
     "ipaddr.js": "^2.5.0",

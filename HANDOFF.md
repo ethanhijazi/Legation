@@ -84,3 +84,15 @@ then both handoffs were formatted. Next generated a local AGENTS.md footer, excl
 Python jsonschema Draft 2020-12 schema check passed. No hosted access or approvals.
 
 Next: #17 authorization on synthetic data. #07 labels and #12 gates remain open.
+
+## Overnight #17 · 2026-12-30 UTC
+
+Added @supabase/supabase-js and lock, src/admin, /admin and login, /api/admin/session,
+migration 00400 and disposable SQL tests. See docs/reviewer-access.md for restricted provisioning.
+Frozen install, format:check, lint, typecheck, 85 Vitest tests, build, git diff --check,
+PostgreSQL 17 tests/run.sql and Chromium anonymous redirect, API denial and failed login passed.
+Provider success used synthetic responses. No hosted migration, invitation, enrollment, account
+or storage changes. Verify those and recovery in development before enabling reviewer use.
+No review actions until #18.
+
+Next: #21 layout shells for owner review. #12 remains blocked by human labels and the split agenda.
