@@ -13,7 +13,7 @@
       "date": "2026-11-17",
       "split": "development",
       "reason": "Short special meeting.",
-      "labels": null
+      "labels": "5541d9872249566b7de876da619fc4e96c674b3b1c61533fcb6ba220d2a55f7c"
     },
     {
       "meeting": "granicus:view=1:clip=1314",
@@ -21,7 +21,7 @@
       "split": "development",
       "reason": "Split meeting, part 1. Shares its agenda file with part 2.",
       "sharesAgendaWith": "granicus:view=1:clip=1315",
-      "labels": null
+      "labels": "391ac9d1e933d3b4f9a8340d4f36b03e9e5d83086c6b8ff63aa9e11fd255151e"
     },
     {
       "meeting": "granicus:view=1:clip=1315",
@@ -29,7 +29,7 @@
       "split": "development",
       "reason": "Split meeting, part 2. Shares its agenda file with part 1.",
       "sharesAgendaWith": "granicus:view=1:clip=1314",
-      "labels": null
+      "labels": "966be453f2c8b560158aa906ca1deb7cc8c177a4ba638e1726fc5c6f8aea8d85"
     },
     {
       "meeting": "granicus:view=1:clip=20",

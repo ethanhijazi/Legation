@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
 import { expect, test } from "vitest";
 import type { ParsedItems } from "../parsing/items.mts";
 import {
@@ -112,6 +113,20 @@ test("shows county text as text and never as markup", () => {
   const html = worksheet(parsed("agenda", [item("1", attack)]), parsed("minutes"), ["data:,"]);
   expect(html).not.toContain(attack);
   expect(html).not.toContain("<img src=x");
+});
+
+test("meetings that share an agenda never share saved worksheet progress", () => {
+  const storageKey = (clip: string, minutesHash: string) => {
+    const own = { meeting: "granicus:view=1:clip=" + clip };
+    const minutes = { ...parsed("minutes"), ...own, sha256: minutesHash.repeat(64) };
+    const html = worksheet({ ...parsed("agenda"), ...own }, minutes, ["data:image/png;base64,"]);
+    const data = /id="data">(.*?)<\/script>/.exec(html)![1]!;
+    const expression = /store=(.*?);/.exec(html)![1]!;
+    return runInNewContext(expression, { data: JSON.parse(data) }) as string;
+  };
+  expect(storageKey("77", "b")).toContain("clip=77");
+  expect(storageKey("77", "b")).not.toBe(storageKey("78", "b"));
+  expect(storageKey("77", "b")).not.toBe(storageKey("77", "c"));
 });
 
 test("worksheet import accounts for every card exactly once before a private save", () => {

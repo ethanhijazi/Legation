@@ -154,7 +154,7 @@ button{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border:0;bo
 <label id="outbox" hidden>Results <small>Paste this into the chat if the file does not download</small><textarea id="out" rows="6" readonly></textarea></label></section></main>
 <footer><span id="progress" role="status"></span><button id="finish">Finish and download</button></footer>
 <script type="application/json" id="data">${embed(data)}</script><script>
-const data=JSON.parse(document.getElementById("data").textContent),store="legation:"+data.method+":"+data.agendaSha256;
+const data=JSON.parse(document.getElementById("data").textContent),store=["legation",data.method,data.meeting,data.agendaSha256,data.minutesSha256].join(":");
 const $=id=>document.getElementById(id),cards=[...document.querySelectorAll("article")];
 const field=(card,name)=>card.querySelector('[data-field="'+name+'"]');
 const picked=(card,prefix)=>[...card.querySelectorAll("input")].find(i=>i.name.startsWith(prefix)&&i.checked)?.value;

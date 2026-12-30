@@ -369,6 +369,28 @@ test("refuses unreviewed extractions and mismatched documents", () => {
   expect(() => parseMinutes(v, text, Buffer.from("changed"))).toThrow(/integrity/);
 });
 
+test("reads amounts before a comma, two files on one line and words split at a hyphen", () => {
+  const { text, parsed } = agenda([
+    `8:30 AM ACTION AGENDA:
+    1.   Discuss and consider a sample grant for $29,260, to support FROM: Non-
+         Capital Equipment and pre- existing work, plus $1,234.50, and $500.
+         (Sam Sample, County Engineer)
+         Letter_2026.03.01 (2).pdf Grant 380_SOGA.pdf
+         Budget.pdf`,
+  ]);
+  const [item] = parsed.items;
+  expect(item!.issues).toEqual([]);
+  expect(item!.facts.map((f) => f.value.text)).toEqual(["$29,260", "$1,234.50", "$500"]);
+  expect(item!.attachments.map((a) => a.title.text)).toEqual([
+    "Letter_2026.03.01 (2).pdf",
+    "Grant 380_SOGA.pdf",
+    "Budget.pdf",
+  ]);
+  expect(item!.title.text).toContain("Non-Capital Equipment and pre- existing work");
+  expect(item!.title.refs[0]!.excerpt).toContain("Non- Capital");
+  expect(uncoveredText(text, parsed)).toBe("");
+});
+
 test("a superseding agenda cannot inherit item keys even with continuous numbering", () => {
   const bytes = pdf([pageOne, pageTwo, pageThree]);
   const source = version(bytes, "agenda", 77);

@@ -12,6 +12,8 @@ const executiveSession = /^\d+\. EXECUTIVE SESSIONS?:?$/i;
 const numbered = /^(\d{1,3})\.(?: |$)/;
 const looksNumbered = /^\d{1,3}[A-Za-z]?[.)](?: |$)/;
 const fileName = /\S\.(?:pdf|docx?|xlsx?|pptx?|png|jpe?g|tiff?)$/i;
+// Two files can share one printed line: "Letter.pdf Grant.pdf".
+const eachFile = /\S.*?\.(?:pdf|docx?|xlsx?|pptx?|png|jpe?g|tiff?)(?= |$)/gi;
 const closing = /^(?:NOTE:|SIGNED:|I, the undersigned\b)/;
 
 /** Reads the column layout of a digital agenda PDF. Unclear lines are flagged for review. */
@@ -90,6 +92,14 @@ function titleColumn(result: Extraction, line: Line) {
   return line.indent + title.rawStart - number.rawStart;
 }
 
+/** "Non-" at the end of a line and "Capital" on the next is one word. The refs stay verbatim. */
+function joinHyphens(text: string, start: number, lines: Line[]) {
+  const breaks = new Set(lines.slice(0, -1).map((line) => line.end - start));
+  return text.replace(/(?<=[A-Za-z]-) (?=[A-Za-z])/g, (space, at: number) =>
+    breaks.has(at) ? "" : space,
+  );
+}
+
 function build(result: Extraction, lines: Line[], section: Section | null, issues: string[]): Item {
   const [first, ...rest] = lines as [Line, ...Line[]];
   const itemNumber = first.text.match(numbered)![1]!;
@@ -104,7 +114,8 @@ function build(result: Extraction, lines: Line[], section: Section | null, issue
   // A number with nothing beside it has no title that we can safely name.
   const bare = first.end === numberEnd;
   if (bare) issues.push("missing-title");
-  const title = read.quote(result, bare ? first.start : numberEnd + 1, titleEnd);
+  const titleStart = bare ? first.start : numberEnd + 1;
+  const title = read.quote(result, titleStart, titleEnd);
   // A wrapped file name or presenter would otherwise pass as part of the title.
   if (!executive && !/(?:[.?!]\)?|\(Pct\. \d\))$/.test(title.text))
     issues.push("unclear-title-end");
@@ -116,7 +127,12 @@ function build(result: Extraction, lines: Line[], section: Section | null, issue
     const value = read.quoteLines(result, [line]);
     if (executive) unclear.push(line);
     else if (read.isPresenter(line.text) && !presenter && !attachments.length) presenter = value;
-    else if (fileName.test(line.text)) attachments.push({ title: value, url: null });
+    else if (fileName.test(line.text))
+      for (const file of line.text.matchAll(eachFile)) {
+        const start = line.start + file.index;
+        const name = read.quote(result, start, start + file[0].length);
+        attachments.push({ title: name, url: null });
+      }
     else {
       unclear.push(line);
       issues.push("unclassified-line");
@@ -130,7 +146,7 @@ function build(result: Extraction, lines: Line[], section: Section | null, issue
     section,
     itemNumber,
     printedNumber,
-    title,
+    title: { ...title, text: joinHyphens(title.text, titleStart, lines.slice(0, split + 1)) },
     ...kind,
     presenter,
     department: null,

@@ -270,7 +270,7 @@ section and printed number, such as `granicus:view=1:clip=1319/workshop/1`. The
 section key drops the printed time and "CONTINUED". A duplicate number within one
 section gets no key and goes to review. The key describes one printed agenda. If a
 revised agenda renumbers its items, the same key can refer to a different item.
-As a precaution, legation-items-v3 sends every superseding agenda to owner review,
+As a precaution, legation-items-v3 and later send every superseding agenda to owner review,
 including formatting-only revisions. It keeps printed numbers, source spans and the
 previous version ID but returns null keys. Compare the two originals before resolving
 identity. Do not transfer decisions, labels or approvals by number.
