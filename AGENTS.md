@@ -1,6 +1,6 @@
 # AGENTS.md — Legation Engineering & Editorial Operating Rules
 
-Read this file together with `docs/product-v0.1.md`, `docs/acceptance-v0.1.md`, and `docs/sources/comal-commissioners-court.md` before making any changes.
+Start with [HANDOFF.md](HANDOFF.md) for the current card, blockers and verified baseline. Read this file together with `docs/product-v0.1.md`, `docs/acceptance-v0.1.md`, and `docs/sources/comal-commissioners-court.md` before making any changes.
 
 ## 1. Mission & Priority Order
 
@@ -35,6 +35,8 @@ Legation is an independent, non-government civic information platform helping or
 - `src/components/` — Shared UI components
 - `src/config/` — Zod-validated environment configuration and safety guardrails
 - `src/domain/` — Shared domain contracts, state enums, and non-production synthetic fixtures (no external SDK imports)
+- `src/discovery/`, `src/documents/`, `src/extraction/` — Meeting discovery, private archive and citation mapping
+- `scripts/` — Development CLI entry points and verification checks
 - `src/trigger/` — Trigger.dev v4 background tasks (configured in `trigger.config.ts`)
 - `supabase/` — Versioned database migrations and RLS policies (starting in Card `#05`)
 - `docs/` — Release contract, acceptance gates, and verified source inventory
@@ -60,3 +62,5 @@ pnpm build            # Verify production Next.js build
 - Verify current official documentation before introducing or changing external integrations (Next.js, Supabase, Trigger.dev, Google Gemini API).
 - Flag conflicts between the brief, Trello board, and repository explicitly instead of silently choosing one.
 - Finish every card with: files changed, exact checks run, remaining risks, and any owner setup actions.
+- Update [HANDOFF.md](HANDOFF.md) in the same change whenever progress, blockers, setup or the next card changes. Include the verification date, exact checks, skipped checks and remaining owner decisions. Never copy credentials or private records into the handoff.
+- Compare the latest board, handoff and Git history before resuming. Distinguish implementation, human acceptance and deployment. When the board is unavailable, identify the snapshot used and leave live status unconfirmed.

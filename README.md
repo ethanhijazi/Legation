@@ -1,5 +1,7 @@
 # Legation
 
+**Continuing development?** Read the [agent handoff](HANDOFF.md) for Trello progress, open decisions and the next task, then review [AGENTS.md](AGENTS.md).
+
 Independent civic information platform helping ordinary voters understand what their government is proposing, what it decided, and where they can verify it.
 
 **v0.1 Scope:** Comal County, Texas Commissioners Court only. See [docs/product-v0.1.md](docs/product-v0.1.md), [docs/acceptance-v0.1.md](docs/acceptance-v0.1.md), and [docs/sources/comal-commissioners-court.md](docs/sources/comal-commissioners-court.md).
