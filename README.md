@@ -227,7 +227,7 @@ The full human-reviewed #07 benchmark remains outstanding.
 
 [`benchmark/meetings.json`](benchmark/meetings.json) lists the approved meetings. Development
 meetings may shape the parser. Holdout meetings stay closed until the final evaluation, and
-the command refuses to open them. Meetings that share an agenda file must stay in one split.
+the ordinary worksheet, save and score commands refuse to open them. Meetings that share an agenda file must stay in one split.
 
 ```bash
 pnpm benchmark list
@@ -246,7 +246,13 @@ parser disagree come first, and its suggested outcome is preselected with a quot
 are marked `assisted`. The reviewer still answers for every item.
 
 Development labels are `prefilled`: the reviewer sees the parser's answer first, which can hide
-mistakes. Holdout labels must be `blind`. The blind worksheet is not built yet.
+mistakes. Holdout labels must be `blind`. Only at final evaluation, run
+`LEGATION_APP_ENV=development pnpm benchmark blind CLIP --evaluation` for PDF pairs
+(777 and 778). Give the resulting private offline HTML file only to the assigned reviewer.
+Enter every item from the page images. For section keys omit clock time and trailing
+Agenda or Continued. Record exact evidence and vote gaps in the notes. Download the JSON
+before closing and keep it private. No parser runs and no labels are uploaded. Holdout
+import and scoring remain locked. HTML minutes (1326) require a separate image renderer.
 
 ## Agenda and minutes items (#11, in progress)
 
