@@ -1,9 +1,9 @@
 # Legation agent handoff
 
 **Current task — [#07 Human-checked benchmark](https://trello.com/c/ld9tvipD), started on Ethan's instruction and still open.**
-**Next action:** Ethan finishes `worksheet-1319-assisted.html` in Chrome or Safari and sends back `labels-1319.json`. Then run `pnpm benchmark save 1319 <file>`, commit the pinned hash in `benchmark/meetings.json`, run `pnpm benchmark score 1319` and report every mismatch. All eight benchmark meetings are archived. [#11](https://trello.com/c/DJ6BFXTm) has its known gaps fixed and waits for labels. #12 has not started. The sample alone cannot establish accuracy or close Gate 2.
+**Next action:** build assisted or plain worksheets for the remaining HTML-minutes development meetings (1332, 1314, 1315) and have Ethan check them. Clip 1319 labels are saved and pinned. [#11](https://trello.com/c/DJ6BFXTm) matches them on all compared fields. #12 has not started. One development meeting cannot establish accuracy or close Gate 2.
 
-Updated 2026-12-30. The #11 and #07 work reaches `main` through [PR #3](https://github.com/ethanhijazi/Legation/pull/3). Continue overnight work on `dev/legation-overnight` until reviewed. The [Trello board](https://trello.com/b/w91WSo0x/legation) supplies the roadmap. Live board checked 2026-12-30. #04 is Done. #07, #11, #14, #17, #21 and #29 are in Needs review. The table below reports repository evidence and prior development checks. Check the live board and [acceptance gates](docs/acceptance-v0.1.md) before changing status.
+Updated 2026-12-30. `main` contains [PR #3](https://github.com/ethanhijazi/Legation/pull/3) and [PR #4](https://github.com/ethanhijazi/Legation/pull/4) (`10fb3ee`). Start new work from `main` on a new branch. The [Trello board](https://trello.com/b/w91WSo0x/legation) supplies the roadmap. Live board checked 2026-12-30. #04 is Done. #07, #11, #14, #17, #21 and #29 are in Needs review. The table below reports repository evidence and prior development checks. Check the live board and [acceptance gates](docs/acceptance-v0.1.md) before changing status.
 
 ## Resume in a fresh checkout
 
@@ -34,7 +34,7 @@ Live #07 and #11 are in Needs review. The #07 completion flag remains set despit
 | #00–#04                              | [Release scope](docs/product-v0.1.md), [source audit](docs/sources/comal-commissioners-court.md) and Next.js scaffold exist. Live #01, #03 and #04 are complete. Owner account protections, budgets and alerts for #02 need separate confirmation.                                                                                                                                              |
 | [#05](https://trello.com/c/pJcfFXPY) | [Supabase migrations and access tests](supabase/README.md) exist. Use a disposable database for synthetic seeds and access tests. Check hosted migration state separately.                                                                                                                                                                                                                      |
 | [#06](https://trello.com/c/a1I62tz3) | [Development checks](README.md#development-services-card-06) and a Trigger.dev smoke task exist. Private Supabase reads and writes were verified. Verify current worker, preview and Gemini connectivity when needed. A ready worker alone does not prove a task completed.                                                                                                                     |
-| [#07](https://trello.com/c/ld9tvipD) | [Selection, worksheet and scorer](README.md#human-checked-benchmark-07-in-progress) exist. Ethan approved eight meetings on 2026-12-30: five development and three holdout. All 16 documents are in private development storage. No labels exist. PDF blind rendering added on the overnight branch. HTML minutes remain blocked.                                                               |
+| [#07](https://trello.com/c/ld9tvipD) | [Selection, worksheet and scorer](README.md#human-checked-benchmark-07-in-progress) exist. Ethan approved eight meetings on 2026-12-30: five development and three holdout. All 16 documents are in private development storage. Clip 1319 has reviewed labels; the other seven have none. PDF blind rendering added on the overnight branch. HTML minutes remain blocked.                      |
 | [#08](https://trello.com/c/pvcRSSHH) | [Discovery](src/discovery/) found the October 22 meeting, clip 1319. Offline and live indexes are local SQLite files. Scheduled collection is off.                                                                                                                                                                                                                                              |
 | [#09](https://trello.com/c/YOJtYevz) | [Archive](src/documents/) verified the agenda PDF and HTML minutes in private development storage. Reruns reused versions. Manifests live in the bucket. Postgres synchronization remains open.                                                                                                                                                                                                 |
 | [#10](https://trello.com/c/CrFY7BsN) | [Extraction](src/extraction/) preserves raw and normalized text, versions and citation locations. Output stays in `.discovery/extractions/`. OCR is disabled. The development pair passed. Full benchmark validation awaits #07.                                                                                                                                                                |
@@ -52,6 +52,15 @@ Live #07 and #11 are in Needs review. The #07 completion flag remains set despit
 - **Owner decisions, 2026-12-30:** proclamations on the action agenda count as actionable items. When a revised agenda renumbers items, send it to Ethan and never match items automatically. The v3 parser now withholds keys on all revised agendas. Owner identity resolution and storage remain open.
 - **For #12, from reading the minutes.** Item 10's agenda title says Lot 1542RR. In the minutes, county staff call that a typo and the motion establishes Lot 1540RR. Item 25 is titled only "EXECUTIVE SESSIONS:", but its text contains a public vote on a release agreement. Items 20 and 21 record no action. The parser leaves all of this uninterpreted.
 
+## First reviewed labels: clip 1319 (2026-12-30)
+
+- **How the review was done.** An AI assistant filled in the worksheet. The first file named the AI as reviewer. Ethan then put his name on the same answers and confirmed in chat that he personally checked all 27 items against the page images. The labels are `assisted`, which is weaker evidence than `blind`.
+- **One owner decision.** The AI had put the Chapter 551 text into item 25's title. Ethan decided the title is only "EXECUTIVE SESSIONS:". That edit was made to his file before saving, and the note on item 25 records it.
+- **Score, `legation-items-v3`.** 27 of 27 items found, none extra, and 27 of 27 on title, kind, presenter, amounts, dates and attachments. Before the item 25 decision the title score was 26 of 27. The parser's rules were shaped by this meeting, so this is a regression check and not an accuracy claim.
+- **Outcomes are labelled but not scored**, because the parser does not interpret them until #12.
+- **PR #4 check.** On `10fb3ee`, format, lint, types, 88 tests, build, `extract:check`, `items:check` and `tests/run.sql` (PostgreSQL 16) passed. v3 parses the five development meetings with no lost keys. The site was opened in Chromium at 390 and 1280px. No sign-in was made against hosted Supabase. Migrations 00300 and 00400 are not recorded as applied there.
+- **Known gap.** The blind worksheet does not save progress. Fix that before anyone uses it.
+
 ## Next steps for #07
 
 - **Downloads are done.** Ethan's permission covered those seven meetings once. The Granicus `robots.txt` still excludes unnamed bots, so ask again before any other download.
@@ -62,7 +71,7 @@ Live #07 and #11 are in Needs review. The #07 completion flag remains set despit
 - **Split meetings.** 1314 and 1315 share one agenda, so each would store the same 35 items. Part 2's minutes also list all 35. Decide how to avoid duplicates and wrong outcomes before storage and before #12.
 - **Agent first pass, at Ethan's request (2026-12-30).** An agent read the 1319 page images and minutes without the parser's answers. It agreed with the parser on every compared agenda field except the type of Action 1. Ethan has an assisted worksheet with 12 of 27 items marked for a closer look. Agreement between two AI readings is not a human label. Never save the agent's answers as labels.
 - **Assisted worksheet.** The agent's outcomes are preselected there, so its labels are marked `assisted` and are weaker evidence. The agent's answer file was not kept in Git or storage. Without it, `pnpm benchmark worksheet 1319` rebuilds only the plain version. Ethan has the assisted copy.
-- **After the 1319 score:** make worksheets for 1332, 1314 and 1315. The command cannot build one for 20, because its minutes are a PDF. Holdout labels must be `blind`, with no suggestions.
+- **Next:** make worksheets for 1332, 1314 and 1315. The command cannot build one for 20, because its minutes are a PDF. Holdout labels must be `blind`, with no suggestions.
 
 ## Operating limits and updates
 
@@ -132,4 +141,4 @@ also passed Python Draft 2020-12 checks for two valid and four invalid synthetic
 No further numbered card has its prerequisite artifacts. Holdout HTML rendering, sealed
 evaluation and the hosted review checks remain unverified.
 
-Next: #07 Ethan reviews 1319 and returns labels. #11 scoring and split meeting policy gate #12.
+Next at that time: 1319 labels, since saved and scored above. Split meeting policy still gates #12.
