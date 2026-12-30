@@ -74,3 +74,16 @@ No review actions until #18.
 
 Next: #21 layout shells for owner review. #12 remains blocked by human labels and the split agenda.
 Verified starting SHA: fdc0011c743041f9b21eaa94bad0bcdbd7795b78. Resolve latest log commit on dev/legation-overnight.
+
+## Overnight #21 · 2026-12-30 UTC
+
+Added the app layout, navigation, home, proposals, example detail, meetings, methodology,
+saved and shared record components. See docs/layout-review.md. Runtime rendering prevents
+a cached test banner from appearing under a different server environment. Format, lint,
+typecheck, 85 tests and build passed. Chromium tested 7 routes at 320, 390 and 1280px,
+4 list states, admin redirect and denied API. Local production-mode checks passed with
+fixtures off and /proposals/example returning 404. No deployment. Ethan reviews layouts.
+No records, account integration, review actions or poll controls added.
+
+Next: #07 synthetic end-to-end worksheet verification. #22 depends on #16 and #18.
+Verified starting SHA: a51dba1f58114168152210cd7cc7da207a8dcd6b. Resolve latest log commit on dev/legation-overnight.

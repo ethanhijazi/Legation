@@ -1,39 +1,57 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { NonProductionBanner } from "@/components/NonProductionBanner";
 import { getServerEnv } from "@/config/env";
+import { Navigation } from "@/components/Navigation";
 import "./globals.css";
 
+// Environment and fixture visibility must reflect the running server, even after a test build.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
-  title: "Legation — Comal County Commissioners Court (v0.1 Scaffold)",
-  description:
-    "Independent civic information platform for Comal County, Texas Commissioners Court records.",
+  title: { default: "Legation · Comal County Commissioners Court", template: "%s · Legation" },
+  description: "Independent coverage of Comal County, Texas Commissioners Court records.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   const env = getServerEnv();
-
   return (
     <html lang="en">
-      <body className="min-h-screen antialiased">
+      <body>
+        <a className="skip" href="#content">
+          Skip to content
+        </a>
         <NonProductionBanner
           appEnv={env.LEGATION_APP_ENV}
           fixtureMode={env.LEGATION_FIXTURE_MODE}
         />
-        <header className="border-b border-slate-200 bg-white">
-          <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-4">
-            <div>
-              <p className="text-lg font-semibold tracking-tight text-slate-900">Legation</p>
-              <p className="text-xs text-slate-600">
-                Independent civic records · Comal County, TX Commissioners Court
-              </p>
-            </div>
-            <span className="rounded border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700">
-              v0.1 Scaffold
-            </span>
+        <header className="masthead">
+          <div className="wrap bar">
+            <Link className="brand" href="/" aria-label="Legation home">
+              <svg
+                aria-hidden="true"
+                width="32"
+                height="34"
+                viewBox="0 0 32 34"
+                fill="currentColor"
+              >
+                <path d="M1 9 16 1l15 8v2H1zM4 14h5v12H4zm9 0h5v12h-5zm9 0h5v12h-5zM1 29h30v3H1z" />
+              </svg>
+              Legation
+            </Link>
+            <Navigation />
           </div>
         </header>
-        <main className="mx-auto max-w-4xl px-4 py-8">{children}</main>
+        <main id="content" className="wrap content">
+          {children}
+        </main>
+        <footer>
+          <div className="wrap bar">
+            <span>Independent coverage · Comal County, Texas</span>
+            <Link href="/methodology">Coverage & sources</Link>
+          </div>
+        </footer>
       </body>
     </html>
   );
