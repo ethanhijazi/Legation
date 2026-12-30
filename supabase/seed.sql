@@ -12,9 +12,9 @@ from legation.meetings where external_id = 'synthetic:clip:0';
 insert into legation.evidence_spans (id,document_version_id,parser_version,page_number,excerpt)
 values ('00000000-0000-0000-0000-000000000003','00000000-0000-0000-0000-000000000002',
   'synthetic',1,'[SYNTHETIC] Sample wording');
-insert into legation.agenda_items (id,meeting_id,item_number,kind,original_title,title_span_id)
+insert into legation.agenda_items (id,meeting_id,section_key,section_label,item_number,kind,original_title,title_span_id)
 values ('00000000-0000-0000-0000-000000000004','00000000-0000-0000-0000-000000000001',
-  'SYNTHETIC-1','unknown','[SYNTHETIC] Sample wording','00000000-0000-0000-0000-000000000003');
+  'synthetic','SYNTHETIC AGENDA','SYNTHETIC-1','unknown','[SYNTHETIC] Sample wording','00000000-0000-0000-0000-000000000003');
 insert into legation.summary_versions
   (item_id,revision,short_explanation,model_version,prompt_version,schema_version)
 values ('00000000-0000-0000-0000-000000000004',1,'[SYNTHETIC] Private draft','test','test','test');

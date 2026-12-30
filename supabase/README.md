@@ -38,6 +38,10 @@ for Supabase roles, Auth users and Storage tables. It must never run on Supabase
 itself. The test transaction rolls back its temporary publications. Discard
 the cluster after testing. Add future migrations to `tests/run.sql` in order.
 
+Migration `20261230000300_item_sections.sql` identifies items by meeting, section and
+printed number, and adds `item_section` to the public view. It stops if
+`agenda_items` already has rows, because their sections cannot be guessed.
+
 A passing local test verifies PostgreSQL permissions and constraints. Before
 deployment, verify migration ownership, Data API grants and raw object access
 against the actual development Supabase project.

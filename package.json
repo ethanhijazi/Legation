@@ -17,6 +17,7 @@
     "documents": "node --use-env-proxy scripts/documents.mts",
     "extract": "node --use-env-proxy scripts/extract.mts",
     "extract:check": "node --use-env-proxy scripts/check-extraction.mts",
+    "items:check": "node --use-env-proxy scripts/check-items.mts",
     "smoke:dev": "node --env-file-if-exists=.env.local scripts/smoke-dev.mts",
     "test:watch": "vitest",
     "format": "prettier --write .",

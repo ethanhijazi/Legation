@@ -36,6 +36,7 @@ Legation is an independent, non-government civic information platform helping or
 - `src/config/` — Zod-validated environment configuration and safety guardrails
 - `src/domain/` — Shared domain contracts, state enums, and non-production synthetic fixtures (no external SDK imports)
 - `src/discovery/`, `src/documents/`, `src/extraction/` — Meeting discovery, private archive and citation mapping
+- `src/parsing/` — Agenda and minutes items, section identity and cited title facts
 - `scripts/` — Development CLI entry points and verification checks
 - `src/trigger/` — Trigger.dev v4 background tasks (configured in `trigger.config.ts`)
 - `supabase/` — Versioned database migrations and RLS policies (starting in Card `#05`)

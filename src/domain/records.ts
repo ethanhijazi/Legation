@@ -47,6 +47,8 @@ export interface PublishedProposalSummary {
   jurisdiction: JurisdictionSlug;
   meetingExternalId: string;
   meetingDateIso: string;
+  /** Printed section. Item numbers restart in each one. */
+  itemSection: string;
   itemNumber: string;
   itemKind: AgendaItemKind;
   originalTitle: string;

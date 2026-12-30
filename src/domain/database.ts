@@ -24,6 +24,7 @@ export interface PublishedProposalRow {
   adopted_motion: string | null;
   source_retrieved_at: string;
   official_source_url: string;
+  item_section: string;
 }
 
 export interface SummaryVersionRow {

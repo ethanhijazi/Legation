@@ -62,7 +62,9 @@ export default function HomePage() {
                   <span className="rounded bg-amber-200 px-2 py-0.5 text-amber-950">
                     SYNTHETIC FIXTURE
                   </span>
-                  <span className="text-slate-600">Item {item.itemNumber}</span>
+                  <span className="text-slate-600">
+                    {item.itemSection} · Item {item.itemNumber}
+                  </span>
                   <span className="text-slate-600">Stage: {item.decisionState}</span>
                 </div>
                 <p className="mt-2 font-medium text-slate-900">{item.originalTitle}</p>

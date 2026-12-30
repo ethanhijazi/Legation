@@ -74,6 +74,7 @@ src/app/            Next.js App Router shell
 src/components/     Shared UI components (including NonProductionBanner)
 src/config/         Zod environment validation and guardrail tests
 src/domain/         Shared domain state/record contracts and synthetic dev fixtures
+src/parsing/        Agenda and minutes items with section identity (#11)
 src/trigger/        Trigger.dev background task directory
 supabase/           Database migrations and RLS policies (starting in Card #05)
 ```
@@ -221,3 +222,31 @@ pair against pinned hashes, page anchors, HTML table locations and raw text
 offsets. It exercises five agenda pages and 31 minutes sections, including
 27 tables. It does not evaluate decisions or open held-out documents.
 The full human-reviewed #07 benchmark remains outstanding.
+
+## Agenda and minutes items (#11, in progress)
+
+```bash
+LEGATION_APP_ENV=development pnpm items:check
+```
+
+This parses only the pinned October 22, 2026 pair (clip 1319) into the ignored
+`.discovery/items/` directory. It makes no county requests, AI calls or database
+writes. It checks structure and citations, not accuracy. Every result carries
+`accuracyBenchmarked: false` until the #07 benchmark exists.
+
+Item numbers restart in each agenda section, so an item is identified by meeting,
+section and printed number, such as `granicus:view=1:clip=1319/workshop/1`. The
+section key drops the printed time and "CONTINUED". A duplicate number within one
+section gets no key and goes to review. The key describes one printed agenda. If a
+revised agenda renumbers its items, the same key can refer to a different item.
+
+- **Titles** are verbatim, with only whitespace normalized. Titles that cross a page
+  cite both pages.
+- **Kinds** come from the title wording, or from the section when the title has none.
+  `kindBasis` records which. Proclamations on the action agenda count as actionable
+  because that agenda says its subjects will be "acted upon".
+- **Facts** are only the dollar amounts and dates printed in a title. Their meaning is
+  not inferred. Missing details stay null or empty.
+- **Minutes** discussion, motions and votes stay in `uninterpreted`. Outcomes belong
+  to #12.
+- **Unclear input** sets `needs_review` with a named issue instead of a guess.
