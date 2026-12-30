@@ -67,10 +67,12 @@ export function parseAgenda(version: DocumentVersion, result: Extraction) {
       if (section && looksNumbered.test(line.text)) issues.push("unparsed-number");
       continue;
     }
-    if (looksNumbered.test(line.text)) open.issues.push("ambiguous-number");
+    const executive = executiveSession.test(first!.text);
+    // An executive session can list its own numbered topics, indented under the heading.
+    if (looksNumbered.test(line.text) && !(executive && samePage && !outdented))
+      open.issues.push("ambiguous-number");
     // Executive sessions print legal text in their own columns under the heading.
-    else if (samePage && outdented && !executiveSession.test(first!.text))
-      open.issues.push("unexpected-line-position");
+    else if (samePage && outdented && !executive) open.issues.push("unexpected-line-position");
     if (/^[A-Z][A-Z ]*:$/.test(line.text)) open.issues.push("unrecognized-heading");
     if (/^(?:page )?\d+(?: of \d+)?$/i.test(line.text)) open.issues.push("possible-page-number");
     open.lines.push(line);
@@ -104,7 +106,8 @@ function build(result: Extraction, lines: Line[], section: Section | null, issue
   if (bare) issues.push("missing-title");
   const title = read.quote(result, bare ? first.start : numberEnd + 1, titleEnd);
   // A wrapped file name or presenter would otherwise pass as part of the title.
-  if (!executive && !/[.?!]\)?$/.test(title.text)) issues.push("unclear-title-end");
+  if (!executive && !/(?:[.?!]\)?|\(Pct\. \d\))$/.test(title.text))
+    issues.push("unclear-title-end");
 
   let presenter: Item["presenter"] = null;
   const attachments: Item["attachments"] = [];

@@ -89,7 +89,7 @@ export function worksheet(
     const area = (field: string, label: string, value: string, hint = "") =>
       `<label>${label}${hint ? ` <small>${hint}</small>` : ""}<textarea data-field="${field}" rows="${Math.max(Math.ceil(value.length / 70), value.split("\n").length, 1)}">${escape(value)}</textarea></label>`;
     return `<article data-key="${escape(item.key)}"><h3>${escape(item.name)}</h3>
-${item.flags.length ? `<ul class="flags">${item.flags.map((f) => `<li>${escape(f)}</li>`).join("")}</ul><details><summary>Show agenda page ${item.page}</summary><img data-page="${item.page}" alt="Agenda page ${item.page}"></details>` : ""}<dl>${line("Title", v.title)}${line("Type", kinds[v.kind])}${line("Presenter", v.presenter)}${line("Dollar amounts in title", v.amounts)}${line("Dates in title", v.dates)}${line("Attachments", v.attachments)}</dl>
+${item.flags.length ? `<ul class="flags">${item.flags.map((f) => `<li>${escape(f)}</li>`).join("")}</ul>` : ""}<dl>${line("Title", v.title)}${line("Type", kinds[v.kind])}${line("Presenter", v.presenter)}${line("Dollar amounts in title", v.amounts)}${line("Dates in title", v.dates)}${line("Attachments", v.attachments)}</dl>
 <fieldset><legend>1. Does all of this match the page image?</legend>
 <label class="pick"><input type="radio" name="v:${escape(item.key)}" value="confirmed"> Yes</label>
 <label class="pick"><input type="radio" name="v:${escape(item.key)}" value="corrected"> No, I’ll fix it</label>
@@ -109,7 +109,7 @@ ${area("presenter", "Presenter", v.presenter ?? "", "Leave empty if none")}${are
     .map(
       (image, index) => `
 <section><h2>Agenda page ${index + 1}</h2>
-<details open><summary>Page image</summary><img id="page-${index + 1}" alt="Agenda page ${index + 1}" src="${image}"></details>
+<details open><summary>Page image</summary><img alt="Agenda page ${index + 1}" src="${image}"></details>
 ${items
   .filter((i) => i.page === index + 1 && !i.flags.length)
   .map(card)
@@ -121,7 +121,14 @@ ${items
         unlisted.length
           ? `<ul class="flags">${unlisted.map((r) => `<li>The agent also found ${escape(`${r.section} item ${r.number}: ${r.title}`)}</li>`).join("")}</ul>`
           : ""
-      }<section><h2>Look closely (${flagged.length})</h2>${flagged.map(card).join("")}</section>`
+      }<section><h2>Look closely (${flagged.length})</h2>${pages
+        .map((image, index) => {
+          const own = flagged.filter((i) => i.page === index + 1);
+          return own.length
+            ? `<h3>Agenda page ${index + 1}</h3><img alt="Agenda page ${index + 1}" src="${image}">${own.map(card).join("")}`
+            : "";
+        })
+        .join("")}</section>`
     : "";
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -137,6 +144,7 @@ label{display:block;margin:12px 0;font-weight:600}.pick,small{font-weight:400}te
 footer{position:fixed;inset:auto 0 0;background:#1f3d2e;color:#fff;padding:12px 16px;display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap}
 button{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border:0;border-radius:4px;background:#fff;color:#1f3d2e;cursor:pointer}:focus-visible{outline:3px solid #b98a22;outline-offset:2px}
 @media(max-width:560px){dl{grid-template-columns:1fr;gap:0}dd{margin-bottom:8px}}</style></head><body>
+<noscript><p class="flags">This preview cannot save your answers. Download the file and open it in Chrome or Safari.</p></noscript>
 <header><h1>Check the ${escape(agenda.meeting.split("=").at(-1)!)} meeting</h1>
 <p>Compare each card with the <b>page image</b>, not with memory. A card turns green once it is complete. If you can’t tell, choose “unclear” instead of guessing. An item can continue on the next page. For executive sessions, record any public vote that the minutes list under the item.</p></header>
 <main>${intro}${cards}
@@ -152,7 +160,6 @@ const field=(card,name)=>card.querySelector('[data-field="'+name+'"]');
 const picked=(card,prefix)=>[...card.querySelectorAll("input")].find(i=>i.name.startsWith(prefix)&&i.checked)?.value;
 const list=text=>text.split("\\n").map(s=>s.trim()).filter(Boolean);
 cards.forEach((card,i)=>{field(card,"kind").value=data.items[i].values.kind});
-document.querySelectorAll("img[data-page]").forEach(img=>{img.src=document.getElementById("page-"+img.dataset.page).src});
 const inputs=[...document.querySelectorAll("main input,main select,main textarea:not(#out)")];
 try{const saved=JSON.parse(localStorage.getItem(store)||"null");if(saved&&saved.length===inputs.length)inputs.forEach((el,i)=>{if(/radio|checkbox/.test(el.type))el.checked=saved[i];else el.value=saved[i]})}catch{}
 const complete=card=>{const v=picked(card,"v:");return v==="extra"||Boolean(v&&picked(card,"m:")&&field(card,"outcome").value&&(v!=="corrected"||field(card,"title").value.trim()))};

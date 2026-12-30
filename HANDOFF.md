@@ -1,7 +1,7 @@
 # Legation agent handoff
 
 **Current task — [#07 Human-checked benchmark](https://trello.com/c/ld9tvipD), started on Ethan's instruction and still open.**
-Waiting on Ethan's finished labels for clip 1319. All eight benchmark meetings are archived. [#11](https://trello.com/c/DJ6BFXTm) is paused until labels exist. #12 has not started. The sample alone cannot establish accuracy or close Gate 2.
+Waiting on Ethan's finished labels for clip 1319. All eight benchmark meetings are archived. [#11](https://trello.com/c/DJ6BFXTm) has its known gaps fixed and waits for labels. #12 has not started. The sample alone cannot establish accuracy or close Gate 2.
 
 Updated 2026-12-30 on branch `claude/fervent-einstein-u426rf`, based on `main` at `56b5f58` plus the environment note from `claude/stoic-ptolemy-38fmsj` (`bff8dab`). The #11 work is on that branch and is not merged. The [Trello board](https://trello.com/b/w91WSo0x/legation) supplies the roadmap. The available export was last active November 26, 2026. The table below reports repository evidence and prior development checks. Check the live board and [acceptance gates](docs/acceptance-v0.1.md) before changing status.
 
@@ -50,12 +50,8 @@ The [check script](scripts/check-extraction.mts) pins both hashes. Expected cove
 - **Downloads are done.** Ethan's permission covered those seven meetings once. The Granicus `robots.txt` still excludes unnamed bots, so ask again before any other download.
 - **Holdouts (1326, 777, 778) are stored and unopened.** Do not extract, parse or read them. Build their blind worksheet from page images only.
 - **Holdout gap.** The 777 and 778 minutes are PDFs, and the minutes parser reads only HTML. Only 1326 can test modern minutes. Consider one more recent regular meeting, with Ethan's approval.
-- **Parser gaps found on development meetings, all held for review.** Fix these under #11.
-  - 1315 minutes: items without a video link have no title link, so 34 of 35 are not read.
-  - 1314 agenda: a presenter with a nickname in parentheses stays in the title (Action 28). A numbered topic inside the executive session is flagged (Action 31).
-  - 20 agenda: titles ending in "(Pct. 1)" without a period are flagged.
-  - 20 minutes: PDF minutes are not supported.
-  - 1332: "Canvass results" on a special agenda has no clear kind. Ethan's label should decide it.
+- **Parser gaps from the development meetings are fixed** in `legation-items-v2`: 1315 minutes (items without a video link), the 1314 agenda (nickname in a presenter, numbered executive topics) and the 20 agenda ("(Pct. 1)" with no period). The 1319, 1314, 1315 and 20 agendas and the 1319, 1314 and 1315 minutes parse without issues. Parsing is not accuracy, and these rules were shaped by the same meetings.
+- **Left for review on purpose.** 1332 "Canvass results" has no clear kind until Ethan labels it. PDF minutes (20) report `pdf-minutes-not-supported`, because the pilot covers recent meetings and those have HTML minutes.
 - **Split meetings.** 1314 and 1315 share one agenda, so each would store the same 35 items. Part 2's minutes also list all 35. Decide how to avoid duplicates and wrong outcomes before storage and before #12.
 - **Agent first pass, at Ethan's request (2026-12-30).** An agent read the 1319 page images and minutes without the parser's answers. It agreed with the parser on every compared agenda field except the type of Action 1. Ethan has an assisted worksheet with 12 of 27 items marked for a closer look. Agreement between two AI readings is not a human label. Never save the agent's answers as labels.
 - Save Ethan's 1319 labels, run the scorer and report every mismatch.
@@ -67,4 +63,4 @@ The [check script](scripts/check-extraction.mts) pins both hashes. Expected cove
 - Reuse stored originals. For approved fresh downloads, follow the [archive instructions](README.md#comal-county-discovery-and-private-document-archive). The verified S3 path-style route preserves the exact bucket and county key. Keep its URL checks and request delays.
 - Keep credentials, raw records, local indexes and holdouts out of Git. Record only public identifiers and check results.
 - **Refresh this file with every card or material change.** Update the date, verified base revision, progress row, next action, checks, unresolved decisions and owner actions. Keep one current snapshot. Report whether changes are local, pushed or merged. Only record a Trello move after verifying it.
-- Checks for #11 and #07 on 2026-12-30 with Node 24.24.0 passed: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (75 tests), `pnpm build`, `git diff --check`, `pnpm extract:check`, `pnpm items:check`, and `supabase/tests/run.sql` on a disposable PostgreSQL 16 database. CI uses PostgreSQL 17 and has not run on this branch. Rerun applicable checks after changes.
+- Checks for #11 and #07 on 2026-12-30 with Node 24.24.0 passed: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (78 tests), `pnpm build`, `git diff --check`, `pnpm extract:check`, `pnpm items:check`, and `supabase/tests/run.sql` on a disposable PostgreSQL 16 database. CI uses PostgreSQL 17 and has not run on this branch. Rerun applicable checks after changes.

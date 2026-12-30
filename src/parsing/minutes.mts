@@ -16,6 +16,9 @@ export function parseMinutes(version: DocumentVersion, result: Extraction, bytes
   read.assertInputs(version, result, "minutes");
   if (createHash("sha256").update(bytes).digest("hex") !== version.sha256)
     throw Error("Document integrity failure");
+  // Minutes before the HTML format are PDFs with another layout. The pilot does not need them.
+  if (version.contentType !== "text/html")
+    return read.finish(version, result, [], ["pdf-minutes-not-supported"], []);
   const $ = load(bytes.toString("utf8"));
   const lines = read.readLines(result);
   const issues: string[] = [];
@@ -45,11 +48,12 @@ export function parseMinutes(version: DocumentVersion, result: Extraction, bytes
   }
 
   const numberCells = $("td.numberspace").length;
-  for (const element of $('a.Agenda, a.Document, a[href*="MetaViewer.php"]').toArray()) {
+  const marks = 'td.numberspace, strong, a.Document, a[href*="MetaViewer.php"]';
+  for (const element of $(marks).toArray()) {
     const node = $(element);
-    const text = node.text();
     const draft = drafts.at(-1);
-    if (!node.hasClass("Agenda")) {
+    if (node.is("a")) {
+      const text = node.text();
       const at = locate(text);
       if (!at) continue;
       if (!draft) issues.push("attachment-without-item");
@@ -61,12 +65,12 @@ export function parseMinutes(version: DocumentVersion, result: Extraction, bytes
       }
       continue;
     }
-    const cell = node.closest("td");
-    const number = cell.prev("td.numberspace");
-    if (!number.length) {
+    if (node.is("strong")) {
+      // Headings are bold, with or without a video link. Most other bold text is discussion.
+      if (node.closest("td").length || node.parents("strong").length) continue;
+      const text = node.text();
       const heading = read.readHeading(text.replace(/\s+/gu, " ").trim());
-      const at = locate(text);
-      // Other unnumbered entries, such as a recess, stay in the uninterpreted text.
+      const at = heading && locate(text);
       if (!heading || !at) continue;
       if (heading.continued && !seen.has(heading.key)) issues.push("continued-without-start");
       seen.add(heading.key);
@@ -78,10 +82,15 @@ export function parseMinutes(version: DocumentVersion, result: Extraction, bytes
       boundaries.push(at.first);
       continue;
     }
-    const printed = number.text().trim();
+    // Items that a part of a split meeting did not reach have bold titles without a link.
+    const cell = node.next("td");
+    const linked = cell.find("a.Agenda").first();
+    const titleNode = linked.length ? linked : cell.find("strong").first();
+    const text = titleNode.text().trim() === "Department:" ? "" : titleNode.text();
+    const printed = node.text().trim();
     const itemNumber = printed.match(/^(\d{1,3})[.)]$/)?.[1];
     const atNumber = itemNumber ? locate(printed) : null;
-    const atTitle = atNumber ? locate(text) : null;
+    const atTitle = atNumber && text ? locate(text) : null;
     if (!itemNumber || !atNumber || !atTitle) {
       issues.push("unparsed-item");
       continue;

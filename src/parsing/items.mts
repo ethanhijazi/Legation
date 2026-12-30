@@ -2,7 +2,7 @@ import type { DocumentVersion } from "../documents/archive.mts";
 import type { AgendaItemKind } from "../domain/states.ts";
 import { cite, type Extraction } from "../extraction/extract.mts";
 
-export const itemParserVersion = "legation-items-v1";
+export const itemParserVersion = "legation-items-v2";
 
 /** Verbatim words with only whitespace normalized. A page break splits the references. */
 export interface Quote {
@@ -115,8 +115,9 @@ export function readHeading(text: string) {
 export const itemKey = (meeting: string, sectionKey: string, itemNumber: string) =>
   meeting + "/" + sectionKey + "/" + itemNumber;
 
-/** "(Name, Title)" on its own line. "(Pct. 1)." belongs to the title. */
-export const isPresenter = (text: string) => /^\([^(),]+, [^()]+\)$/.test(text);
+/** "(Name, Title)" on its own line, with room for "(Nickname)". "(Pct. 1)" is part of the title. */
+export const isPresenter = (text: string) =>
+  /^\((?:[^(),]|\([^(),]*\))+, (?:[^()]|\([^()]*\))+\)$/.test(text);
 
 const actionWords =
   /\b(?:consider|consideration|approve|approval|accept|adopt|authorize|ratify)\b/i;

@@ -212,6 +212,25 @@ test("does not mistake a wrapped line that starts with a number for an item", ()
   expect(parsed.items[0]?.issues).toContain("ambiguous-number");
 });
 
+test("accepts layouts found on the development meetings", () => {
+  const { parsed } = agenda([
+    section(
+      "ACTION AGENDA:",
+      "1.   Approve a sample transfer.",
+      "     (Samuel (Sam) Sample, Case Manager)",
+      "2.   Approve a sample plat. (Pct. 1)",
+      "     Plat.pdf",
+      "3.   EXECUTIVE SESSIONS:",
+      "     (C) Deliberate a sample matter.",
+      "         1. Receive advice about a sample.",
+    ),
+  ]);
+  expect(parsed.status).toBe("parsed");
+  expect(parsed.items.map((i) => i.itemNumber)).toEqual(["1", "2", "3"]);
+  expect(parsed.items[0]?.presenter?.text).toBe("(Samuel (Sam) Sample, Case Manager)");
+  expect(parsed.items[1]?.title.text).toBe("Approve a sample plat. (Pct. 1)");
+  expect(parsed.items[2]?.uninterpreted[0]?.text).toContain("1. Receive advice");
+});
 test("splits a title at a page break and cites both pages", () => {
   const { parsed, text } = agenda([pageOne, pageTwo, pageThree]);
   const item = parsed.items[5]!;
@@ -302,6 +321,26 @@ test("reads minutes structure without interpreting motions or votes", () => {
   });
   expect(JSON.stringify(parsed.items)).not.toMatch(/approved|decision|attestation/i);
   expect(parsed.accuracyBenchmarked).toBe(false);
+});
+test("reads items and headings that have no video link", () => {
+  const unlinked = minutes(
+    minutesBody
+      .replace(/<a class="Agenda" name="x">(.*?)<\/a>/g, "<strong>$1</strong>")
+      .replace(/<strong><a class="Agenda">(.*?)<\/a><\/strong>/g, "<strong>$1</strong>"),
+  ).parsed;
+  const linked = minutes(minutesBody).parsed;
+  expect(unlinked.status).toBe("parsed");
+  expect(keys(unlinked)).toEqual(keys(linked));
+  expect(unlinked.items.map((i) => i.title.text)).toEqual(linked.items.map((i) => i.title.text));
+});
+test("names PDF minutes as unsupported", () => {
+  const lines = ["Synthetic Commissioners Court minutes of Comal County", "ACTION AGENDA:"];
+  const bytes = pdf([lines.join("\n")]);
+  const v: DocumentVersion = { ...version(bytes, "minutes", 77), contentType: "application/pdf" };
+  expect(parseMinutes(v, extract(v, bytes), bytes)).toMatchObject({
+    status: "needs_review",
+    issues: ["pdf-minutes-not-supported", "no-items"],
+  });
 });
 test("holds minutes with items or attachments that cannot be read", () => {
   const lost = minutes(minutesBody.replace('<a class="Agenda" name="x">Citizen', "<a>Citizen"));
