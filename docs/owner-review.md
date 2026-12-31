@@ -51,4 +51,4 @@ With local dependencies, trusted Chromium and fonts installed, run `pnpm benchma
 
 ## Delegated sandbox scope
 
-Ethan delegated project decisions to Milo, who authorized isolated synthetic exercises for #12 and later dependencies. They use invented inputs and have no product integration, archive, database, model or publication access. Run `python3 -B -m unittest discover -s sandbox`. No simulation constitutes human review or acceptance. The #07 and #11 requirements for actual #12 work still apply.
+Ethan delegated project decisions to Milo, who authorized isolated synthetic exercises for #12 and later dependencies. They use invented inputs and have no product integration, archive, database, model or publication access. See [sandbox commands and limitations](../sandbox/README.md). Run `python3 -B -m unittest discover -s sandbox`. No simulation constitutes human review or acceptance. The #07 and #11 requirements for actual #12 work still apply.

@@ -3,7 +3,9 @@
 **Current task — [#07 Human-checked benchmark](https://trello.com/c/ld9tvipD), started on Ethan's instruction and still open.**
 **Next action:** Keep all holdouts sealed. In the configured development archive environment, follow the [owner checklist](docs/owner-review.md), run `pnpm benchmark:review` and give Ethan the private `.benchmark/worksheet-20-blind.html` file. The [blind worksheet instructions](README.md#human-checked-benchmark-07-in-progress) include the evaluation-only generation command. Reviewed labels for 1319, 1314, 1315 and 1332 remain pinned. Human evaluation and the unresolved 1332 kind still gate #11 and #12. No accuracy gate has passed.
 
-Updated 2026-12-31. Continuation branch `dev/legation-benchmark` starts at main `666236b` ([PR #6](https://github.com/ethanhijazi/Legation/pull/6)). `main` contains [PR #3](https://github.com/ethanhijazi/Legation/pull/3) and [PR #4](https://github.com/ethanhijazi/Legation/pull/4) (`10fb3ee`). Continue this review on `dev/legation-benchmark`. The [Trello board](https://trello.com/b/w91WSo0x/legation) supplies the roadmap. Live board checked 2026-12-30. #04 is Done. #07, #11, #14, #17, #21 and #29 are in Needs review. The table below reports repository evidence and prior development checks. Check the live board and [acceptance gates](docs/acceptance-v0.1.md) before changing status.
+Updated 2026-12-31. Continuation branch `dev/legation-benchmark` starts at main `666236b` ([PR #6](https://github.com/ethanhijazi/Legation/pull/6)). `main` contains [PR #3](https://github.com/ethanhijazi/Legation/pull/3) and [PR #4](https://github.com/ethanhijazi/Legation/pull/4) (`10fb3ee`). Continue this review on `dev/legation-benchmark`. The [Trello board](https://trello.com/b/w91WSo0x/legation) supplies the roadmap. Live board checked 2026-12-31. #04 is Done. #07, #11, #14, #17, #21 and #29 are in Needs review. The table below reports repository evidence and prior development checks. Check the live board and [acceptance gates](docs/acceptance-v0.1.md) before changing status.
+
+**Delegated offline work** — [Sandbox commands and evidence](sandbox/README.md). Last tested implementation `dcb10d5`. This is separate from the human benchmark. No downstream cards were moved or accepted.
 
 ## Resume in a fresh checkout
 
@@ -310,3 +312,7 @@ Test an in-memory no-action stage variant with direct evidence. The test-only ta
 ## Isolated rehearsal #12 · 2026-12-31
 
 Distinguish exact consent membership, rejection and named abstentions. Nine additional sandbox-only controls cover withdrawals from consent, misleading number substrings, seconded motions, attendance, failed amendment and repeated voters. `python3 -B -m unittest discover -s sandbox` passed 54 tests. The pinned 16-case report counts remain separate. No official records, actual extraction or product changes.
+
+## Delegated offline handoff · 2026-12-31
+
+Started from `512b8bb` on `dev/legation-benchmark`, based on `main` at `666236b`. The delegated scope is isolated invented-data exercises only. See [sandbox/README.md](sandbox/README.md) for limitations, commands and design decisions. The final implementation checkpoint `dcb10d5` passed 54 sandbox tests including all nine closed CLIs. The earlier project check on identical product code passed 105 Vitest tests, nine Python groups, TypeScript, ESLint, synthetic Chromium and the closed scoring rehearsal. No new build, registry requests, external clients, production data or benchmark pins. No AI attestation. No real #12 pipeline. Current product gate remains #07 private clip 20 review followed by #11 reconciliation and the separately approved evaluation protocol.
