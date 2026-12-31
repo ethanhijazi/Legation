@@ -49,6 +49,8 @@ footer {
   display: flex;
   align-items: center;
   gap: 0.6rem;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   letter-spacing: -0.04em;
   color: var(--green);
 }
@@ -77,20 +79,21 @@ a:hover {
 .skip {
   position: absolute;
   left: 1rem;
-  top: -8rem;
+  top: 1rem;
+  transform: translateY(calc(-100% - 2rem));
   background: white;
   padding: 1rem;
   z-index: 5;
 }
 .skip:focus {
-  top: 1rem;
+  transform: none;
 }
 .hero {
   display: grid;
-  grid-template-columns: 1.2fr 1fr;
   background: #e4efe9;
   border-radius: 1rem;
   overflow: hidden;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   align-items: end;
 }
 .hero > div {
@@ -143,6 +146,8 @@ a:hover {
 }
 .primary {
   display: inline-flex;
+  max-width: 100%;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 1.5rem;

@@ -43,7 +43,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <Navigation />
           </div>
         </header>
-        <main id="content" className="wrap content">
+        <main tabIndex={-1} id="content" className="wrap content">
           {children}
         </main>
         <footer>

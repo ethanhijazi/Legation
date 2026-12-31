@@ -102,5 +102,87 @@ async function admin(page: Page, url: string) {
     false,
   );
 }
-await localSite(true, admin);
-console.log("Local reviewer boundary checks passed");
+async function publicPages(page: Page, url: string) {
+  const routes = [
+    "/",
+    "/proposals",
+    "/proposals/example",
+    "/meetings",
+    "/saved",
+    "/methodology",
+    "/admin/login",
+  ];
+  const titles = new Set<string>();
+  for (const route of routes) {
+    const response = await page.goto(url + route);
+    assert.equal(response?.status(), 200, route);
+    titles.add(await page.title());
+    assert.equal(await page.locator("main h1").count(), 1, route);
+    assert.equal(await page.locator("main").count(), 1);
+    await page
+      .getByText(/FIXTURE MODE ENABLED/)
+      .first()
+      .waitFor();
+    if (!route.startsWith("/admin"))
+      assert.equal(await page.locator("nav [aria-current]").count(), 1, route);
+    for (const width of [320, 390, 1280]) {
+      await page.setViewportSize({ width, height: 820 });
+      for (const size of [100, 200]) {
+        const overflow = await page.evaluate((font) => {
+          document.documentElement.style.fontSize = font + "%";
+          return document.documentElement.scrollWidth - window.innerWidth;
+        }, size);
+        assert.ok(
+          overflow <= 1,
+          route + " overflow " + overflow + " at " + width + "px and " + size + "% text",
+        );
+      }
+    }
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = "";
+    });
+  }
+  assert.equal(titles.size, routes.length, "Every page needs a distinct title");
+  await page.goto(url);
+  await page.keyboard.press("Tab");
+  assert.equal(await page.locator(":focus").getAttribute("href"), "#content");
+  await page.keyboard.press("Enter");
+  assert.equal(await page.locator(":focus").getAttribute("id"), "content");
+  await page.keyboard.press("Tab");
+  assert.equal(await page.locator(":focus").getAttribute("href"), "/proposals");
+  await page.keyboard.press("Enter");
+  await page.waitForURL(url + "/proposals");
+  await page.getByRole("link", { name: "Read item" }).click();
+  await page.waitForURL(url + "/proposals/example");
+  await page.getByText("Outcome unknown").waitFor();
+  assert.equal(await page.locator("main button, main form").count(), 0);
+  for (const [state, text] of [
+    ["loading", "Loading records"],
+    ["empty", "No reviewed records"],
+    ["error", "could not be loaded"],
+    ["stale", "Updates are delayed"],
+  ]) {
+    await page.goto(url + "/proposals?state=" + state);
+    assert.ok((await page.locator("main").innerText()).includes(text!));
+    assert.equal(await page.locator("main article").count(), state === "stale" ? 1 : 0);
+  }
+}
+async function noFixtures(page: Page, url: string) {
+  for (const path of ["/", "/meetings", "/proposals?state=stale", "/proposals/example"]) {
+    const response = await page.goto(url + path);
+    assert.equal(response?.status(), path.endsWith("example") ? 404 : 200);
+    assert.doesNotMatch(
+      await page.content(),
+      /\[SYNTHETIC FIXTURE\]|synthetic-fixture-item|SYNTHETIC-1|Updates are delayed|NON-PRODUCTION ENVIRONMENT/,
+    );
+    assert.equal(await page.locator('a[href="/proposals/example"]').count(), 0);
+  }
+}
+await localSite(true, async (page, url) => {
+  await publicPages(page, url);
+  await admin(page, url);
+});
+await localSite(false, noFixtures);
+console.log(
+  "Public layouts, keyboard focus, reviewer denial and production fixture isolation passed",
+);

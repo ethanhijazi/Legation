@@ -23,3 +23,12 @@ return 404. These shells do not fetch records, calculate highlights, accept vote
 accounts, or claim verified coverage. Poll controls remain absent. Review queue and mutations
 are deferred to #18. Before connecting records, review handling for every actual item kind
 and decision state against the published-data contract.
+
+## Automated local smoke test
+
+Run `pnpm build && pnpm shell:check` on a clean checkout with Chromium installed for
+Playwright. The test refuses local Next environment files, starts temporary local servers
+with synthetic settings and checks public layouts, focus, large text, reviewer denial and
+fixture isolation. The production-mode check runs only on loopback. No public preview
+or hosted project is required. Check keyboard and assistive technology behavior manually
+before release, including reading order at 200% text and the skip link on each route.

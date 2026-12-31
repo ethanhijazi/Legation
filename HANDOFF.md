@@ -196,3 +196,12 @@ Added scripts/check-shell.mts and a package script. 10 route tests passed with m
 Built Next and ran pnpm shell:check against localhost with synthetic inputs. Anonymous
 redirect, API denial, no-store, 400/413 responses and failed sign-in passed. Typecheck
 and lint passed. No hosted authentication, recovery, role or database changes.
+
+## Public shell and accessibility · #21 · 2026-12-31
+
+Updated layout, reviewer titles and styles, scripts/check-shell.mts and docs/layout-review.md.
+The first seven-page Chromium run found only six distinct titles. Fixed the reviewer title,
+made the main region a focus target and bounded enlarged header and hero content. Rebuilt
+and passed pnpm shell:check. Covered 320/390/1280px, 100% and 200% text, keyboard skip and
+detail navigation, four preview states, anonymous reviewer denial, and production-mode
+absence of fixture links, records and states. Screen-reader and Safari checks remain open.

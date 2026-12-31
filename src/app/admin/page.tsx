@@ -2,6 +2,8 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { isReviewer, reviewerCookie } from "@/admin/reviewer";
 
+export const metadata = { title: "Reviewer access", robots: { index: false, follow: false } };
+
 export default async function Admin() {
   const token = (await cookies()).get(reviewerCookie)?.value;
   if (!(await isReviewer(token))) redirect("/admin/login");
