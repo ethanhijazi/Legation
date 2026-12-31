@@ -274,3 +274,7 @@ Simulate withdrawal and source-aware correction history. `python3 -B sandbox/cor
 ## Isolated rehearsal #20 · 2026-12-31
 
 Rehearse cross-stage safety controls without scoring actual records. `python3 -B sandbox/exercise.py` checked 33 invented event ranges, seven seeded defects and a stale withdrawal. Motion cases and the toy repair lifecycle are separate simulations. `python3 -B -m unittest discover -s sandbox` passed 27 tests including optimized CLI and argument rejection. No pilot data, real score, launch authority or #20 acceptance. #07 and #13–19 still gate it. Next independent simulation is health and budget control for the offline worker.
+
+## Isolated rehearsal #31 · 2026-12-31
+
+Exercise synthetic pause, outage, backlog and budget alerts. `python3 -B sandbox/health.py` showed simultaneous budget and outage alerts. Logical retry delay now starts at expiry even when clock advances in larger steps. Unknown errors are redacted in snapshots. Cache isolated per mock item revision. `python3 -B -m unittest discover -s sandbox` passed 32 tests. No real quota, alerts, scheduling, provider or dashboard. #13, #15 and #18 still gate live work.

@@ -62,11 +62,14 @@ class Queue:
         return Ticket(item, job["revision"], job["stage"], self.fence)
 
     def _fail(self, item, job, reason):
-        self.history.append([self.now, item, job["revision"], job["stage"], reason])
+        failed_at = job["expires"] if reason == "lease expired" else self.now
+        if reason not in ("timeout", "rate limit", "lease expired", "source policy blocked"):
+            reason = "unclassified failure"
+        self.history.append([failed_at, item, job["revision"], job["stage"], reason])
         if job["attempts"] > self.retries or reason not in ("timeout", "rate limit", "lease expired"):
             job["state"] = "failed"
         else:
-            job.update(state="ready", due=self.now + 2 ** (job["attempts"] - 1))
+            job.update(state="ready", due=failed_at + 2 ** (job["attempts"] - 1))
 
     def finish(self, ticket, outcome="ok"):
         job = self.jobs[ticket.item]
