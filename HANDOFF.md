@@ -9,6 +9,8 @@ Updated 2026-12-31. Continuation branch `dev/legation-benchmark` starts at main 
 
 **Upstream #09** — [Read-only planner and readback](src/documents/reconcile.mts) · [Synthetic entry-point tests](src/documents/reconcile.test.ts) · [Optional PostgreSQL regression](supabase/tests/archive-plan.sql) · [Offline reconciliation and Postgres checklist](sandbox/archive-reconciliation.md). Run `python3 -B sandbox/reconcile.py` for the disposable synthetic exercise. Real Postgres synchronization remains open.
 
+**Offline integration** — [Lifecycle verification and remaining gates](docs/planning/integration-matrix.md). No real release or acceptance.
+
 ## Resume in a fresh checkout
 
 1. Read [AGENTS.md](AGENTS.md). Check `git status -sb`, `git fetch origin` and `git log -5 --oneline --decorate`. Compare the active branch with `origin/main` and preserve local edits. An environment replacement previously lost uncommitted files.
@@ -480,3 +482,9 @@ Four [tests](src/reader/projection.test.ts) passed via `node_modules/.bin/vitest
 [Methodology](src/reader/Methodology.tsx) and [integration checklist](docs/planning/reader-projection.md) document simulated records, source scope, missing facts, AI and human roles, provisional highlights and absence of issue intake. No route, public data, polls, production access or card acceptance.
 
 Full `node_modules/.bin/vitest run` passed 167 tests across 22 files with the existing Vite loader warning. TypeScript no-emit, full ESLint and changed-file Prettier passed. Both `node scripts/check-reader.mts` and `node scripts/check-review.mts` passed with `LEGATION_BENCHMARK_CHROMIUM=/tmp/chromium` at 375 and 1280 pixels. No screen reader, hosted grants, real cache or production build verification. Next address the private #07 review and disposable Postgres gates before integration. D-07 and correction intake remain open.
+
+## End-to-end fixture verification · 2026-12-31
+
+From ee0636d, added [one private Vitest entry point](src/reader/record-lifecycle.test.tsx) and the [integration matrix](docs/planning/integration-matrix.md). The two tests cover archive through reader output, correction of a blocked amount, independent release gating, withdrawal across all reader views, direct citation resolution, fresh review after regeneration, missing minutes and an unsupported approval claim on explicit no action. No new application logic, routes or dependencies.
+
+Run `node_modules/.bin/vitest run src/reader/record-lifecycle.test.tsx` for the checkpoint. Full `node_modules/.bin/vitest run` passed 169 tests in 23 files with the existing Vite loader warning. `node_modules/.bin/tsc --noEmit --incremental false`, `node_modules/.bin/eslint .`, changed-file formatting and five `python3 -B scripts/check-editorial.py` checks passed. With `LEGATION_BENCHMARK_CHROMIUM=/tmp/chromium`, both `node scripts/check-review.mts` and `node scripts/check-reader.mts` passed at 375 and 1280 pixels. No real data, benchmark scoring, hosted checks, production build, distribution or card acceptance. Next remains the private #07 clip 20 worksheet and 1332 review, plus disposable PostgreSQL verification for #09. Keep all holdouts sealed.
