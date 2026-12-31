@@ -1,9 +1,9 @@
 # Legation agent handoff
 
 **Current task — [#07 Human-checked benchmark](https://trello.com/c/ld9tvipD), started on Ethan's instruction and still open.**
-**Next action:** Keep all holdouts sealed. In the configured development archive environment, run `LEGATION_APP_ENV=development pnpm benchmark blind 20 --development` and give Ethan the private `.benchmark/worksheet-20-blind.html` file. The [blind worksheet instructions](README.md#human-checked-benchmark-07-in-progress) include the evaluation-only generation command. Reviewed labels for 1319, 1314, 1315 and 1332 remain pinned. Human evaluation and the unresolved 1332 kind still gate #11 and #12. No accuracy gate has passed.
+**Next action:** Keep all holdouts sealed. In the configured development archive environment, follow the [owner checklist](docs/owner-review.md), run `pnpm benchmark:review` and give Ethan the private `.benchmark/worksheet-20-blind.html` file. The [blind worksheet instructions](README.md#human-checked-benchmark-07-in-progress) include the evaluation-only generation command. Reviewed labels for 1319, 1314, 1315 and 1332 remain pinned. Human evaluation and the unresolved 1332 kind still gate #11 and #12. No accuracy gate has passed.
 
-Updated 2026-12-31. Continuation branch `dev/legation-benchmark` starts at main `666236b` ([PR #6](https://github.com/ethanhijazi/Legation/pull/6)). `main` contains [PR #3](https://github.com/ethanhijazi/Legation/pull/3) and [PR #4](https://github.com/ethanhijazi/Legation/pull/4) (`10fb3ee`). Start new work from `main` on a new branch. The [Trello board](https://trello.com/b/w91WSo0x/legation) supplies the roadmap. Live board checked 2026-12-30. #04 is Done. #07, #11, #14, #17, #21 and #29 are in Needs review. The table below reports repository evidence and prior development checks. Check the live board and [acceptance gates](docs/acceptance-v0.1.md) before changing status.
+Updated 2026-12-31. Continuation branch `dev/legation-benchmark` starts at main `666236b` ([PR #6](https://github.com/ethanhijazi/Legation/pull/6)). `main` contains [PR #3](https://github.com/ethanhijazi/Legation/pull/3) and [PR #4](https://github.com/ethanhijazi/Legation/pull/4) (`10fb3ee`). Continue this review on `dev/legation-benchmark`. The [Trello board](https://trello.com/b/w91WSo0x/legation) supplies the roadmap. Live board checked 2026-12-30. #04 is Done. #07, #11, #14, #17, #21 and #29 are in Needs review. The table below reports repository evidence and prior development checks. Check the live board and [acceptance gates](docs/acceptance-v0.1.md) before changing status.
 
 ## Resume in a fresh checkout
 
@@ -222,3 +222,7 @@ Added [future review contracts](docs/planning/review-contracts.md), 16 synthetic
 ## #07 competing draft protection · 2026-12-31
 
 `src/benchmark/blind.mts` compares the saved draft before editing storage. `scripts/check-blind.mts` verified stale changes and clearing in two offline Chromium tabs, plus rejection of unexpected backup fields. `pnpm benchmark:check`, `pnpm lint`, `pnpm typecheck` and `pnpm test` passed (98 tests). Local storage cannot guarantee atomic simultaneous writes. Use one tab and a private backup. Archive and human checks remain outstanding.
+
+## Owner review packet · 2026-12-31
+
+See [the owner checklist](docs/owner-review.md). Last code checkpoint `9b75460`. `pnpm format:check` passed and both Python scripts passed again. The #21 Next build and browser run passed before the later offline worksheet and editorial changes. Automatic approval review denied registry.npmjs.org access during a fresh `pnpm build` because package downloads were not authorized. The repeat build stopped during type checking and the chained shell check did not run. Standalone type checking passed. No archive, hosted or holdout verification. Next is #07.
