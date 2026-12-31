@@ -157,6 +157,7 @@ export function project(
     items,
     detail,
     withdrawn,
+    withdrawnId: withdrawn ? (requestedId ?? null) : null,
     metadata: {
       title: detail ? "Synthetic · " + detail.title : "Synthetic records",
       robots: "noindex",

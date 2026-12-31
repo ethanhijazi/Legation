@@ -462,3 +462,7 @@ Four [tests](src/reader/projection.test.ts) passed via `node_modules/.bin/vitest
 ## #23 offline Build an offline directory with accessible URL filters · 2026-12-31
 
 [Directory](src/reader/Directory.tsx) uses the projected catalog, existing primitives and reader.css. Search, date, type, status and pagination use fragment state. [Browser test](scripts/check-reader.mts) uses separate layout-only copies for pagination. Shared the in-memory Vite harness with the review test and reran both. `LEGATION_BENCHMARK_CHROMIUM=/tmp/chromium node scripts/check-reader.mts` passed at 375 and 1280 pixels, plus typecheck and targeted ESLint. No routes, live sources or acceptance. Next #24 detail.
+
+## #24 offline Show cited claims, original wording and a separate decision timeline · 2026-12-31
+
+[ProposalDetail](src/reader/ProposalDetail.tsx) supports keyboard disclosure of cited ranges, unknowns, corrections, missing wording and ID-specific generic withdrawals. Browser tests also use isolated layout cases for long titles and unavailable decisions. `LEGATION_BENCHMARK_CHROMIUM=/tmp/chromium node scripts/check-reader.mts` passed at 375 and 1280 pixels, plus typecheck and targeted ESLint. No routes, live sources or acceptance. Next #25 meeting navigation.

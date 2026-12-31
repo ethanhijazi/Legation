@@ -10,11 +10,12 @@ const script = await fixtureBundle(`
  import React from "react";
  import {createRoot} from "react-dom/client";
  import {Directory} from "/src/reader/Directory.tsx";
+ import {ProposalDetail} from "/src/reader/ProposalDetail.tsx";
  const root=createRoot(document.getElementById("app"));
  let catalog;
  function draw(){
  const [path,query]=location.hash.slice(1).split("?");
- const Component=Directory;
+ const Component=path.startsWith("item/")?ProposalDetail:Directory;
  root.render(React.createElement(Component,{catalog,query,path}));
  }
  window.show=data=>{catalog=data;draw()};
@@ -86,6 +87,45 @@ try {
     await page.getByText(/Page 2 of 2/).waitFor();
     assert.match(await page.evaluate(() => location.hash), /stage=approved.*page=2/);
     await page.getByRole("link", { name: "Clear filters" }).click();
+    await show(visible);
+    const item = visible.items[0]!;
+    await page.getByRole("link", { name: item.title }).click();
+    await page.getByText("Original wording", { exact: true }).waitFor();
+    await page.getByText("Adopted motion", { exact: true }).waitFor();
+    const disclosure = page.getByText("Evidence for explanation", { exact: true });
+    await disclosure.focus();
+    await page.keyboard.press("Enter");
+    await page
+      .getByText(/Minutes · part 2/)
+      .first()
+      .waitFor();
+    await fits();
+    await show({
+      ...visible,
+      items: [
+        {
+          ...item,
+          title: "Long".repeat(100),
+          stage: "unknown",
+          adopted: null,
+          claims: item.claims.filter((c) => c.label === "proposal"),
+          timeline: item.timeline.slice(0, 1),
+          correctedOn: "2000-01-02",
+        },
+      ],
+    });
+    await page.getByText(/No confirmed outcome/).waitFor();
+    await page.getByText(/Corrected on/).waitFor();
+    await fits();
+    const gone = project(
+      [{ ...row, release: { ...row.release!, status: "fixture-withdrawn" } }],
+      "ready",
+      item.id,
+    );
+    await show(gone);
+    await page.getByText(/record was withdrawn/).waitFor();
+    assert.equal((await page.locator("body").innerText()).includes("$400"), false);
+    await page.getByRole("link", { name: "All proposals" }).click();
     await show(project([]));
     await page.getByText("No records available yet.").waitFor();
     await show(project([], "error"));
