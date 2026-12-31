@@ -32,15 +32,36 @@ class Fragment:
 
 
 def inputs(case):
-    key = "toy/" + case["id"] + "/1"
+    # Explicit toy agenda mapping. Never match on proposal wording.
+    number = {"consent-unclear": "3"}.get(case["id"], "1")
+    key = "toy/" + case["id"] + "/" + number
     return key, case["proposal"], [Fragment(key, **r) for r in case["records"]]
+
+
+def supplemental():
+    """Positive and negative controls separate from the pinned editorial packet."""
+    examples = [
+        ("rejected", "Item rejected."),
+        ("motion-only", "Lee moved to approve repair A. Kim seconded."),
+        ("abstention", "Repair A approved. Lee voted abstain. Kim voted yes."),
+        ("repeated-voter", "Repair A approved. Lee voted yes. Lee voted no."),
+        ("consent-included", "Consent items 1 and 2 passed."),
+        ("consent-excluded", "Consent items 2 and 10 passed."),
+        ("consent-pulled", "Item 1 removed. Consent items 1 and 2 passed."),
+        ("failed-amendment", "Amendment defeated. Original motion remains pending."),
+        ("attendance-only", "Lee and Kim present."),
+    ]
+    return [dict(id="supplement-" + name, proposal="Consider repair A.",
+                 records=[dict(part="one", ref="supplement-" + name + "-0",
+                               authority="approved_minutes", excerpt=text)])
+            for name, text in examples]
 
 
 # Inventory is derived from source fragments only. A silent part must still be
 # present, so dropping one side of a conflict cannot make a decision appear valid.
 def inventory():
     index = {}
-    for case in cases():
+    for case in cases()+supplemental():
         key, proposal, rows = inputs(case)
         index[key] = (proposal, {row.ref: row for row in rows})
     return index
@@ -67,7 +88,7 @@ def resolve(item, proposal, records):
     expected = INDEX[item][1]
     if expected.keys() != {r.ref for r in records}:
         issues.append("incomplete source inventory")
-    motion = tally = amendment = None
+    motion = tally = amendment = consent = None
     for r in records:
         if type(r.version) is not int or r != expected.get(r.ref):
             issues.append("identity")
@@ -91,6 +112,12 @@ def resolve(item, proposal, records):
             if not amendment or amendment.excerpt != AMEND or amendment.part != r.part or amendment.version != r.version:
                 issues.append("amendment linkage")
             state, motion = "approved", text
+        elif group := re.fullmatch(r"Consent items ([1-9][0-9]*) and ([1-9][0-9]*) passed\.", text):
+            if item.rsplit("/", 1)[1] in group.groups() and group[1] != group[2]:
+                state, consent = "approved", group.groups()
+                events.append(("consent-group", r.span(group[1]+" and "+group[2])))
+            else:
+                state, reason = "unresolved", "consent membership"
         elif text == "Lee present. Motion to authorize repair A passed 3–1.":
             state, motion, tally = "approved", text.split(". ", 1)[1], (3, 1)
             events.append(("tally", r.span("3–1")))
@@ -115,6 +142,7 @@ def resolve(item, proposal, records):
     return dict(item=item, proposal=proposal, resultCount=1, refs=refs, events=events,
                 issues=issues, decision=None if issues else finals[0],
                 adoptedMotion=None if issues else motion, tally=None if issues else tally,
+                consentGroup=None if issues else consent,
                 individualVotes=None if issues else votes or None)
 
 

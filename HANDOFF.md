@@ -306,3 +306,7 @@ Exercise decision-to-schema compatibility without model inference. `python3 -B s
 ## Isolated rehearsal #14 · 2026-12-31
 
 Test an in-memory no-action stage variant with direct evidence. The test-only tag preserves 15 existing example shapes and permits the sixteenth only with explicit evidence checks. An agenda citation alone can pass schema shape but fails the separate check. `python3 -B -m unittest discover -s sandbox` passed 51 tests. The product schema hash and existing labels are unchanged. A future version and storage migration would need a separate decision.
+
+## Isolated rehearsal #12 · 2026-12-31
+
+Distinguish exact consent membership, rejection and named abstentions. Nine additional sandbox-only controls cover withdrawals from consent, misleading number substrings, seconded motions, attendance, failed amendment and repeated voters. `python3 -B -m unittest discover -s sandbox` passed 54 tests. The pinned 16-case report counts remain separate. No official records, actual extraction or product changes.

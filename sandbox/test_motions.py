@@ -1,6 +1,6 @@
 import unittest
 from dataclasses import replace
-from motions import cases, inputs, resolve
+from motions import cases, inputs, resolve, supplemental
 
 FIXTURES = {c["id"]: c for c in cases()}
 
@@ -73,3 +73,28 @@ class Motions(unittest.TestCase):
                     output = resolve(item, proposal, rows[:i]+rows[i+1:])
                     for field in ("decision", "individualVotes", "tally", "adoptedMotion"):
                         self.assertIsNone(output[field])
+
+
+class Supplemental(unittest.TestCase):
+    def setUp(self):
+        self.results = {c["id"].removeprefix("supplement-"): resolve(*inputs(c)) for c in supplemental()}
+
+    def test_no_inference_from_procedure(self):
+        self.assertEqual(self.results["rejected"]["decision"],"rejected")
+        for key in ("motion-only", "attendance-only", "failed-amendment", "repeated-voter"):
+            self.assertIsNone(self.results[key]["decision"])
+            self.assertIsNone(self.results[key]["individualVotes"])
+
+    def test_explicit_group_membership(self):
+        self.assertEqual(self.results["consent-included"]["consentGroup"], ("1","2"))
+        self.assertEqual(self.results["consent-included"]["decision"], "approved")
+        self.assertIsNone(self.results["consent-included"]["individualVotes"])
+        self.assertIsNone(self.results["consent-included"]["adoptedMotion"])
+        for key in ("consent-excluded","consent-pulled"):
+            self.assertIsNone(self.results[key]["decision"])
+            self.assertIsNone(self.results[key]["consentGroup"])
+
+    def test_abstention_is_not_dissent(self):
+        self.assertEqual(self.results["abstention"]["individualVotes"],
+                         [{"name":"Lee","vote":"abstain"}, {"name":"Kim","vote":"yes"}])
+        self.assertIn("repeated voter", self.results["repeated-voter"]["issues"])
