@@ -1,0 +1,395 @@
+{
+  "synthetic": true,
+  "purpose": "Design vectors only. All meetings, parts, motions and speakers are invented.",
+  "cases": [
+    {
+      "id": "agenda-only",
+      "proposal": "Consider the sample contract.",
+      "records": [],
+      "expected": {
+        "resultCount": 1,
+        "decision": null,
+        "adoptedMotion": null,
+        "individualVotes": null,
+        "refs": [],
+        "reason": "missing-minutes"
+      }
+    },
+    {
+      "id": "amended",
+      "proposal": "Request a $400 cap.",
+      "records": [
+        {
+          "ref": "amended-0",
+          "part": "one",
+          "authority": "approved_minutes",
+          "excerpt": "Amend the cap to $300. Amendment carried."
+        },
+        {
+          "ref": "amended-1",
+          "part": "one",
+          "authority": "approved_minutes",
+          "excerpt": "Motion approved as amended with a $300 cap."
+        }
+      ],
+      "expected": {
+        "resultCount": 1,
+        "decision": "approved",
+        "adoptedMotion": "Motion approved as amended with a $300 cap.",
+        "individualVotes": null,
+        "refs": [
+          "amended-0",
+          "amended-1"
+        ],
+        "reason": "retain-proposed-and-adopted"
+      }
+    },
+    {
+      "id": "amendment-only",
+      "proposal": "Request a $400 cap.",
+      "records": [
+        {
+          "ref": "amendment-only-0",
+          "part": "one",
+          "authority": "approved_minutes",
+          "excerpt": "Amendment carried."
+        }
+      ],
+      "expected": {
+        "resultCount": 1,
+        "decision": null,
+        "adoptedMotion": null,
+        "individualVotes": null,
+        "refs": [
+          "amendment-only-0"
+        ],
+        "reason": "final-motion-unresolved"
+      }
+    },
+    {
+      "id": "explicit-no-action",
+      "proposal": "Discuss signage.",
+      "records": [
+        {
+          "ref": "explicit-no-action-0",
+          "part": "one",
+          "authority": "approved_minutes",
+          "excerpt": "No action was taken."
+        }
+      ],
+      "expected": {
+        "resultCount": 1,
+        "decision": "no_action",
+        "adoptedMotion": null,
+        "individualVotes": null,
+        "refs": [
+          "explicit-no-action-0"
+        ],
+        "reason": "explicit-inaction"
+      }
+    },
+    {
+      "id": "motion-second",
+      "proposal": "Consider a repair.",
+      "records": [
+        {
+          "ref": "motion-second-0",
+          "part": "one",
+          "authority": "approved_minutes",
+          "excerpt": "Motion made and seconded."
+        }
+      ],
+      "expected": {
+        "resultCount": 1,
+        "decision": null,
+        "adoptedMotion": null,
+        "individualVotes": null,
+        "refs": [
+          "motion-second-0"
+        ],
+        "reason": "no-disposition"
+      }
+    },
+    {
+      "id": "vote-ambiguous",
+      "proposal": "Consider a repair.",
+      "records": [
+        {
+          "ref": "vote-ambiguous-0",
+          "part": "one",
+          "authority": "approved_minutes",
+          "excerpt": "Votes recorded. Tally illegible."
+        }
+      ],
+      "expected": {
+        "resultCount": 1,
+        "decision": null,
+        "adoptedMotion": null,
+        "individualVotes": null,
+        "refs": [
+          "vote-ambiguous-0"
+        ],
+        "reason": "unreadable-vote"
+      }
+    },
+    {
+      "id": "aggregate",
+      "proposal": "Consider repair A.",
+      "records": [
+        {
+          "ref": "aggregate-0",
+          "part": "one",
+          "authority": "approved_minutes",
+          "excerpt": "Lee present. Motion to authorize repair A passed 3–1."
+        }
+      ],
+      "expected": {
+        "resultCount": 1,
+        "decision": "approved",
+        "adoptedMotion": "Motion to authorize repair A passed 3–1.",
+        "individualVotes": null,
+        "refs": [
+          "aggregate-0"
+        ],
+        "reason": "no-named-votes"
+      }
+    },
+    {
+      "id": "named-votes",
+      "proposal": "Consider repair A.",
+      "records": [
+        {
+          "ref": "named-votes-0",
+          "part": "one",
+          "authority": "approved_minutes",
+          "excerpt": "Repair A approved. Lee voted no. Kim voted yes."
+        }
+      ],
+      "expected": {
+        "resultCount": 1,
+        "decision": "approved",
+        "adoptedMotion": "Repair A approved.",
+        "individualVotes": [
+          {
+            "name": "Lee",
+            "vote": "no"
+          },
+          {
+            "name": "Kim",
+            "vote": "yes"
+          }
+        ],
+        "refs": [
+          "named-votes-0"
+        ],
+        "reason": "explicit-named-votes"
+      }
+    },
+    {
+      "id": "consent-unclear",
+      "proposal": "Consider item 3.",
+      "records": [
+        {
+          "ref": "consent-unclear-0",
+          "part": "one",
+          "authority": "approved_minutes",
+          "excerpt": "Consent items 1 and 2 passed."
+        }
+      ],
+      "expected": {
+        "resultCount": 1,
+        "decision": null,
+        "adoptedMotion": null,
+        "individualVotes": null,
+        "refs": [
+          "consent-unclear-0"
+        ],
+        "reason": "membership-unproven"
+      }
+    },
+    {
+      "id": "provisional",
+      "proposal": "Consider a repair.",
+      "records": [
+        {
+          "ref": "provisional-0",
+          "part": "one",
+          "authority": "draft_minutes",
+          "excerpt": "Repair approved."
+        }
+      ],
+      "expected": {
+        "resultCount": 1,
+        "decision": null,
+        "adoptedMotion": null,
+        "individualVotes": null,
+        "refs": [
+          "provisional-0"
+        ],
+        "reason": "draft-authority"
+      }
+    },
+    {
+      "id": "split-first",
+      "proposal": "Consider access.",
+      "records": [
+        {
+          "ref": "split-first-0",
+          "part": "one",
+          "authority": "approved_minutes",
+          "excerpt": "Item deferred."
+        },
+        {
+          "ref": "split-first-1",
+          "part": "two",
+          "authority": "silent",
+          "excerpt": null
+        }
+      ],
+      "expected": {
+        "resultCount": 1,
+        "decision": "deferred",
+        "adoptedMotion": null,
+        "individualVotes": null,
+        "refs": [
+          "split-first-0"
+        ],
+        "reason": "first-part-only"
+      }
+    },
+    {
+      "id": "split-second",
+      "proposal": "Consider access.",
+      "records": [
+        {
+          "ref": "split-second-0",
+          "part": "one",
+          "authority": "silent",
+          "excerpt": null
+        },
+        {
+          "ref": "split-second-1",
+          "part": "two",
+          "authority": "approved_minutes",
+          "excerpt": "Item withdrawn."
+        }
+      ],
+      "expected": {
+        "resultCount": 1,
+        "decision": "withdrawn",
+        "adoptedMotion": null,
+        "individualVotes": null,
+        "refs": [
+          "split-second-1"
+        ],
+        "reason": "second-part-only"
+      }
+    },
+    {
+      "id": "split-conflict",
+      "proposal": "Consider access.",
+      "records": [
+        {
+          "ref": "split-conflict-0",
+          "part": "one",
+          "authority": "approved_minutes",
+          "excerpt": "Item deferred."
+        },
+        {
+          "ref": "split-conflict-1",
+          "part": "two",
+          "authority": "approved_minutes",
+          "excerpt": "Item rejected."
+        }
+      ],
+      "expected": {
+        "resultCount": 1,
+        "decision": null,
+        "adoptedMotion": null,
+        "individualVotes": null,
+        "refs": [
+          "split-conflict-0",
+          "split-conflict-1"
+        ],
+        "reason": "conflict-needs-review"
+      }
+    },
+    {
+      "id": "split-silent",
+      "proposal": "Consider access.",
+      "records": [
+        {
+          "ref": "split-silent-0",
+          "part": "one",
+          "authority": "silent",
+          "excerpt": null
+        },
+        {
+          "ref": "split-silent-1",
+          "part": "two",
+          "authority": "silent",
+          "excerpt": null
+        }
+      ],
+      "expected": {
+        "resultCount": 1,
+        "decision": null,
+        "adoptedMotion": null,
+        "individualVotes": null,
+        "refs": [],
+        "reason": "silence-is-not-inaction"
+      }
+    },
+    {
+      "id": "revised",
+      "proposal": "Consider access.",
+      "records": [
+        {
+          "ref": "revised-0",
+          "part": "one",
+          "authority": "superseded_minutes",
+          "excerpt": "Item approved."
+        },
+        {
+          "ref": "revised-1",
+          "part": "one",
+          "authority": "draft_minutes",
+          "excerpt": "Revised minutes pending."
+        }
+      ],
+      "expected": {
+        "resultCount": 1,
+        "decision": null,
+        "adoptedMotion": null,
+        "individualVotes": null,
+        "refs": [
+          "revised-0",
+          "revised-1"
+        ],
+        "reason": "superseded-recheck"
+      }
+    },
+    {
+      "id": "deferred",
+      "proposal": "Consider access.",
+      "records": [
+        {
+          "ref": "deferred-0",
+          "part": "one",
+          "authority": "approved_minutes",
+          "excerpt": "Tabled until the next meeting."
+        }
+      ],
+      "expected": {
+        "resultCount": 1,
+        "decision": "deferred",
+        "adoptedMotion": null,
+        "individualVotes": null,
+        "refs": [
+          "deferred-0"
+        ],
+        "reason": "no-continuation-without-link"
+      }
+    }
+  ]
+}

@@ -214,3 +214,7 @@ test groups passed with jsonschema 4.26.0, including 15 paired wording exercises
 stage citations, unknown markers and mismatched versions. Both valid and unsupported
 wording can be structurally valid. No factual accuracy or publication decision was made.
 Ethan still reviews the rubric. No human benchmark records were used.
+
+## #14 reviewer rehearsal · 2026-12-31
+
+Added [future review contracts](docs/planning/review-contracts.md), 16 synthetic examples and a scripted offline double. Run `python3 scripts/check-design.py -v`. Planning only. No #12, #13 or #15 implementation, model requests, human evaluation or status changes. D-11 remains authoritative over conflicting Trello provider wording. Next is #07 private development review.
