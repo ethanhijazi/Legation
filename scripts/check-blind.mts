@@ -239,6 +239,30 @@ async function check() {
       () => document.querySelector<HTMLInputElement>('[name="reviewer"]')?.value === "Synthetic",
     );
     assert.equal(await input("title").inputValue(), "Test entry");
+    const older = await ctx.newPage();
+    older.setDefaultTimeout(5000);
+    older.on("dialog", (dialog) => void dialog.accept());
+    await older.goto(page.url());
+    await older.locator("summary").click();
+    await input("reviewer").fill("Current");
+    await older.getByText(/Another tab changed/).waitFor();
+    await older.locator('[name="reviewer"]').fill("Stale");
+    await older.locator("#clear").click();
+    assert.equal(await older.locator('[name="reviewer"]').inputValue(), "Stale");
+    const currentKey = JSON.parse(backup.toString()).identity;
+    assert.equal(
+      await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).reviewer, currentKey),
+      "Current",
+    );
+    await older.close();
+    const extra = Buffer.from(
+      JSON.stringify({ ...JSON.parse(backup.toString()), grade: "unexpected" }),
+    );
+    await page
+      .locator("#restore")
+      .setInputFiles({ name: "extra.json", mimeType: "application/json", buffer: extra });
+    await page.getByText(/Cannot restore this file/).waitFor();
+    assert.equal(await input("reviewer").inputValue(), "Current");
     await page.locator("#clear").click();
     await page.reload();
     assert.equal(await input("title").inputValue(), "");

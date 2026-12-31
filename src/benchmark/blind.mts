@@ -242,7 +242,7 @@ function snapshot(){
 function validate(data){
   if(typeof data!=="string"||data.length>maxBytes)throw Error();
   const draft=JSON.parse(data);
-  if(draft?.identity!==identity||typeof draft.reviewer!=="string"||
+  if(draft?.identity!==identity||Object.keys(draft).length!==3||typeof draft.reviewer!=="string"||
     !Array.isArray(draft.rows)||draft.rows.length>500||
     !draft.rows.every(row=>row&&Object.keys(row).length===fields.length&&fields.every(el=>
       typeof row[el.name]==="string"&&
@@ -276,12 +276,22 @@ byId("restore").onchange=async event=>{
     if(file.size>maxBytes)throw Error();
     const draft=validate(await file.text());
     if(!confirm("Replace this worksheet’s current entries with this private backup?"))return;
+    if(stale())return;
     applyDraft(draft);
     blocked=false;
     save();
   }catch{feedback.textContent="Cannot restore this file. Use a matching private draft backup. Your entries are unchanged."}
 };
 
+let baseline = null;
+function stale(){
+  if(localStorage.getItem(identity)===baseline)return false;
+  statusLine.textContent="Another tab changed this draft. Saving paused. Back up your entries, then reload.";
+  return true;
+}
+window.addEventListener("storage",event=>{
+  if(event.key===identity||event.key===null)stale();
+});
 let dirty = false;
 let blocked = false;
 function save() {
@@ -290,8 +300,10 @@ function save() {
   dirty = true;
   if (blocked) return;
   try {
+    if(stale())return;
     const draft = snapshot();
     localStorage.setItem(identity, draft);
+    baseline=draft;
     if (localStorage.getItem(identity) !== draft) throw Error();
     statusLine.textContent = "Saved on this device · " + list.children.length + " item rows";
     dirty = false;
@@ -312,6 +324,7 @@ function add(values) {
 function restore() {
   try {
     const raw = localStorage.getItem(identity);
+    baseline=raw;
     if (raw === null) { add(); return; }
     const draft = validate(raw);
     applyDraft(draft);
@@ -325,7 +338,9 @@ function restore() {
 document.querySelector("#clear").onclick = () => {
   if (!confirm("Erase saved progress and all entries for this worksheet only?")) return;
   try {
+    if(stale())return;
     localStorage.removeItem(identity);
+    baseline=null;
     blocked = false;
     dirty = false;
     reviewer.value = "";

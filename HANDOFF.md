@@ -218,3 +218,7 @@ Ethan still reviews the rubric. No human benchmark records were used.
 ## #14 reviewer rehearsal · 2026-12-31
 
 Added [future review contracts](docs/planning/review-contracts.md), 16 synthetic examples and a scripted offline double. Run `python3 scripts/check-design.py -v`. Planning only. No #12, #13 or #15 implementation, model requests, human evaluation or status changes. D-11 remains authoritative over conflicting Trello provider wording. Next is #07 private development review.
+
+## #07 competing draft protection · 2026-12-31
+
+`src/benchmark/blind.mts` compares the saved draft before editing storage. `scripts/check-blind.mts` verified stale changes and clearing in two offline Chromium tabs, plus rejection of unexpected backup fields. `pnpm benchmark:check`, `pnpm lint`, `pnpm typecheck` and `pnpm test` passed (98 tests). Local storage cannot guarantee atomic simultaneous writes. Use one tab and a private backup. Archive and human checks remain outstanding.
