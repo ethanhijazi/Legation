@@ -93,6 +93,7 @@ export class ScriptedClient implements DraftClient {
 export function requestFingerprint(request: Request, client: SummarizerClient) {
   return digest([request, client.providerName, client.modelId]);
 }
+export const mockAttemptLimit = 8;
 /** Bounded, process-local cache. No retry loop or persistence. */
 export function mockWorker(client: ScriptedClient) {
   const cache = new Map<string, Promise<string>>();
@@ -101,7 +102,7 @@ export function mockWorker(client: ScriptedClient) {
     const fingerprint = requestFingerprint(request, client);
     let pending = cache.get(fingerprint);
     if (!pending) {
-      if (cache.size >= 8) throw Error("Mock budget exhausted");
+      if (cache.size >= mockAttemptLimit) throw Error("Mock budget exhausted");
       pending = Promise.resolve()
         .then(() => client.generate(structuredClone(request.wire)))
         .then((raw) => {

@@ -9,6 +9,9 @@ Run `node_modules/.bin/vitest run src/reader/record-lifecycle.test.tsx` with the
 | #15–16 drafts and validation | Scripted v1 output with a cited but incorrect $900 cap fails review. The corrected draft distinguishes a $400 proposal and $300 adopted cap. | Broader semantic review, authenticated version storage, provider privacy and cost controls |
 | #17–19 review and correction | Mock authorization, version locks, withdrawal, identical replacement requiring fresh review and separate simulated release | Live session checks, transactional invalidation, private audit and independent release authority |
 | #22–27 reader | Stable ID, generic withdrawal, redaction, directory, meeting, detail and highlights from one current snapshot | Database visibility, cache purge, authorized links, approved Highlights policy and private correction intake |
+| #31 operational health | [Read-only snapshot](../../src/jobs/health.mts) of selected current generations, stage failures, last attempt and completion, coverage, pending ledgers, pause and synthetic call warnings | Durable telemetry, real budget policy, access controls, pause enforcement and alerts |
+
+Run `node_modules/.bin/vitest run src/jobs/health.test.ts`. Supply one current ledger per item and one scripted client per mock worker. A stale count includes incomplete jobs. Completion times use the injected clock. An operator pause is an input only. Attempt counts do not estimate money or tokens.
 
 The wrong amount never becomes visible. The later withdrawal exercises a separate review cycle with unchanged corrected content. A new release marker alone cannot substitute for fresh review. The tests rebuild projections from current inputs. They cannot invalidate a previously delivered browser copy or prove a distributed cache was cleared.
 
