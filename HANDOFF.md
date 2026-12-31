@@ -302,3 +302,7 @@ Preserve monetary qualifiers and leave unquoted motions unresolved. The mock wor
 ## Isolated rehearsal #15 · 2026-12-31
 
 Exercise decision-to-schema compatibility without model inference. `python3 -B sandbox/projection.py` produced 15 structural examples (nine unknown), 64 citation references and one hard stop. Explicit no action cannot be expressed by v1. Do not substitute rejection or silence. `python3 -B -m unittest discover -s sandbox` passed 47 tests including exact dissent and split-part spans. No schema change, live integration or benchmark acceptance.
+
+## Isolated rehearsal #14 · 2026-12-31
+
+Test an in-memory no-action stage variant with direct evidence. The test-only tag preserves 15 existing example shapes and permits the sixteenth only with explicit evidence checks. An agenda citation alone can pass schema shape but fails the separate check. `python3 -B -m unittest discover -s sandbox` passed 51 tests. The product schema hash and existing labels are unchanged. A future version and storage migration would need a separate decision.
