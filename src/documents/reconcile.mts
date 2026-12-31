@@ -164,3 +164,58 @@ export function planArchive(snapshot: ArchiveSnapshot) {
   );
   return { pending, replayed, review };
 }
+
+/** Accept only the compact UTF-8 JSON written by archive(). Reject duplicate
+ * keys, invalid encodings and unknown fields without exposing the source text. */
+function decodeManifest(bytes: Buffer) {
+  check(bytes.length <= 64 * 1024, "Manifest exceeds planning limit");
+  let raw: unknown;
+  try {
+    raw = JSON.parse(bytes.toString("utf8"));
+  } catch {
+    throw Error("Malformed archive JSON");
+  }
+  const result = manifest.strict().safeParse(raw);
+  check(
+    result.success && Buffer.from(JSON.stringify(raw)).equals(bytes),
+    "Unexpected manifest encoding or schema",
+  );
+  return result.data;
+}
+
+export interface ArchiveInventory {
+  meetings: ArchiveSnapshot["meetings"];
+  rows: ArchiveSnapshot["rows"];
+  heads: readonly Omit<ArchiveSnapshot["streams"][number], "manifests">[];
+  /** Exactly the selected stream objects, scoped before crossing this boundary. */
+  objects: ReadonlyMap<string, Buffer>;
+}
+
+export function planInventory(input: ArchiveInventory) {
+  const streams = input.heads.map(({ meeting, kind, expectedHead }) => ({
+    meeting,
+    kind,
+    expectedHead,
+    manifests: [] as { path: string; version: DocumentVersion }[],
+  }));
+  const byPrefix = new Map(streams.map((s) => [hash(s.meeting + "/" + s.kind), s]));
+  const blobs = new Map<string, Buffer>();
+  const referenced = new Set<string>();
+  for (const [path, bytes] of input.objects) {
+    if (/^sha256\/[0-9a-f]{64}$/.test(path)) {
+      blobs.set(path, bytes);
+      continue;
+    }
+    const key = path.split("/")[1];
+    const stream = key && byPrefix.get(key);
+    check(stream && path.startsWith("versions/"), "Unselected object");
+    const version = decodeManifest(bytes);
+    referenced.add(version.objectPath);
+    stream.manifests.push({ path, version });
+  }
+  check(
+    [...blobs.keys()].every((path) => referenced.has(path)),
+    "Unreferenced blob",
+  );
+  return planArchive({ meetings: input.meetings, rows: input.rows, streams, blobs });
+}

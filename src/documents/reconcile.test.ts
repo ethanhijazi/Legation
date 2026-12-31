@@ -1,8 +1,8 @@
 import { DatabaseSync } from "node:sqlite";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { expect, test } from "vitest";
 import { archive, type DocumentVersion } from "./archive.mts";
-import { planArchive, type DocumentVersionRow } from "./reconcile.mts";
+import { planArchive, planInventory, type DocumentVersionRow } from "./reconcile.mts";
 import type { Objects } from "./storage.mts";
 
 async function fixture(sequence = "AAB", clip = 900001) {
@@ -21,7 +21,7 @@ async function fixture(sequence = "AAB", clip = 900001) {
     },
   };
   const meeting = "granicus:view=1:clip=" + clip;
-  const kind = "minutes" as const;
+  const kind = "minutes" as DocumentVersion["kind"];
   const url = "https://co-comal-tx.granicus.com/MinutesViewer.php?view_id=1&clip_id=" + clip;
   let expectedHead = "";
   try {
@@ -138,4 +138,65 @@ test("shared content remains meeting scoped and later failure leaves no partial 
   expect(projected(input)).toEqual(rows);
   input.meetings.push(one.meetings[0]!);
   expect(() => planArchive(input)).toThrow(/Ambiguous/);
+});
+
+test("raw archive inventory accepts writer output and fails closed on truncation or extra objects", async () => {
+  const input = await fixture();
+  const inventory = { ...input, heads: input.streams, objects: input.blobs };
+  expect(planInventory(inventory)).toEqual(planArchive(input));
+  const path = input.streams[0]!.manifests[0]!.path;
+  const saved = input.blobs.get(path)!;
+  input.blobs.delete(path);
+  expect(() => planInventory(inventory)).toThrow(/Unreferenced|head/);
+  input.blobs.set(path, saved);
+  input.blobs.set("versions/other/first.json", saved);
+  expect(() => planInventory(inventory)).toThrow(/Unselected/);
+});
+
+test("ambiguous or invalid manifest bytes never surface raw data", async () => {
+  const input = await fixture("A");
+  const path = input.streams[0]!.manifests[0]!.path;
+  const saved = input.blobs.get(path)!;
+  for (const bad of [
+    Buffer.from('{"id":"private-test",' + saved.toString().slice(1)),
+    Buffer.from("private-test"),
+    Buffer.alloc(65537),
+    Buffer.from([0xff]),
+  ]) {
+    input.blobs.set(path, bad);
+    expect(() => planInventory({ ...input, heads: input.streams, objects: input.blobs })).toThrow(
+      /^(Unexpected manifest encoding or schema|Malformed archive JSON|Manifest exceeds planning limit)$/,
+    );
+  }
+});
+
+test("approved S3 translation only, including identical content on replay", async () => {
+  const input = await fixture("A");
+  const entry = input.streams[0]!.manifests[0]!;
+  const v = entry.version;
+  const stream = input.streams[0]!;
+  const pdf = Buffer.from("%PDF-1.7\nsynthetic\n%%EOF");
+  input.blobs.delete(v.objectPath);
+  const hash = createHash("sha256").update(pdf).digest("hex");
+  const key = "/co-comal-tx/" + "a".repeat(32) + ".pdf";
+  stream.kind = "agenda";
+  v.kind = "agenda";
+  v.sourceUrl = v.sourceUrl.replace("Minutes", "Agenda");
+  v.redirectUrl = "https://granicus_production_attachments.s3.amazonaws.com" + key;
+  v.resolvedUrl = "https://s3.amazonaws.com/granicus_production_attachments" + key;
+  v.contentType = "application/pdf";
+  v.sha256 = hash;
+  v.byteSize = pdf.length;
+  v.objectPath = "sha256/" + hash;
+  input.blobs.set(v.objectPath, pdf);
+  entry.path =
+    "versions/" +
+    createHash("sha256")
+      .update(v.meeting + "/agenda")
+      .digest("hex") +
+    "/first.json";
+  input.rows = projected(input);
+  expect(planArchive(input).replayed).toBe(1);
+  v.redirectUrl = "https://example.invalid" + key;
+  expect(() => planArchive(input)).toThrow(/redirect/);
 });
