@@ -262,3 +262,7 @@ Exercise provider-neutral mock drafts against the pinned #14 schema. D-11 Gemini
 ## Isolated rehearsal #16 · 2026-12-31
 
 Reject unsupported synthetic assertions and changed source spans. `python3 -B sandbox/validation.py` held a structurally valid wrong amount and left the baseline awaiting mock review. Updated the toy date offset to its position in the invented minutes. `python3 -B -m unittest discover -s sandbox` passed 17 tests. Exact finite templates only, no general fact verification or release authority. Real #12, #14 and #15 remain gated. Next sandbox exercise is #18 with mock identities only.
+
+## Isolated rehearsal #18 · 2026-12-31
+
+Model version-bound mock review actions and concurrent decisions. `python3 -B sandbox/review.py` ran a mock transition. `python3 -B -m unittest discover -s sandbox` passed 21 tests. In-memory lock, detached views, logical sequence and mock membership only. No auth service, human approval, real dashboard or publication. Live #15–17 remain prerequisites. Next rehearsal is #19.
