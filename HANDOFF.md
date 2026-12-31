@@ -458,3 +458,7 @@ Full `node_modules/.bin/vitest run` passed 162 tests across 20 files with the ex
 [Projection](src/reader/projection.server.mts) requires an independent synthetic release marker, matching latest simulated approval, current source readback and successful validation. [Catalog](src/reader/catalog.mts) filters only projected rows. Rebuild on every read. No-store is a contract only. Invalidate direct detail, metadata, listings, counts and all nested views together. Only explicit historical releases get generic withdrawal notices. Conflicting releases fail closed. Real IDs require an immutable registry after item identity review. Fixture links never point to county records.
 
 Four [tests](src/reader/projection.test.ts) passed via `node_modules/.bin/vitest run src/reader`, plus typecheck and reader ESLint. No real release, database policy, network, route, acceptance or cache implementation. Next #23 directory.
+
+## #23 offline Build an offline directory with accessible URL filters · 2026-12-31
+
+[Directory](src/reader/Directory.tsx) uses the projected catalog, existing primitives and reader.css. Search, date, type, status and pagination use fragment state. [Browser test](scripts/check-reader.mts) uses separate layout-only copies for pagination. Shared the in-memory Vite harness with the review test and reran both. `LEGATION_BENCHMARK_CHROMIUM=/tmp/chromium node scripts/check-reader.mts` passed at 375 and 1280 pixels, plus typecheck and targeted ESLint. No routes, live sources or acceptance. Next #24 detail.

@@ -2,46 +2,19 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
+import { fixtureBundle } from "./fixture-browser.mts";
 import { chromium } from "playwright";
 import { reviewFixture } from "../src/admin/review.fixture.mts";
 import { reviewView } from "../src/admin/review-view.server.mts";
 import { review, type ReviewCommand } from "../src/admin/review.server.mts";
 
-const resolve = createRequire(import.meta.url).resolve;
-const { build } = await import(createRequire(resolve("vitest")).resolve("vite"));
-const bundle = await build({
-  configFile: false,
-  envFile: false,
-  logLevel: "error",
-  publicDir: false,
-  plugins: [
-    {
-      name: "review-fixture",
-      resolveId(id: string) {
-        if (id.endsWith("review-entry")) return id;
-      },
-      load(id: string) {
-        if (id.endsWith("review-entry"))
-          return `
+const script = await fixtureBundle(`
  import React from "react";
  import {createRoot} from "react-dom/client";
  import {ReviewQueue} from "/src/admin/ReviewQueue.tsx";
  const root=createRoot(document.getElementById("app"));
  window.show=entries=>root.render(React.createElement(ReviewQueue,{entries,onAction:async(lock,choice)=>window.show([await window.act(lock,choice)])}));
- `;
-      },
-    },
-  ],
-  build: {
-    write: false,
-    lib: { entry: "review-entry", formats: ["iife"], name: "ReviewTest" },
-    minify: false,
-  },
-  define: { "process.env.NODE_ENV": JSON.stringify("production") },
-});
-const output = (Array.isArray(bundle) ? bundle[0] : bundle).output;
-const script = output.find((o: { type: string }) => o.type === "chunk").code;
+ `);
 const css = ["src/app/globals.css", "src/admin/review.css"]
   .map((path) => readFileSync(path, "utf8").replace('@import "tailwindcss";', ""))
   .join("\n");
