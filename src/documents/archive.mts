@@ -4,7 +4,7 @@ import { z } from "zod";
 import { download, Removed, validateSource, type Source } from "./download.mts";
 import type { Objects } from "./storage.mts";
 const digest = (body: Buffer | string) => createHash("sha256").update(body).digest("hex");
-const manifest = z.object({
+export const manifest = z.object({
   id: z.uuid(),
   meeting: z.string(),
   kind: z.enum(["agenda", "minutes"]),
