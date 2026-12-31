@@ -18,7 +18,7 @@ class Checks(unittest.TestCase):
 
     def test_new_well_formed_but_incorrect_replies(self):
         for field, text in [("approvedAmount", "$400"), ("decisionDate", "2000-01-03"),
-                            ("motion", "Funds were spent."), ("explanation", "All residents benefit."),
+                            ("approvedAmount", "$300"), ("explanation", "All residents benefit."),
                             ("proposal", "Lee proposed a contract."), ("proposedCost", "$300")]:
             draft = example()
             draft[field][0]["text"] = text
@@ -50,3 +50,14 @@ class Checks(unittest.TestCase):
         self.assertIn("invalid-draft", validate({"hold":"timeout"}).blockers)
         bundle["settings"]["schema"] = "old"
         self.assertIn("settings", validate(bundle).blockers)
+
+    def test_caps_are_not_payments_or_motion_text(self):
+        baseline = example()
+        self.assertEqual(baseline["proposedCost"][0]["text"], "up to $400")
+        self.assertEqual(baseline["approvedAmount"][0]["text"], "maximum $300")
+        for key in ("motion", "appropriation", "spending"):
+            self.assertIsNone(baseline[key])
+            draft = example()
+            draft[key] = draft["approvedAmount"]
+            draft["unknowns"].remove(key)
+            self.assertIn("unsupported:"+key, validate(generate(draft)).blockers)

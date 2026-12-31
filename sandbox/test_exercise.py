@@ -14,7 +14,7 @@ class EndToEnd(unittest.TestCase):
         self.assertIs(report["publication"], False)
         self.assertEqual(report["motions"]["held"], 9)
         self.assertEqual(report["draftLifecycle"]["finalState"], "withdrawn")
-        self.assertEqual(len(report["negativeControls"]["blocked"]), 7)
+        self.assertEqual(len(report["negativeControls"]["blocked"]), 10)
         self.assertNotIn("mock-a", str(report))
 
     def test_false_positive_control_aborts(self):

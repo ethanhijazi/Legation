@@ -43,10 +43,15 @@ def challenge():
     # Use well-formed provider responses wherever possible. Each one gets a fresh cache.
     controls = []
     for field, error in (("approvedAmount", "$400"), ("decisionDate", "2001-01-02"),
-                         ("motion", "Funds were spent."), ("explanation", "Everyone benefits.")):
+                         ("proposedCost", "$400"), ("explanation", "Everyone benefits.")):
         payload = example()
         payload[field][0]["text"] = error
         controls.append((field, payload, "unsupported:" + field))
+    for field in ("motion", "spending", "appropriation"):
+        invented = example()
+        invented[field] = invented["approvedAmount"]
+        invented["unknowns"].remove(field)
+        controls.append((field, invented, "unsupported:" + field))
     controls.append(("status", dict(example(), stage="rejected"), "stage"))
     mismatch = example()
     mismatch["approvedAmount"][0]["evidence"] = [AGENDA.citation()]

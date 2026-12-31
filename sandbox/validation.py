@@ -12,9 +12,8 @@ RANGES = {"a": ("toy-a1", 0, 38, "agenda"), "m": ("toy-m1", 0, 34, "approved_min
 RULES = {
     "kind": {"a": "Proposal"},
     "proposal": {"a": TEXT["toy-a1"]},
-    "proposedCost": {"a": "$400"},
-    "motion": {"m": "Approved as amended, maximum $300."},
-    "approvedAmount": {"m": "$300"},
+    "proposedCost": {"a": "up to $400"},
+    "approvedAmount": {"m": "maximum $300"},
     "decisionDate": {"d": "2000-01-02"},
     "explanation": {"a": TEXT["toy-a1"], "m": "Approved as amended, maximum $300."}
 }

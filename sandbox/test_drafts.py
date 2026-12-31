@@ -24,7 +24,7 @@ class Drafts(unittest.TestCase):
 
     def test_wrong_identity_and_malformed(self):
         wrong = example()
-        wrong["motion"][0]["evidence"][0]["spanId"] = "absent"
+        wrong["approvedAmount"][0]["evidence"][0]["spanId"] = "absent"
         for output in (encode(wrong), encode(dict(example(), itemKey="different")), b"{}", None,
                        b"x"*8193, b"null", b"\xff"):
             worker = Worker(Script(output))
