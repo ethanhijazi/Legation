@@ -7,6 +7,8 @@ Updated 2026-12-31. Continuation branch `dev/legation-benchmark` starts at main 
 
 **Delegated offline work** — [Sandbox commands and evidence](sandbox/README.md). [Private browser rehearsal](sandbox/browser/README.md) now covers local review through reader withdrawal. Run `python3 -B sandbox/browser/serve.py` from the repository root. This is separate from the human benchmark. No downstream cards were moved or accepted.
 
+**Upstream #09** — [Offline reconciliation and Postgres checklist](sandbox/archive-reconciliation.md). Run `python3 -B sandbox/reconcile.py` for the disposable synthetic exercise. Real Postgres synchronization remains open.
+
 ## Resume in a fresh checkout
 
 1. Read [AGENTS.md](AGENTS.md). Check `git status -sb`, `git fetch origin` and `git log -5 --oneline --decorate`. Compare the active branch with `origin/main` and preserve local edits. An environment replacement previously lost uncommitted files.
@@ -364,3 +366,7 @@ Test synthetic restore against a separately retained latest-state digest. `pytho
 ## Isolated rehearsal #33 · 2026-12-31
 
 Verify every synthetic reader record and document the private walkthrough. `LEGATION_BENCHMARK_CHROMIUM=/tmp/chromium node sandbox/browser/check.mjs` passed exact fields and direct-ID parity across all pages before acceptance, after acceptance, after withdrawal, after correction and after rejection. ESLint, Prettier and `python3 -B -m unittest discover -s sandbox` (54 tests) passed. See [launch, limitations and recovery](sandbox/browser/README.md). No change to live application code. Next product step is still private #07 clip 20 human review and #11 reconciliation.
+
+## Isolated rehearsal #09 · 2026-12-31
+
+Rehearse manifest reconciliation with a disposable SQLite mirror. `python3 -B sandbox/reconcile.py` planned two rows, replayed without additions and appended one revision. `python3 -B -m unittest discover -s sandbox -p test_reconcile.py -v` passed 12 checks including missing prior bytes, conflicting identities, cross-meeting isolation and partial failure rollback. Full sandbox suite passed 66 tests. No Postgres binaries here. Actual synchronization, role checks and concurrent Postgres behavior remain unverified. [Next-session checklist](sandbox/archive-reconciliation.md) records the A → B → A uniqueness gap and #11 prerequisites. No archive access, actual item writes, hosted changes, pin edits or card closure.

@@ -9,11 +9,15 @@ python3 -B sandbox/projection.py
 python3 -B sandbox/health.py
 ```
 
-The first command exercises all nine entry points and their negative controls. The remaining commands print a deterministic regression report, a schema compatibility report and a simulated alert. Commands accept no input paths, meeting IDs or live switches. The tests use invented examples only. Do not point this code at a real record or a returned worksheet.
+The first command exercises all ten entry points and their negative controls. The remaining commands print a deterministic regression report, a schema compatibility report and a simulated alert. Commands accept no input paths, meeting IDs or live switches. The tests use invented examples only. Do not point this code at a real record or a returned worksheet.
+
+## Archive reconciliation
+
+Run `python3 -B sandbox/reconcile.py` for [the #09 synthetic manifest-to-SQL rehearsal](archive-reconciliation.md). Only a disposable in-memory SQLite database is used.
 
 ## Private browser exercise
 
-For the separate loopback-only server, [follow these steps](browser/README.md). It uses the existing simulations and four preset examples. No application routes are mounted. The nine closed CLI checks above do not start a web server.
+For the separate loopback-only server, [follow these steps](browser/README.md). It uses the existing simulations and four preset examples. No application routes are mounted. The ten closed CLI checks above do not start a web server.
 
 ## What the results mean
 

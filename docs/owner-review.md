@@ -4,6 +4,8 @@ Use `dev/legation-benchmark` based on main `666236b`. The worksheet fixes at `16
 
 For a private practice run without credentials or county records, follow the [synthetic browser walkthrough](../sandbox/browser/README.md). The temporary local phrase is for that process only. This cannot complete a benchmark review.
 
+The separate [#09 synchronization checklist](../sandbox/archive-reconciliation.md) includes a credential-free dry run, expected counts and the unresolved recurring-hash decision. It does not require access to any worksheet.
+
 ## First, review one development meeting
 
 From the repository root on `dev/legation-benchmark`, use the private development machine that already has the approved archive settings. Keep credentials there. Use Node 24, pnpm 12.23.0, installed frozen dependencies, Poppler and util-linux. Check that `LEGATION_APP_ENV` is set to `development` in the environment or ignored `.env.local`.
