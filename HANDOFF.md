@@ -386,3 +386,9 @@ Live #09 still covers archival. Its storage tests and the #05 migrations, #06 de
 ## #09 scoped inventory adapter · 2026-12-31
 
 Pass `planInventory({ meetings, rows, heads, objects })` a private in-memory Map of the selected writer objects only. Each independent head supplies meeting, kind and expectedHead. No caller-provided parsed manifests are trusted at this boundary. Compact writer JSON up to 64 KiB is accepted. Ambiguous encodings, duplicate keys, unrelated objects and unreferenced bytes block the batch. The caller still owns snapshot completeness, independent head provenance and authorization. No live integration. `node_modules/.bin/vitest run src/documents` passed 19 tests, including the raw writer round trip and PDF redirect checks. TypeScript and targeted ESLint passed. Database and owner gates unchanged.
+
+## #09 pending PostgreSQL regression · 2026-12-31
+
+Added [archive-plan.sql](supabase/tests/archive-plan.sql) as an optional test of the **current** schema, outside migrations and the default test runner. Unexecuted here. From `supabase/` only on an empty disposable PostgreSQL 17 cluster with the [documented setup](supabase/README.md), run `psql -X -v ON_ERROR_STOP=1 -f tests/run.sql -f tests/archive-plan.sql`. The first file bootstraps persistent synthetic fixtures. Discard the cluster afterward. The second checks client and backend privileges, the specific recurring-hash constraint failure, rollback of the intermediate revision, retry readback and stable evidence. This does not validate the proposed schema or hosted roles. Do not apply either test to a hosted database.
+
+`node_modules/.bin/vitest run src/documents src/discovery` passed 26 tests. Targeted Prettier passed. `python3 -B -m unittest discover -s sandbox -p 'test_reconcile*.py'` passed 16 SQLite checks including rollback. No changes to cards or acceptance. Await disposable PostgreSQL and review of stream identity and recurring hashes before any writer.
