@@ -270,3 +270,7 @@ Model version-bound mock review actions and concurrent decisions. `python3 -B sa
 ## Isolated rehearsal #19 · 2026-12-31
 
 Simulate withdrawal and source-aware correction history. `python3 -B sandbox/corrections.py` produced a private mock removal notice. `python3 -B -m unittest discover -s sandbox` passed 24 tests. In-memory history only. No public link or publishing route. #16 and #18 remain unaccepted. Next is an end-to-end synthetic regression check, separate from the closed #07 evaluation.
+
+## Isolated rehearsal #20 · 2026-12-31
+
+Rehearse cross-stage safety controls without scoring actual records. `python3 -B sandbox/exercise.py` checked 33 invented event ranges, seven seeded defects and a stale withdrawal. Motion cases and the toy repair lifecycle are separate simulations. `python3 -B -m unittest discover -s sandbox` passed 27 tests including optimized CLI and argument rejection. No pilot data, real score, launch authority or #20 acceptance. #07 and #13–19 still gate it. Next independent simulation is health and budget control for the offline worker.
