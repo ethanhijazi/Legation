@@ -1,7 +1,15 @@
 // Card #07. Only blind image rendering can access holdouts.
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { printMinutes } from "../src/benchmark/print-minutes.mts";
@@ -42,12 +50,24 @@ async function parse(meeting: string) {
   };
 }
 function pageImages(pdf: Buffer) {
+  if (!pdf.length || pdf.length > 25 * 1024 * 1024) throw Error("Invalid PDF size");
   const dir = mkdtempSync(join(tmpdir(), "legation-pages-"));
   try {
-    const limits = ["--as=536870912", "--cpu=20", "--core=0", "--"];
+    const limits = ["--as=536870912", "--cpu=20", "--fsize=8388608", "--core=0", "--"];
     const result = spawnSync(
       "/usr/bin/prlimit",
-      [...limits, "pdftoppm", "-r", "110", "-gray", "-png", "-", join(dir, "page")],
+      [
+        ...limits,
+        "pdftoppm",
+        "-l",
+        "151",
+        "-scale-to",
+        "1500",
+        "-gray",
+        "-png",
+        "-",
+        join(dir, "page"),
+      ],
       {
         input: pdf,
         timeout: 30000,
@@ -57,6 +77,9 @@ function pageImages(pdf: Buffer) {
     if (result.status !== 0) throw Error("Could not draw document pages");
     const files = readdirSync(dir);
     if (!files.length || files.length > 150) throw Error("Invalid page count");
+    const bytes = files.reduce((sum, f) => sum + statSync(join(dir, f)).size, 0);
+    if (bytes > 32 * 1024 * 1024)
+      throw Error("Rendered pages exceed the private worksheet size limit");
     return files
       .sort((a, b) => a.localeCompare(b, "en", { numeric: true }))
       .map((f) => "data:image/png;base64," + readFileSync(join(dir, f)).toString("base64"));

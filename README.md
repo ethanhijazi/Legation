@@ -252,8 +252,9 @@ util-linux, DejaVu Sans and the frozen packages installed, prepare Chromium once
 `pnpm exec playwright install chromium --only-shell`. Run `pnpm benchmark:check` to verify
 the offline workflow against local synthetic inputs. The test uses no archive settings.
 
-For unlabelled development clip 20, use the following command with the approved
-development environment variables already set. This PDF pair needs no Chromium install.
+For unlabelled development clip 20, run `pnpm benchmark:review` with approved
+development settings in the environment or the ignored .env.local. This alias uses
+only the stored PDF pair. It needs no Chromium install. The equivalent explicit command is
 
 ```sh
 LEGATION_APP_ENV=development pnpm benchmark blind 20 --development
@@ -279,7 +280,7 @@ same browser binary and fonts for comparable pagination. An optional trusted loc
 `LEGATION_BENCHMARK_CHROMIUM` executable overrides the managed browser for offline tests.
 
 Use a private browser profile on a trusted device. The worksheet starts blank and saves
-edits locally per meeting and both archived hashes. Reopen the same path in the same
+edits locally per meeting and both archived hashes. Use the page picker or Page Up / Page Down while the page viewer has focus. Alt+A and Alt+M switch documents. Each remembers its page. Zoom up to 300%. Find missing fields moves focus to the first problem. A ready row only means the required fields are filled. Save a private draft backup in Instructions before moving devices and restore it only on the matching worksheet. A backup contains the reviewer name and entries, without page images or model answers. It is separate from the reviewed label download. Reopen the same path in the same
 browser profile and confirm the restore message. File storage varies by browser. If a
 warning appears, keep the page open until the JSON download is verified. Clear the draft
 after verifying the download. Clearing removes only this worksheet's saved progress.

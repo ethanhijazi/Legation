@@ -175,3 +175,14 @@ The synthetic browser check covered both PDF and HTML, split restrictions, pinne
 meeting rejection and overwrite protection. All 92 tests, formatting, lint, typecheck
 and build passed again. Keep blind exports private. The ordinary save command still
 rejects them. Do not substitute an agent for Ethan or open holdouts for testing.
+
+## Blind review usability · #07 · 2026-12-31
+
+Use `pnpm benchmark:review` for clip 20 on the configured development machine.
+README, package scripts, benchmark renderer, form, Chromium check and unit tests changed.
+The viewer loads one page at a time and remembers each document’s page. Draft backups
+are private incomplete work and never evaluation labels. Rendering stops beyond 150 pages
+or 32 MiB of PNGs per document. pnpm benchmark:check passed on synthetic inputs at
+320, 390 and 1280px, including navigation, zoom, validation focus, backup restore and
+mismatched backup refusal. 13 benchmark tests, typecheck and lint passed. The Dot
+computer still lacks archive settings. No holdouts, real worksheets or Safari checks.

@@ -142,11 +142,36 @@ async function check() {
       await page.waitForSelector("fieldset");
     };
     await open(html);
-    assert.ok(
-      await page
-        .locator("img")
-        .evaluateAll((images) => images.every((i) => (i as HTMLImageElement).naturalWidth > 0)),
+    await page.waitForFunction(
+      () => document.querySelector<HTMLImageElement>("img[src]")?.naturalWidth,
     );
+    assert.equal(await page.locator("img[src]").count(), 1);
+    for (const width of [320, 390, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      assert.ok(
+        await page.evaluate(() =>
+          Array.from(document.querySelectorAll("body,main,form")).every(
+            (el) => el.scrollWidth <= el.clientWidth + 1,
+          ),
+        ),
+        "overflow " + width,
+      );
+    }
+    await page.keyboard.press("Alt+m");
+    assert.equal(await page.locator("#document").inputValue(), "Minutes");
+    await page.keyboard.press("PageDown");
+    assert.equal(await page.locator("#page").inputValue(), "1");
+    await page.locator("#zoom").selectOption("200%");
+    assert.equal(
+      await page.locator("img[src]").evaluate((i) => (i as HTMLImageElement).style.width),
+      "200%",
+    );
+    await page.keyboard.press("Alt+a");
+    assert.equal(await page.locator("#page").inputValue(), "0");
+    await page.keyboard.press("Alt+m");
+    assert.equal(await page.locator("#page").inputValue(), "1");
+    await page.locator("#missing").click();
+    assert.equal(await page.locator(":focus").getAttribute("name"), "reviewer");
     const input = (key: string) => page.locator('[name="' + key + '"]').first();
     assert.equal(await input("kind").inputValue(), "");
     assert.equal(await input("outcome").inputValue(), "");
@@ -162,6 +187,11 @@ async function check() {
       await input(key).fill(value);
     for (const [key, value] of Object.entries({ kind: "unknown", outcome: "unclear", match: "no" }))
       await input(key).selectOption(value);
+    assert.match(await page.locator("#tally").innerText(), /1 of 1/);
+    await input("agenda").fill("999");
+    await page.locator("#missing").click();
+    assert.match(await page.locator("#feedback").innerText(), /page number/);
+    await input("agenda").fill("1");
     await page.locator("#add").click();
     await page.locator('[name="title"]').last().fill("Unfinished row");
     await page.reload();
@@ -196,10 +226,29 @@ async function check() {
     assert.equal(labels.minutesSha256, m);
     assert.equal(labels.agendaSha256, a);
     assert.equal(labels.items[0]?.key, meeting + "/action/1");
+    await page.locator("summary").click();
+    const pending = page.waitForEvent("download");
+    await page.locator("#backup").click();
+    const backup = readFileSync(await (await pending).path());
+    assert.doesNotMatch(backup.toString(), /data:image|legation-labels-v1|<script>/);
+    await page.locator("#clear").click();
+    await page
+      .locator("#restore")
+      .setInputFiles({ name: "backup.json", mimeType: "application/json", buffer: backup });
+    await page.waitForFunction(
+      () => document.querySelector<HTMLInputElement>('[name="reviewer"]')?.value === "Synthetic",
+    );
+    assert.equal(await input("title").inputValue(), "Test entry");
     await page.locator("#clear").click();
     await page.reload();
     assert.equal(await input("title").inputValue(), "");
     await open(blindWorksheet(meeting + "1", a, m, images, images, true));
+    assert.equal(await input("reviewer").inputValue(), "Other");
+    await page.locator("summary").click();
+    await page
+      .locator("#restore")
+      .setInputFiles({ name: "other.json", mimeType: "application/json", buffer: backup });
+    await page.getByText(/Cannot restore this file/).waitFor();
     assert.equal(await input("reviewer").inputValue(), "Other");
     const key = await page.evaluate(() =>
       Object.keys(localStorage).find((k) => k.includes("clip=9991:")),
@@ -210,6 +259,7 @@ async function check() {
     assert.match(await page.locator("#progress").innerText(), /paused/);
     await input("reviewer").fill("Should not overwrite prior draft");
     assert.equal(await page.evaluate((k) => localStorage.getItem(k), key), "broken");
+    await page.locator("summary").click();
     await page.locator("#clear").click();
     await page.evaluate(() => {
       Storage.prototype.setItem = () => {
