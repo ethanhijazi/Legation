@@ -29,7 +29,25 @@ Legation is an independent, non-government civic information platform helping or
 - **Free Tier privacy boundary:** While `GEMINI_TIER=free`, send **only public official government records** to Gemini. Never send private user/account/correction-submitter/verification data to Free Tier endpoints.
 - **Secrets safety:** Never commit `.env*` files, print secrets in logs, or expose server-only credentials (`SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, `TRIGGER_SECRET_KEY`) in client bundles.
 
-## 4. Repository Layout
+## 4. UI & Frontend Design — Brand Kit Requirement
+
+Whenever any UI or frontend design work happens (pages, layouts, components, cards, badges, icons, emails, or marketing/explainer pages), **always follow the Legation Brand Kit** in `docs/brand/brandkit.jpg`:
+
+- **Visual tone:** Calm, trustworthy, non-partisan editorial civic design. Avoid flashy gradients, social-feed clutter, or sensational styling.
+- **Brand mark & icons:** Use the architectural `L` monogram in Navy (`#1B355A`) on Light (`#F6F4EC`) or Limestone on Dark (`#1A2A36`), paired with the editorial serif **Legation** wordmark and **Independent Civic Information** tagline.
+- **Color palette:**
+  - **Ink (`#121617`):** Primary text and wordmark
+  - **Limestone (`#F6F4EC`):** Primary light canvas and card backgrounds
+  - **Navy (`#1B355A`):** Primary brand accent, mark, links, and primary actions
+  - **Verified (`#57865E`):** Official verified-source badges and verification states
+  - **Amber (`#CE8E3A`):** Cautions, pending/notice states, and non-production banners
+- **Typography hierarchy:**
+  - **Editorial Serif:** Wordmark, page headings, and proposal/item titles
+  - **Sans-Serif:** Body copy, plain-English summaries, navigation, and controls
+  - **Monospace:** Jurisdiction labels (e.g., `COMAL COUNTY`), `VERIFIED SOURCE` pills, dates, record IDs, and source citations
+- **UI card pattern:** Light Limestone surfaces with subtle hairline borders, rounded corners, top-row monospace jurisdiction tag + soft-tinted `VERIFIED SOURCE` pill with check icon, and clear editorial spacing.
+
+## 5. Repository Layout
 
 - `src/app/` — Next.js App Router pages and layouts
 - `src/components/` — Shared UI components
@@ -41,9 +59,9 @@ Legation is an independent, non-government civic information platform helping or
 - `scripts/` — Development CLI entry points and verification checks
 - `src/trigger/` — Trigger.dev v4 background tasks (configured in `trigger.config.ts`)
 - `supabase/` — Versioned database migrations and RLS policies (starting in Card `#05`)
-- `docs/` — Release contract, acceptance gates, and verified source inventory
+- `docs/` — Release contract, acceptance gates, verified source inventory, and brand kit (`docs/brand/brandkit.jpg`)
 
-## 5. Development & Verification Commands
+## 6. Development & Verification Commands
 
 Package manager: **`pnpm`** (do not mix `npm` or `yarn` lockfiles).
 
@@ -57,7 +75,7 @@ pnpm test             # Run Vitest unit tests
 pnpm build            # Verify production Next.js build
 ```
 
-## 6. One-Card-at-a-Time Delivery Workflow
+## 7. One-Card-at-a-Time Delivery Workflow
 
 - Use the Trello board (`https://trello.com/b/w91WSo0x/legation`) as the roadmap and this repository as evidence of implementation.
 - Work **one numbered card at a time**; verify its dependencies first. Do not silently implement subsequent cards.

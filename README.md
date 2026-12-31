@@ -2,9 +2,30 @@
 
 **Continuing development?** Read the [agent handoff](HANDOFF.md) for Trello progress, open decisions and the next task, then review [AGENTS.md](AGENTS.md).
 
-Independent civic information platform helping ordinary voters understand what their government is proposing, what it decided, and where they can verify it.
+**Independent Civic Information** — helping ordinary voters understand what their government is proposing, what it decided, and where they can verify it.
+
+![Legation Brand Kit](docs/brand/brandkit.jpg)
 
 **v0.1 Scope:** Comal County, Texas Commissioners Court only. See [docs/product-v0.1.md](docs/product-v0.1.md), [docs/acceptance-v0.1.md](docs/acceptance-v0.1.md), and [docs/sources/comal-commissioners-court.md](docs/sources/comal-commissioners-court.md).
+
+## Brand & Visual Identity
+
+Legation uses a restrained, editorial civic visual system defined in [`docs/brand/brandkit.jpg`](docs/brand/brandkit.jpg):
+
+- **Mark & Wordmark:** Architectural column `L` monogram (Navy on Light, Limestone on Dark `#1A2A36`) paired with the **Legation** editorial serif wordmark and **Independent Civic Information** sans-serif tagline.
+- **Color Palette:**
+  | Token         | Hex       | Usage                                                           |
+  | :------------ | :-------- | :-------------------------------------------------------------- |
+  | **Ink**       | `#121617` | Primary text and wordmark                                       |
+  | **Limestone** | `#F6F4EC` | Primary light canvas and card surfaces                          |
+  | **Navy**      | `#1B355A` | Primary brand accent, mark, and key actions                     |
+  | **Verified**  | `#57865E` | Verified official source badges and confirmation states         |
+  | **Amber**     | `#CE8E3A` | Notices, pending states, and non-production environment banners |
+- **Typography:**
+  - **Editorial Serif:** Wordmark, page headers, and proposal titles
+  - **Sans-Serif:** Body copy, summaries, UI labels, and navigation
+  - **Monospace:** Jurisdiction tags (`COMAL COUNTY`), `VERIFIED SOURCE` badges, record IDs, and metadata
+- **UI Cards:** Limestone surfaces with subtle hairline borders, rounded corners, monospace jurisdiction and verified-source badges at the top, and calm editorial hierarchy.
 
 ## Tech Stack
 
@@ -69,7 +90,7 @@ Key safety guardrails enforced in code:
 ## Repository Structure
 
 ```text
-docs/               Product contract, acceptance gates, and verified county source inventory
+docs/               Product contract, acceptance gates, verified county source inventory, and brand kit (`docs/brand/brandkit.jpg`)
 src/app/            Next.js App Router shell
 src/components/     Shared UI components (including NonProductionBanner)
 src/config/         Zod environment validation and guardrail tests
