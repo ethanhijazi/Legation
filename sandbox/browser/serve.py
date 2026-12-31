@@ -66,13 +66,19 @@ def review_page(lab):
     view = lab.book.view(ACTOR)
     draft, report = view["draft"], view["report"]
     issues = list(report["blockers"]) + list(report["warnings"])
-    label = " · ".join(issues) or "Checks complete. Inspect the evidence before deciding."
-    fields = ("proposal", "proposedCost", "approvedAmount", "decisionDate")
+    hints = {"unsupported:approvedAmount": "Blocked · The approved ceiling differs from the minutes.",
+             "missing-disposition": "missing-disposition · No decision record. Acknowledge this gap.",
+             "source-version": "The source changed. Review a new version."}
+    label = " · ".join(hints.get(issue,issue) for issue in issues) or "Checks complete. Inspect the evidence before deciding."
+    names = {"proposal":"Request", "proposedCost":"Proposed ceiling",
+             "approvedAmount":"Approved ceiling", "decisionDate":"Decision date"}
+    fields = sorted(names,key=lambda k: "unsupported:"+k not in issues)
     comparison = ""
     for field in fields:
         for claim in draft.get(field) or []:
             key = claim["evidence"][0]["spanId"]
-            comparison += f"""<article><small>{field} · {escape(key)}</small>
+            version = escape(claim["evidence"][0]["documentVersionId"])
+            comparison += f"""<article><small>{names[field]} · {version} · § {escape(key)}</small>
             <h3>{escape(claim['text'])}</h3><blockquote>{escape(view['evidence'].get(key,'Source unavailable · prior draft only'))}</blockquote></article>"""
     buttons = ""
     if view["state"] == "pending":
@@ -87,14 +93,14 @@ def review_page(lab):
     elif view["state"] in ("withdrawn","reprocessing-failed"):
         buttons = '<button name="action" value="correct">Prepare correction</button>'
     flags = "".join(f"<li>{escape(key)} · {issue}</li>" for key,issue in sorted(lab.flags))
-    history = "".join(f"<li>{e.sequence} · {e.action} · {e.reason} · {e.actor}</li>" for e in view["history"])
+    history = "".join(f"<li>{e.action} · {e.reason} · {e.actor}</li>" for e in view["history"])
     return f"""<div class="eyebrow">Private queue · generation {view['token'][0]}</div>
     <h1>Repair contract</h1><p class="flag">{escape(view['state'])} · {escape(label)}</p>
     <div class="grid"><section><h2>Draft &amp; evidence</h2>{comparison}
     <p>Unknown fields · {escape(', '.join(draft['unknowns']))}</p></section>
     <aside><h2>Decision</h2><p>Private note · Verify the ceiling, not spending.</p>
     <form method="post" action="/review/action"><input type="hidden" name="ticket" value="{digest(view['token'])}">{buttons}</form>
-    <h3>Changed fields</h3><p>{escape(', '.join(view['changed']) or 'None')}</p>
+    <h3>Changed fields</h3><p>{escape(', '.join(view['changed']) or 'None') if view['token'][0]>1 else 'First draft'}</p>
     <h3>Private practice flags</h3><ul>{flags}</ul>
     <h3>History</h3><ol>{history}</ol>
     <form method="post" action="/review/logout"><button class="light">End session</button></form></aside></div>"""
@@ -108,14 +114,18 @@ def shell(title, body, nonce, path):
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Synthetic · {escape(title)} · Legation</title><style nonce="{nonce}">{CSS}</style></head>
     <body><a class="skip" href="#content">Skip to content</a>
-    <div class="banner">SYNTHETIC · Private rehearsal · Invented records only</div>
+    <div class="banner">SYNTHETIC · Private rehearsal</div>
     <header><div class="wrap"><a class="brand" href="/">Legation</a><nav>{nav}</nav></div></header>
     <main class="wrap" id="content" tabindex="-1">{body}</main>
     <footer><div class="wrap">Synthetic Comal County exercise · No official records or publication</div></footer>
     <script nonce="{nonce}">
     const updates = new BroadcastChannel("synthetic-refresh");
     if(location.pathname==="/review") updates.postMessage("refresh");
-    else updates.onmessage=()=>{{document.body.replaceChildren();location.reload()}};
+    if(location.pathname==="/signed-out") updates.postMessage("clear-session");
+    updates.onmessage=e=>{{
+      if(location.pathname==="/signed-out" || (location.pathname==="/review" && e.data!=="clear-session"))return;
+      document.body.replaceChildren();location.reload()
+    }};
     addEventListener("pagehide",()=>document.body.replaceChildren());
     addEventListener("pageshow",e=>{{if(e.persisted) location.reload()}});
     </script></body></html>"""
@@ -203,7 +213,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.page(403,"Access denied")
             if path=="/review/logout":
                 lab.session = None
-                return self.page(303,"Signed out",redirect="/",cookie="")
+                return self.page(303,"Signed out",redirect="/signed-out",cookie="")
             if path=="/review/action":
                 try:
                     lab.action(form)
@@ -211,6 +221,8 @@ class Handler(BaseHTTPRequestHandler):
                     return self.page(409,"Review changed or action blocked",'<h1>Action blocked</h1><a href="/review">Reload review</a>')
                 return self.page(303,"Updated",redirect="/review")
             return self.page(404,"Unavailable")
+        if path=="/signed-out":
+            return self.page(200,"Session ended",'<h1>Session ended</h1><a href="/">Reader home</a>')
         if path=="/review":
             if not signed:
                 return self.page(403,"Private access", """<h1>Reviewer sign-in</h1>

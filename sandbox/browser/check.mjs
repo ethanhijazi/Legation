@@ -74,6 +74,9 @@ try {
   assert.doesNotMatch(await read("?q=contract"), /Repair contract/);
   await go("/");
   await fit();
+  await page.evaluate(() => (document.documentElement.style.fontSize = "200%"));
+  await fit();
+  await page.evaluate(() => (document.documentElement.style.fontSize = ""));
   assert.deepEqual(await page.locator(".highlight h3").allTextContents(), [
     "Access request",
     "Access schedule",
@@ -110,7 +113,7 @@ try {
   assert.equal((await post({ action: "accept" })).status(), 403);
   await page.getByLabel("Temporary rehearsal phrase").fill(phrase);
   await click("Sign in");
-  await page.getByText(/unsupported:approvedAmount/).waitFor();
+  await page.getByText(/approved ceiling differs/).waitFor();
   await fit();
   const ticket = async () => page.locator("[name=ticket]").inputValue();
   const reader = await context.newPage();
@@ -206,7 +209,12 @@ try {
   await click("Prepare correction");
   await click(/Reject · unsupported/);
   await page.getByText(/reject · unsupported/).waitFor();
+  const other = await context.newPage();
+  await go("/review", 200, other);
   await click("End session");
+  await other.getByRole("heading", { name: "Reviewer sign-in" }).waitFor();
+  assert.doesNotMatch(await other.content(), /Private note|access@1/);
+  await other.close();
   await go("/review", 403);
   assert.deepEqual(errors, []);
   console.log("Synthetic browser checks passed");

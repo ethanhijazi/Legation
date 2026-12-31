@@ -246,3 +246,19 @@ aside ol {
 h3 a {
   font-size: 1.35rem;
 }
+label {
+  display: block;
+  margin: 0.5rem 0;
+}
+input,
+select {
+  font-size: 1rem;
+}
+button:hover,
+.cta:hover {
+  background: #132f2c;
+  color: white;
+}
+blockquote {
+  margin-bottom: 0;
+}

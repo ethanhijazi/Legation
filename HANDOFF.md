@@ -348,3 +348,7 @@ Explain deterministic synthetic Highlights on the reader home. `LEGATION_BENCHMA
 ## Isolated rehearsal #27 · 2026-12-31
 
 Add synthetic coverage and private practice flags. `LEGATION_BENCHMARK_CHROMIUM=/tmp/chromium node sandbox/browser/check.mjs` passed scope, category and visible-revision constraints, unauthorized draft ID denial and reviewer-only flag display. Memory only, deduplicated and capped at 12 combinations. No external contacts, free text, legal claims or official archive.
+
+## Isolated rehearsal #33 · 2026-12-31
+
+Prioritize the failing claim and clear other reviewer tabs on sign-out. Local Chromium screenshots at 390 and 1280 informed the layout. `LEGATION_BENCHMARK_CHROMIUM=/tmp/chromium node sandbox/browser/check.mjs` passed enlarged home text, cross-tab logout, navigation and withdrawal. Other browsers and screen readers remain untested.
