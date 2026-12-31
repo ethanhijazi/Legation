@@ -33,9 +33,23 @@ class Desk:
         self._install(bundle)
 
     def _install(self, bundle):
-        self._versions.append(encode(bundle))
+        # Reject malformed replacements before touching the displayed revision.
+        # A first failed response gets a redacted, blocked placeholder.
+        try:
+            if type(bundle) is not dict:
+                raise ValueError("Invalid response")
+            saved = encode(bundle)
+            if len(saved) > 16384 or "invalid-draft" in validate(json.loads(saved), self._context).blockers:
+                raise ValueError("Invalid response")
+        except (TypeError, ValueError, RecursionError):
+            if self._versions:
+                self._log("simulation", "rewrite-failed", "invalid-response")
+                return False
+            saved = encode({"hold": "invalid-response"})
+        self._versions.append(saved)
         self._state = "pending"
         self._log("simulation", "queued", "new-generation")
+        return True
 
     def _require(self, actor):
         if actor not in self._members:
@@ -88,7 +102,7 @@ class Desk:
         with self._lock:
             if token != self._token() or self._state != "request-rewrite":
                 raise ValueError("No matching rewrite")
-            self._install(bundle)
+            return self._install(bundle)
 
     def revoke(self, actor):
         with self._lock:

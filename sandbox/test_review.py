@@ -60,3 +60,27 @@ class Review(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "warning"):
             partial.act("mock-a", token, "accept-simulation", "checked")
         partial.act("mock-a", token, "accept-simulation", "acknowledge-gap")
+
+    def test_malformed_rewrite_leaves_last_view_readable(self):
+        self.desk.act("mock-a", self.token, "request-rewrite", "clarity")
+        before = self.desk.view("mock-b")
+        for bad in ({"draft":"bad"}, {"hold":"raw provider error"}, None, {"draft":float("nan")}):
+            token = self.desk.view("mock-b")["token"]
+            self.assertFalse(self.desk.regenerate(token, bad))
+            current = self.desk.view("mock-a")
+            self.assertEqual(before["draft"], current["draft"])
+            self.assertEqual(current["state"], "request-rewrite")
+            self.assertEqual(current["history"][-1].action, "rewrite-failed")
+            self.assertNotIn("raw provider error", str(current))
+            with self.assertRaises(ValueError):
+                self.desk.regenerate(token, bundle())
+        self.assertTrue(self.desk.regenerate(current["token"], bundle()))
+        self.assertEqual(self.desk.view("mock-a")["state"], "pending")
+
+    def test_invalid_first_response_is_redacted_and_blocked(self):
+        desk = Desk({"draft":"raw provider error"})
+        view = desk.view("mock-a")
+        self.assertNotIn("raw provider error",str(view))
+        self.assertIn("invalid-draft",view["report"]["blockers"])
+        with self.assertRaisesRegex(ValueError, "Hard block"):
+            desk.act("mock-a", view["token"], "accept-simulation", "checked")

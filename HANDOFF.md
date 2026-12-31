@@ -286,3 +286,7 @@ Hold incomplete or substituted split records for review. Removing the second con
 ## Isolated rehearsal #13 · 2026-12-31
 
 Fence pre-restore tickets from a new queue incarnation. Reproduced a stale commit after rolling back before the first claim. Restored workers must now reacquire after lease expiry. Versioned JSON snapshots check accidental damage only and are trusted in-process fixtures. `python3 -B sandbox/jobs.py` and `python3 -B -m unittest discover -s sandbox` passed 37 tests including parallel restores. No database or live backup access.
+
+## Isolated rehearsal #18 · 2026-12-31
+
+Preserve the previous review after a malformed rewrite. A string draft previously broke the view. Invalid replacements now log a redacted failure and require a fresh token for retry. Invalid initial results stay blocked. `python3 -B sandbox/review.py` and `python3 -B -m unittest discover -s sandbox` passed 39 tests. This is still an in-memory mock, with no human or public action.

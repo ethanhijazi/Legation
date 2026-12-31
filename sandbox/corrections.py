@@ -49,8 +49,7 @@ class Ledger(Desk):
                 self._state = "reprocessing-failed"
                 self._log("simulation", "reprocessing-failed", "invalid-replacement")
                 return False
-            self._install(replacement)
-            return True
+            return self._install(replacement)
 
     def history(self, actor):
         with self._lock:
