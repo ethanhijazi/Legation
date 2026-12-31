@@ -258,3 +258,7 @@ Simulate bounded stage recovery and stale-worker rejection. `python3 -B sandbox/
 ## Isolated rehearsal #15 · 2026-12-31
 
 Exercise provider-neutral mock drafts against the pinned #14 schema. D-11 Gemini remains authoritative over Trello OpenAI wording. `python3 -B scripts/check-editorial.py` passed five groups. `python3 -B sandbox/drafts.py` served two unverified results from one scripted response. `python3 -B -m unittest discover -s sandbox` passed 13 tests. Only in-memory caching and byte budgets, no SDK, credentials, model calls, tokens or spend. #12 and #14 acceptance remain outstanding. Next sandbox exercise is #16.
+
+## Isolated rehearsal #16 · 2026-12-31
+
+Reject unsupported synthetic assertions and changed source spans. `python3 -B sandbox/validation.py` held a structurally valid wrong amount and left the baseline awaiting mock review. Updated the toy date offset to its position in the invented minutes. `python3 -B -m unittest discover -s sandbox` passed 17 tests. Exact finite templates only, no general fact verification or release authority. Real #12, #14 and #15 remain gated. Next sandbox exercise is #18 with mock identities only.
