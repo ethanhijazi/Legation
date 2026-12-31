@@ -62,9 +62,17 @@ export async function POST(request: NextRequest) {
   const redirect = (path: string) =>
     NextResponse.redirect(new URL(path, site), { status: 303, headers });
   const options = { httpOnly: true, secure: true, sameSite: "strict" as const, path: "/" };
+  // Run only after checking the trusted origin. A rejected account switch
+  // must not leave the previous reviewer's cookie active in this browser.
+  function clearPrior(response: NextResponse) {
+    if (request.cookies.has(reviewerCookie))
+      response.cookies.set(reviewerCookie, "", { ...options, maxAge: 0 });
+    return response;
+  }
   try {
     const form = await credentialsForm(request);
-    if (typeof form === "number") return new NextResponse(null, { status: form, headers });
+    if (typeof form === "number")
+      return clearPrior(new NextResponse(null, { status: form, headers }));
     if (form.get("action") === "logout") {
       const token = request.cookies.get(reviewerCookie)?.value;
       const ended = !token || (await endSession(token));
@@ -81,9 +89,5 @@ export async function POST(request: NextRequest) {
   } catch {
     /* Uniform failure regardless of account or service state. */
   }
-  const failed = redirect("/admin/login?failed=login");
-  // Never leave the previous user's reviewer cookie active after a failed switch.
-  if (request.cookies.has(reviewerCookie))
-    failed.cookies.set(reviewerCookie, "", { ...options, maxAge: 0 });
-  return failed;
+  return clearPrior(redirect("/admin/login?failed=login"));
 }

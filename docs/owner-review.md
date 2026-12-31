@@ -1,5 +1,7 @@
 # Ethan’s review checklist
 
+Use `dev/legation-benchmark` based on main `666236b`. The worksheet fixes at `16a8f56` separate HTML drafts by print layout. Finish any older HTML draft in its original file. Clip 20 uses PDF drafts and is unaffected.
+
 ## First, review one development meeting
 
 From the repository root on `dev/legation-benchmark`, use the private development machine that already has the approved archive settings. Keep credentials there. Use Node 24, pnpm 12.23.0, installed frozen dependencies, Poppler and util-linux. Check that `LEGATION_APP_ENV` is set to `development` in the environment or ignored `.env.local`.
@@ -46,3 +48,7 @@ This route excludes holdouts. See the [decision checklist and synthetic scoring 
 ## Reproduce offline evidence
 
 With local dependencies, trusted Chromium and fonts installed, run `pnpm benchmark:check`. Use `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm format:check` for code checks. Run `python3 scripts/check-editorial.py -v` with jsonschema 4.26 and `python3 scripts/check-design.py -v` for the synthetic exercises. Run `pnpm shell:check` only in a clean test checkout with a successful test build and no private settings. See [HANDOFF](../HANDOFF.md) for results and limits.
+
+## Scope decision for #12
+
+Implementation remains blocked by #07 and #11. If Ethan explicitly revises the dependency rule to permit a sandbox exercise, limit it to a standalone test module consuming invented motion and vote fragments from the [review cases](planning/review-cases.json). Test amended versus merely proposed motions, ambiguous votes, explicit no action, and conflicting split parts. Require no archive, parser, provider, application imports, database access or output consumed by the product. Keep the exercise outside the acceptance score. Production extraction and any use of official records still require the original gates. No such implementation is included.

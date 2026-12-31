@@ -163,3 +163,19 @@ test("failed account switch clears a pre-existing browser session", async () => 
   expect(response.cookies.get(reviewerCookie)?.maxAge).toBe(0);
   expect(response.headers.get("location")).toBe(site + "/admin/login?failed=login");
 });
+
+test("same-origin rejected forms clear the prior session but foreign requests cannot sign it out", async () => {
+  const cookie = reviewerCookie + "=" + token;
+  for (const [body, status] of [
+    ["action=login&email=x&email=y", 400],
+    ["action=login&password=" + "x".repeat(16384), 413],
+  ] as const) {
+    const denied = await post(body, { cookie });
+    expect(denied.status).toBe(status);
+    expect(denied.cookies.get(reviewerCookie)?.maxAge).toBe(0);
+  }
+  const foreign = await post("action=login", { cookie, origin: "https://other.example" });
+  expect(foreign.status).toBe(403);
+  expect(foreign.cookies.has(reviewerCookie)).toBe(false);
+  expect(calls).toEqual([]);
+});
