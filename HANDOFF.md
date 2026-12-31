@@ -316,3 +316,7 @@ Distinguish exact consent membership, rejection and named abstentions. Nine addi
 ## Delegated offline handoff · 2026-12-31
 
 Started from `512b8bb` on `dev/legation-benchmark`, based on `main` at `666236b`. The delegated scope is isolated invented-data exercises only. See [sandbox/README.md](sandbox/README.md) for limitations, commands and design decisions. The final implementation checkpoint `dcb10d5` passed 54 sandbox tests including all nine closed CLIs. The earlier project check on identical product code passed 105 Vitest tests, nine Python groups, TypeScript, ESLint, synthetic Chromium and the closed scoring rehearsal. No new build, registry requests, external clients, production data or benchmark pins. No AI attestation. No real #12 pipeline. Current product gate remains #07 private clip 20 review followed by #11 reconciliation and the separately approved evaluation protocol.
+
+## Isolated rehearsal #18 · 2026-12-31
+
+Exercise a loopback-only private review screen using the existing Ledger. `python3 -B sandbox/browser/serve.py` asks for a throwaway phrase. `LEGATION_BENCHMARK_CHROMIUM=/tmp/chromium node sandbox/browser/check.mjs` passed at 320, 390 and 1280 pixels, including wrong amount, forced acceptance denial, rewrite and stale ticket rejection. Same-origin referrer policy preserves Chromium form Origin checks. No external services or human approvals.

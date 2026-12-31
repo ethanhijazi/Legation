@@ -1,0 +1,89 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { once } from "node:events";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+
+const phrase = randomUUID();
+const server = spawn("python3", ["-B", fileURLToPath(new URL("./serve.py", import.meta.url))], {
+  env: { PATH: process.env.PATH },
+  stdio: ["pipe", "pipe", "inherit"],
+});
+server.stdin.end(phrase + "\n");
+let browser;
+try {
+  const [line] = await Promise.race([
+    once(server.stdout, "data"),
+    once(server, "exit").then(() => {
+      throw Error("Unexpected shutdown");
+    }),
+  ]);
+  const url = String(line).trim().split(" ")[1];
+  assert.match(url, /^http:\/\/127\.0\.0\.1:\d+$/);
+  browser = await chromium.launch({ executablePath: process.env.LEGATION_BENCHMARK_CHROMIUM });
+  const errors = [];
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    serviceWorkers: "block",
+  });
+  context.setDefaultTimeout(4000);
+  await context.route("**/*", (r) => {
+    if (new URL(r.request().url()).origin !== url) {
+      errors.push("Non-local request");
+      return r.abort();
+    }
+    return r.continue();
+  });
+  context.on("page", (p) => p.on("pageerror", (e) => errors.push(e.message)));
+  const page = await context.newPage();
+  const go = async (path, status = 200, p = page) => {
+    const response = await p.goto(url + path);
+    assert.equal(response.status(), status);
+    assert.match(response.headers()["cache-control"], /no-store/);
+    assert.match(await p.title(), /Synthetic/);
+    assert.match(await p.locator(".banner").innerText(), /SYNTHETIC/);
+  };
+  const click = async (name, p = page) => p.getByRole("button", { name }).click();
+  const fit = async (p = page) => {
+    for (const width of [320, 390, 1280]) {
+      await p.setViewportSize({ width, height: 840 });
+      assert.ok(
+        await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+        "Overflow " + width,
+      );
+    }
+  };
+  await go("/review", 403);
+  assert.doesNotMatch(await page.content(), /999|Private note/);
+  const request = context.request;
+  const post = (form, origin = url) =>
+    request.post(url + "/review/action", { form, headers: { Origin: origin }, maxRedirects: 0 });
+  assert.equal((await post({ action: "accept" })).status(), 403);
+  await page.getByLabel("Temporary rehearsal phrase").fill(phrase);
+  await click("Sign in");
+  await page.getByText(/unsupported:approvedAmount/).waitFor();
+  await fit();
+  const ticket = async () => page.locator("[name=ticket]").inputValue();
+  const initial = await ticket();
+  assert.equal((await post({ ticket: initial, action: "accept" })).status(), 409);
+  assert.equal(
+    (await post({ ticket: initial, action: "rewrite" }, "http://other.invalid")).status(),
+    403,
+  );
+  await click(/Request rewrite/);
+  await page.getByText(/Checks complete/).waitFor();
+  assert.equal((await post({ ticket: initial, action: "accept" })).status(), 409);
+  await click(/Accept simulation/);
+  await page
+    .getByText(/accept-simulation/)
+    .first()
+    .waitFor();
+  await click("End session");
+  await go("/review", 403);
+  assert.deepEqual(errors, []);
+  console.log("Synthetic browser checks passed");
+} finally {
+  await browser?.close();
+  server.kill();
+}

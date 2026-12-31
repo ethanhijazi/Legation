@@ -1,0 +1,207 @@
+"""Run only on the operator's own loopback interface. No persistence."""
+import getpass
+from html import escape
+from http.cookies import SimpleCookie
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+import secrets
+import sys
+from threading import RLock
+from urllib.parse import parse_qsl, urlsplit
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from corrections import Ledger, Context
+from drafts import AGENDA, PACKET, Worker, Script, digest, encode, example
+
+CSS = Path(__file__).with_name("style.css").read_text()
+ACTOR = "mock-a"
+
+
+def make_draft(records=PACKET, wrong=False):
+    sample = example(records)
+    if wrong:
+        sample["approvedAmount"][0]["text"] = "maximum $999"
+    return Worker(Script(encode(sample))).draft(records)
+
+
+class Lab:
+    def __init__(self, phrase):
+        self.phrase = phrase
+        self.session = None
+        self.attempts = 0
+        self.lock = RLock()
+        self.book = Ledger(make_draft(wrong=True))
+
+    def action(self, form):
+        view = self.book.view(ACTOR)
+        token = view["token"]
+        if set(form) != {"ticket", "action"} or form["ticket"] != digest(token):
+            raise ValueError("stale")
+        action = form["action"]
+        if action == "rewrite":
+            self.book.act(ACTOR, token, "request-rewrite", "clarity")
+            self.book.regenerate(self.book.view(ACTOR)["token"], make_draft())
+        elif action == "accept":
+            reason = "acknowledge-gap" if view["report"]["warnings"] else "checked"
+            self.book.act(ACTOR, token, "accept-simulation", reason)
+        elif action == "reject":
+            self.book.act(ACTOR, token, "reject", "unsupported")
+        else:
+            raise ValueError("invalid")
+
+
+def review_page(lab):
+    view = lab.book.view(ACTOR)
+    draft, report = view["draft"], view["report"]
+    issues = list(report["blockers"]) + list(report["warnings"])
+    label = " · ".join(issues) or "Checks complete. Inspect the evidence before deciding."
+    fields = ("proposal", "proposedCost", "approvedAmount", "decisionDate")
+    comparison = ""
+    for field in fields:
+        for claim in draft.get(field) or []:
+            key = claim["evidence"][0]["spanId"]
+            comparison += f"""<article><small>{field} · {escape(key)}</small>
+            <h3>{escape(claim['text'])}</h3><blockquote>{escape(view['evidence'][key])}</blockquote></article>"""
+    buttons = ""
+    if view["state"] == "pending":
+        if not report["blockers"]:
+            buttons += '<button name="action" value="accept">Accept simulation</button>'
+        buttons += """<button name="action" value="rewrite">Request rewrite · clarity</button>
+        <button class="light" name="action" value="reject">Reject · unsupported</button>"""
+    history = "".join(f"<li>{e.sequence} · {e.action} · {e.reason} · {e.actor}</li>" for e in view["history"])
+    return f"""<div class="eyebrow">Private queue · generation {view['token'][0]}</div>
+    <h1>Repair contract</h1><p class="flag">{escape(view['state'])} · {escape(label)}</p>
+    <div class="grid"><section><h2>Draft &amp; evidence</h2>{comparison}
+    <p>Unknown fields · {escape(', '.join(draft['unknowns']))}</p></section>
+    <aside><h2>Decision</h2><p>Private note · Verify the ceiling, not spending.</p>
+    <form method="post" action="/review/action"><input type="hidden" name="ticket" value="{digest(view['token'])}">{buttons}</form>
+    <h3>Changed fields</h3><p>{escape(', '.join(view['changed']) or 'None')}</p>
+    <h3>History</h3><ol>{history}</ol>
+    <form method="post" action="/review/logout"><button class="light">End session</button></form></aside></div>"""
+
+
+def shell(title, body, nonce, path):
+    links = [("/","Reader"),("/review","Reviewer")]
+    nav = "".join(f'<a href="{href}"' + (' aria-current="page"' if href==path else '') +
+                  f'>{label}</a>' for href,label in links)
+    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Synthetic · {escape(title)} · Legation</title><style nonce="{nonce}">{CSS}</style></head>
+    <body><a class="skip" href="#content">Skip to content</a>
+    <div class="banner">SYNTHETIC · Private rehearsal · Invented records only</div>
+    <header><div class="wrap"><a class="brand" href="/">Legation</a><nav>{nav}</nav></div></header>
+    <main class="wrap" id="content" tabindex="-1">{body}</main>
+    <footer><div class="wrap">Synthetic Comal County exercise · No official records or publication</div></footer>
+    <script nonce="{nonce}">
+    addEventListener("pagehide",()=>document.body.replaceChildren());
+    addEventListener("pageshow",e=>{{if(e.persisted) location.reload()}});
+    </script></body></html>"""
+
+
+def parse(raw):
+    pairs = parse_qsl(raw, strict_parsing=True, max_num_fields=8, errors="strict",keep_blank_values=True)
+    if len(pairs)!=len(dict(pairs)):
+        raise ValueError()
+    return dict(pairs)
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def send_error(self, code, *args, **kwargs):
+        self.page(code, "Unavailable")
+
+    def page(self, status, title, body="", redirect=None, cookie=None):
+        nonce = secrets.token_hex(16)
+        payload = shell(title, body or f"<h1>{escape(title)}</h1>", nonce, self.path).encode()
+        self.send_response(status)
+        for k,v in {
+            "Cache-Control":"private, no-store, max-age=0", "Referrer-Policy":"same-origin",
+            "X-Content-Type-Options":"nosniff","X-Robots-Tag":"noindex, nofollow",
+            "Content-Type":"text/html; charset=utf-8","Content-Length":str(len(payload)),
+            "Content-Security-Policy":f"default-src 'none'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'; style-src 'nonce-{nonce}'; script-src 'nonce-{nonce}'"
+        }.items():
+            self.send_header(k,v)
+        if redirect:
+            self.send_header("Location",redirect)
+        if cookie is not None:
+            self.send_header("Set-Cookie",f"lab={cookie}; HttpOnly; SameSite=Strict; Path=/review" +
+                             ("" if cookie else "; Max-Age=0"))
+        self.end_headers()
+        self.wfile.write(payload)
+
+    def do_GET(self):
+        with self.server.lab.lock:
+            try:
+                return self.route()
+            except (ValueError, UnicodeError):
+                return self.page(400,"Invalid request")
+
+    do_POST = do_GET
+
+    def route(self):
+        host = "127.0.0.1:"+str(self.server.server_port)
+        if self.headers.get_all("Host") != [host]:
+            return self.page(403,"Local access only")
+        lab = self.server.lab
+        target = urlsplit(self.path)
+        path = target.path
+        jar = SimpleCookie(self.headers.get("Cookie",""))
+        signed = bool(lab.session and "lab" in jar and jar["lab"].value==lab.session)
+        if self.command=="POST":
+            if self.headers.get_all("Origin") != ["http://"+host] or self.headers.get_content_type()!="application/x-www-form-urlencoded":
+                return self.page(403,"Access denied")
+            size = int(self.headers.get("Content-Length","0"))
+            if not 0 <= size <= 2048 or self.headers.get("Transfer-Encoding") or target.query:
+                return self.page(400,"Invalid form")
+            form = parse(self.rfile.read(size).decode())
+            if path=="/review/login":
+                if lab.attempts>=8:
+                    return self.page(429,"Restart the rehearsal")
+                if set(form)!={"phrase"} or not secrets.compare_digest(form["phrase"].encode(),lab.phrase):
+                    lab.attempts+=1
+                    return self.page(403,"Access denied")
+                lab.attempts = 0
+                lab.session = secrets.token_hex(24)
+                return self.page(303,"Signed in",redirect="/review",cookie=lab.session)
+            if not signed:
+                return self.page(403,"Access denied")
+            if path=="/review/logout":
+                lab.session = None
+                return self.page(303,"Signed out",redirect="/",cookie="")
+            if path=="/review/action":
+                try:
+                    lab.action(form)
+                except ValueError:
+                    return self.page(409,"Review changed or action blocked",'<h1>Action blocked</h1><a href="/review">Reload review</a>')
+                return self.page(303,"Updated",redirect="/review")
+            return self.page(404,"Unavailable")
+        if path=="/review":
+            if not signed:
+                return self.page(403,"Private access", """<h1>Reviewer sign-in</h1>
+                <form method="post" action="/review/login" autocomplete="off"><label>Temporary rehearsal phrase
+                <input name="phrase" type="password" required autocomplete="off"></label><button>Sign in</button></form>""")
+            return self.page(200,"Review queue",review_page(lab))
+        if path=="/":
+            return self.page(200,"Reader rehearsal")
+        return self.page(404,"Unavailable")
+
+
+def start():
+    if len(sys.argv)!=1:
+        raise SystemExit("Run without arguments")
+    phrase = getpass.getpass("Create a temporary local phrase (12+ characters, never reuse a password): ") if sys.stdin.isatty() else sys.stdin.readline().rstrip("\n")
+    if not 12<=len(phrase.strip())<=128:
+        raise SystemExit("Use 12 to 128 characters")
+    with ThreadingHTTPServer(("127.0.0.1",0),Handler) as server:
+        server.lab = Lab(phrase.encode())
+        print("Synthetic http://127.0.0.1:"+str(server.server_port),flush=True)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
+
+
+if __name__=="__main__":
+    start()
