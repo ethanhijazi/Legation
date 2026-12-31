@@ -180,3 +180,86 @@ test("bounds and complete paired inventory are required", () => {
   expect(fingerprint({ ...w, textParser: "v3" })).not.toBe(fingerprint(w));
   expect(() => new MemoryPipeline({ ...limits, maxAttempts: 1000 })).toThrow();
 });
+
+test("concurrency spans meetings and late rejection cannot overwrite a newer attempt", async () => {
+  const { q, next, inspect } = setup();
+  const second = spec();
+  second.meetingId = meetingId.slice(0, -1) + "2";
+  second.documents.forEach((d, i) => {
+    d.meetingId = second.meetingId;
+    d.id = meetingId.slice(0, -1) + (6 + i);
+  });
+  q.select(second, 1);
+  const { release, slow } = paused();
+  const pending = next({
+    ...ports,
+    archive: async (i) => {
+      await slow.archive(i);
+      throw new StageError("invalid");
+    },
+  });
+  expect(await q.next(second.meetingId, 1, ports)).toBe("wait");
+  q.advance(12);
+  expect(await q.next(second.meetingId, 1, ports)).toBe("committed");
+  q.advance(14);
+  expect(await next()).toBe("committed");
+  release();
+  expect(await pending).toBe("stale");
+  expect(inspect()).toMatchObject({ stage: "extract", blocked: false });
+});
+test("late checks, modified worker inputs and diagnostic snapshots cannot rewrite state", async () => {
+  const { q, work, key, next, inspect } = setup();
+  q.advance(10);
+  const key2 = q.select({ ...work, itemParser: "next" }, 2);
+  expect(q.observe(meetingId, 2, key2, 9, true)).toBe(false);
+  expect(q.observe(meetingId, 2, key, 10, true)).toBe(false);
+  expect(await next()).toBe("stale");
+  await q.next(meetingId, 2, {
+    ...ports,
+    archive: async (i) => {
+      i.work.documents.length = 0;
+      return ports.archive(i);
+    },
+  });
+  inspect().receipts.length = 0;
+  expect(inspect().receipts).toHaveLength(1);
+  expect(
+    await q.next(meetingId, 2, {
+      ...ports,
+      extract: async (i) => {
+        if (i.work.documents.length !== 2 || i.generation !== 2 || !i.attemptId || i.expires !== 20)
+          throw new StageError("invalid");
+        return ports.extract(i);
+      },
+    }),
+  ).toBe("committed");
+});
+
+test("immutable source conflict cannot supersede a valid selection", async () => {
+  const { work, q, inspect, next, key } = setup();
+  await next();
+  work.documents[0]!.sha256 = "c".repeat(64);
+  expect(() => q.select(work, 2)).toThrow(/immutable/);
+  expect(inspect()).toMatchObject({ key, generation: 1, stage: "extract" });
+});
+test("backoff doubles until budget exhaustion, even after a duplicate dispatch", async () => {
+  const q = new MemoryPipeline({ ...limits, maxAttempts: 3 });
+  const w = spec();
+  q.select(w, 1);
+  const retry = () =>
+    q.next(meetingId, 1, {
+      ...ports,
+      archive: async () => {
+        throw new StageError("transient");
+      },
+    });
+  expect(await retry()).toBe("retry");
+  q.advance(2);
+  expect(await retry()).toBe("retry");
+  q.select(w, 1);
+  q.advance(5);
+  expect(await retry()).toBe("wait");
+  q.advance(6);
+  expect(await retry()).toBe("failed");
+  expect(q.attempts().map((a) => a.attempt)).toEqual([1, 2, 3]);
+});

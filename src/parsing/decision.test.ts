@@ -1,8 +1,24 @@
+import {
+  MemoryPipeline,
+  StageError,
+  fingerprint,
+  type Work,
+  type Stage,
+  type StageInput,
+  type Ports,
+  type Receipt,
+} from "../jobs/pipeline.mts";
+import { itemParserVersion } from "./items.mts";
+import { planAgendaGroup } from "./reconcile.mts";
 import { createHash } from "node:crypto";
 import { expect, test } from "vitest";
-import { planInventory, type ArchiveInventory } from "../documents/reconcile.mts";
-import { extractionHash } from "../extraction/binding.mts";
-import { extract } from "../extraction/extract.mts";
+import {
+  verifyInventoryReadback,
+  planInventory,
+  type ArchiveInventory,
+} from "../documents/reconcile.mts";
+import { bindExtraction, extractionHash } from "../extraction/binding.mts";
+import { parserVersion, extract } from "../extraction/extract.mts";
 import { pdf, version } from "../extraction/synthetic.fixture.mts";
 import { parseAgenda } from "./agenda.mts";
 import {
@@ -223,4 +239,127 @@ test("revised streams, missing part and a relabelled canonical agenda fail close
   expect(run).toThrow(/mismatch/);
   inventory.rows = inventory.rows.map((r) => ({ ...r, supersedes_id: r.id }));
   expect(run).toThrow(/unrevised/);
+});
+
+// Exercise the same closed fixture through the five worker ports. Hashes model
+// immutable artifact references. No queues, persistence or worker SDK.
+function rehearsal(fixture: ReturnType<typeof setup>) {
+  const { inventory, agendas, sources } = fixture;
+  const inputs = [...agendas, ...sources.map((s) => s.binding)];
+  const work: Work = {
+    meetingId: inventory.meetings[0]!.id,
+    sourceId: "granicus-view-1",
+    textParser: parserVersion,
+    itemParser: itemParserVersion,
+    policyVersion: "synthetic-action-1/v1",
+    documents: inputs.map((i) => {
+      const row = inventory.rows.find((r) => r.id === i.extraction.documentVersionId)!;
+      return {
+        meetingId: row.meeting_id,
+        id: row.id,
+        kind: i.kind,
+        sha256: row.sha256,
+        extractionHash: i.expectedExtractionHash,
+      };
+    }),
+  };
+  const key = fingerprint(work);
+  const artifacts = new Map<string, string>();
+  const hash = (s: string) => createHash("sha256").update(s).digest("hex");
+  function save<S extends Stage>(stage: S, input: StageInput<S>, value: unknown): Receipt<S> {
+    if (fingerprint(input.work) !== key) throw new StageError("invalid");
+    const encoded = JSON.stringify(value);
+    const artifactHash = hash(encoded);
+    artifacts.set(artifactHash, encoded);
+    return { stage, jobKey: input.jobKey, artifactHash };
+  }
+  function requirePrior(ref: Receipt<Stage>, expected: unknown) {
+    const artifact = artifacts.get(ref.artifactHash);
+    if (!artifact) throw new StageError("missing");
+    if (hash(artifact) !== ref.artifactHash || artifact !== JSON.stringify(expected))
+      throw new StageError("invalid");
+  }
+  const readback = () => verifyInventoryReadback(inventory);
+  const extracted = () => inputs.map((i) => extractionHash(i.extraction));
+  const bound = () => inputs.map((i) => bindExtraction(inventory, i).version.id);
+  const reconcile = () =>
+    planAgendaGroup(inventory, { canonical: fixtureParts[0], parts: fixtureParts }, agendas);
+  const ports: Ports = {
+    archive: async (i) => save("archive", i, readback()),
+    extract: async (i) => {
+      requirePrior(i.previous, readback());
+      if (
+        inputs.some(
+          (input) =>
+            input.extraction.status !== "extracted" ||
+            input.extraction.parserVersion !== i.work.textParser ||
+            extractionHash(input.extraction) !== input.expectedExtractionHash,
+        )
+      )
+        throw new StageError("review");
+      return save("extract", i, extracted());
+    },
+    bind: async (i) => {
+      requirePrior(i.previous, extracted());
+      return save("bind", i, bound());
+    },
+    reconcile: async (i) => {
+      requirePrior(i.previous, bound());
+      return save("reconcile", i, reconcile());
+    },
+    decision: async (i) => {
+      requirePrior(i.previous, reconcile());
+      const result = fixture.run();
+      if (result.issues.length || !result.decision) throw new StageError("review");
+      return save("decision", i, result);
+    },
+  };
+  const pipeline = new MemoryPipeline({
+    concurrency: 1,
+    maxAttempts: 2,
+    leaseMs: 50,
+    backoffMs: 2,
+    freshnessMs: 100,
+  });
+  pipeline.select(work, 1);
+  const next = () => pipeline.next(work.meetingId, 1, ports);
+  const inspect = () => pipeline.inspect(work.meetingId);
+  return { pipeline, work, key, next, inspect, artifacts };
+}
+test("offline stage receipts resolve through the existing split decision assembler", async () => {
+  const { pipeline, work, key, next, inspect, artifacts } = rehearsal(setup([], [change, amended]));
+  pipeline.observe(work.meetingId, 1, key, 0, true);
+  for (let i = 0; i < 5; i++) {
+    expect(inspect().fresh).toBe(false);
+    expect(await next()).toBe("committed");
+  }
+  const result = inspect();
+  expect(result.fresh).toBe(true);
+  expect(result.receipts.map((r) => r.stage)).toEqual([
+    "archive",
+    "extract",
+    "bind",
+    "reconcile",
+    "decision",
+  ]);
+  expect(JSON.parse(artifacts.get(result.receipts[4]!.artifactHash)!)).toMatchObject({
+    decision: "approved",
+    adoptedMotion: amended.motion,
+    synthetic: true,
+  });
+  expect(await next()).toBe("complete");
+  expect(pipeline.attempts()).toHaveLength(5);
+});
+test("missing prior artifact or unresolved decision prevents completion despite source check", async () => {
+  for (const missing of [false, true]) {
+    const { pipeline, work, key, next, inspect, artifacts } = rehearsal(
+      setup([approved], [approved]),
+    );
+    pipeline.observe(work.meetingId, 1, key, 0, true);
+    for (let i = 0; i < 4; i++) expect(await next()).toBe("committed");
+    if (missing) artifacts.clear();
+    expect(await next()).toBe("failed");
+    expect(pipeline.attempts().at(-1)!.reason).toBe(missing ? "missing" : "review");
+    expect(inspect()).toMatchObject({ fresh: false, blocked: true, stage: "decision" });
+  }
 });

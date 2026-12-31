@@ -25,7 +25,7 @@ const spec = z.strictObject({
 export type Work = z.infer<typeof spec>;
 function canonical(input: Work) {
   const w = spec.parse(input);
-  w.documents.sort((a, b) => a.id.localeCompare(b.id));
+  w.documents.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const keys = new Set(w.documents.map((d) => d.meetingId + "/" + d.kind));
   if (
     keys.size !== w.documents.length ||
@@ -56,6 +56,9 @@ export type StageInput<S extends Stage> = {
   work: Work;
   jobKey: string;
   attempt: number;
+  attemptId: string;
+  generation: number;
+  expires: number;
   previous: Previous[S] extends Stage ? Receipt<Previous[S]> : null;
 };
 export type Ports = { [S in Stage]: (input: StageInput<S>) => Promise<Receipt<S>> };
@@ -101,6 +104,7 @@ const stamp = (ms: number) => new Date(ms).toISOString();
 export class MemoryPipeline {
   private readonly limits;
   private readonly jobs = new Map<string, Job>();
+  private readonly versions = new Map<string, string>();
   private readonly history: Attempt[] = [];
   private now = 0;
   constructor(limits: z.infer<typeof policy>) {
@@ -124,6 +128,13 @@ export class MemoryPipeline {
       return key;
     }
     if (old && old.generation === generation) throw Error("Conflicting selection");
+    // A replay may change parser pins but never the identity of stored bytes.
+    const versions = work.documents.map(
+      (d) => [d.id, digest([d.meetingId, d.kind, d.sha256])] as const,
+    );
+    if (versions.some(([id, value]) => this.versions.has(id) && this.versions.get(id) !== value))
+      throw Error("Conflicting immutable document");
+    for (const [id, value] of versions) this.versions.set(id, value);
     if (old?.active) this.finish(old, "superseded");
     this.jobs.set(work.meetingId, {
       work,
@@ -200,14 +211,19 @@ export class MemoryPipeline {
     j.active = attempt;
     try {
       // The committed prefix fixes the predecessor type at this dynamic dispatch.
-      const execute = ports[stage] as (input: {
-        work: Work;
-        jobKey: string;
-        attempt: number;
-        previous: Receipt<Stage> | null;
-      }) => Promise<Receipt<Stage>>;
+      const execute = ports[stage] as (
+        input: Omit<StageInput<Stage>, "previous"> & { previous: Receipt<Stage> | null },
+      ) => Promise<Receipt<Stage>>;
       const result = await execute(
-        structuredClone({ work: j.work, jobKey, attempt: attempt.attempt, previous }),
+        structuredClone({
+          work: j.work,
+          jobKey,
+          attempt: attempt.attempt,
+          attemptId: attempt.id,
+          generation,
+          expires: attempt.expires,
+          previous,
+        }),
       );
       const receipt = z
         .strictObject({ stage: z.literal(stage), jobKey: z.literal(jobKey), artifactHash: hash })
@@ -219,7 +235,10 @@ export class MemoryPipeline {
       return "committed";
     } catch (error) {
       if (j.active !== attempt) return "stale";
-      this.finish(j, error instanceof StageError ? error.reason : "unexpected");
+      const failure = z
+        .enum(["transient", "missing", "review", "invalid"])
+        .safeParse(error instanceof StageError ? error.reason : null);
+      this.finish(j, failure.success ? failure.data : "unexpected");
       return j.blocked ? "failed" : "retry";
     }
   }

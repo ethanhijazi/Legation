@@ -422,3 +422,9 @@ Full `node_modules/.bin/vitest run` passed 135 tests across 15 files including t
 ## #13 offline orchestration contract · 2026-12-31
 
 [MemoryPipeline](src/jobs/pipeline.mts) models archive → extract → bind → reconcile → decision. It extends JobRunRow in memory, fences attempts, chains immutable artifact receipts and separates successful processing from a timestamped source observation. [Six tests](src/jobs/pipeline.test.ts) passed via `node_modules/.bin/vitest run src/jobs`. TypeScript no-emit and ESLint on src/jobs passed. Only logical time and process-local progress are tested. No scheduling, Trigger.dev execution, hosted work or #13 acceptance. Next exercise all ports with the existing invented split fixture and document transactional requirements.
+
+## #13 offline stage rehearsal · 2026-12-31
+
+[Contract and transactional handoff](docs/planning/orchestration.md) · [coordinator](src/jobs/pipeline.mts) · [state tests](src/jobs/pipeline.test.ts) · [fixture ports](src/parsing/decision.test.ts). After a943594, added worker attempt UUIDs and expiry, immutable UUID checks, cross-meeting concurrency and backoff tests, and a complete rehearsal through the #09–11 candidates and closed decision fixture. Missing artifacts and contradictory events prevent completion. No worker or service connection.
+
+Full `node_modules/.bin/vitest run` passed 147 tests in 16 files with the existing Vite config loader warning. `node_modules/.bin/tsc --noEmit --incremental false`, `node_modules/.bin/eslint .` and changed-file Prettier passed. No distributed durability, real source freshness or hosted behavior verified. Next complete #07 and #11 review, verify #09 and the evidence model in disposable PostgreSQL, then test transactional claim, commit, restore and redelivery before any Trigger.dev wiring. Actual #12 and #13 remain gated.
