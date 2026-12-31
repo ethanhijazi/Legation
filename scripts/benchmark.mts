@@ -69,8 +69,13 @@ async function run() {
   if (command === "list") return console.table(selection.meetings, ["meeting", "date", "split"]);
   if (command === "blind") {
     const entry = selection.meetings.find((m) => m.meeting === "granicus:view=1:clip=" + clip);
-    if (selection.status !== "approved" || entry?.split !== "holdout" || file !== "--evaluation")
-      throw Error("Use blind CLIP --evaluation only for approved holdouts at final evaluation");
+    if (selection.status !== "approved" || !entry || process.argv.length !== 5)
+      throw Error("Choose one approved clip and exactly one blind review mode");
+    if (entry.split === "holdout") {
+      if (file !== "--evaluation") throw Error("Holdouts require --evaluation at final evaluation");
+    } else if (file !== "--development" || entry.labels !== null) {
+      throw Error("Use --development only for unlabelled development meetings");
+    }
     const storage = await privateStorage();
     const minutes = await readOriginal(storage, entry.meeting, "minutes");
     if (
@@ -130,7 +135,7 @@ async function run() {
     console.dir(result, { depth: null });
   } else
     throw Error(
-      "Use list, worksheet CLIP [FIRST_PASS], blind CLIP --evaluation, save CLIP FILE or score CLIP",
+      "Use list, worksheet CLIP [FIRST_PASS], blind CLIP --development or --evaluation, save CLIP FILE or score CLIP",
     );
 }
 run().catch((error) => {

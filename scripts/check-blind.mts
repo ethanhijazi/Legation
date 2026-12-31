@@ -38,6 +38,20 @@ async function generate() {
       status: "approved",
       meetings: [
         { meeting, split: "holdout", date: "2026-01-01", reason: "Synthetic", labels: null },
+        {
+          meeting: meeting + "1",
+          split: "development",
+          date: "2026-01-02",
+          reason: "Synthetic PDFs",
+          labels: null,
+        },
+        {
+          meeting: meeting + "2",
+          split: "development",
+          date: "2026-01-03",
+          reason: "Already pinned",
+          labels: "b".repeat(64),
+        },
       ],
     }),
   );
@@ -51,8 +65,8 @@ async function generate() {
  import {createHash} from "node:crypto";
  mock.module(${JSON.stringify(documents + "storage.mts")},{namedExports:{privateStorage:async()=>({})}});
  mock.module(${JSON.stringify(documents + "archive.mts")},{namedExports:{readOriginal:async(_,m,kind)=>{
-   if(m!=="granicus:view=1:clip=999")throw Error("Non-test input");
-   const pdf=kind==="agenda";
+   if(!["granicus:view=1:clip=999","granicus:view=1:clip=9991"].includes(m))throw Error("Non-test input");
+   const pdf=kind==="agenda"||m.endsWith("9991");
    const bytes=readFileSync(pdf?"agenda.pdf":"minutes.html");
    return {bytes,version:{contentType:pdf?"application/pdf":"text/html",sha256:createHash("sha256").update(bytes).digest("hex")}};
  }}});
@@ -82,7 +96,19 @@ async function generate() {
         },
       },
     );
-  assert.match(run(["blind", "999"]).stderr, /evaluation/);
+  assert.match(run(["blind", "999"]).stderr, /exactly one/);
+  assert.match(run(["blind", "999", "--development"]).stderr, /Holdouts require/);
+  assert.match(run(["blind", "999", "--development", "--evaluation"]).stderr, /exactly one/);
+  assert.match(run(["blind", "9991", "--evaluation"]).stderr, /development meetings/);
+  assert.match(run(["blind", "9992", "--development"]).stderr, /unlabelled/);
+  const dev = run(["blind", "9991", "--development"]);
+  assert.equal(dev.status, 0, dev.stderr);
+  const devFile = join(dir, ".benchmark/worksheet-9991-blind.html");
+  const devHtml = readFileSync(devFile, "utf8");
+  assert.equal((devHtml.match(/<img /g) ?? []).length, 2);
+  assert.doesNotMatch(devHtml, /HTML print view|Test agenda|<option[^>]+selected/);
+  assert.notEqual(run(["blind", "9991", "--development"]).status, 0);
+  assert.ok(readFileSync(devFile, "utf8") === devHtml);
   assert.match(run(["worksheet", "999"]).stderr, /Holdout/);
   const args = ["blind", "999", "--evaluation"];
   const first = run(args);

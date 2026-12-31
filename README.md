@@ -245,12 +245,23 @@ their hash in `meetings.json`. `score` lists every mismatch with its denominator
 parser disagree come first, and its suggested outcome is preselected with a quote. Those labels
 are marked `assisted`. The reviewer still answers for every item.
 
-Development labels are `prefilled`: the reviewer sees the parser's answer first, which can hide
+Ordinary development worksheets are `prefilled`: the reviewer sees the parser's answer first, which can hide
 mistakes. Holdout labels must be `blind`. Keep clips 1326, 777 and 778 sealed until the owner opens
 final evaluation. With the approved development archive configured, Node 24, Poppler,
 util-linux, DejaVu Sans and the frozen packages installed, prepare Chromium once with
 `pnpm exec playwright install chromium --only-shell`. Run `pnpm benchmark:check` to verify
 the offline workflow against local synthetic inputs. The test uses no archive settings.
+
+For unlabelled development clip 20, use the following command with the approved
+development environment variables already set. This PDF pair needs no Chromium install.
+
+```sh
+LEGATION_APP_ENV=development pnpm benchmark blind 20 --development
+```
+
+Open `.benchmark/worksheet-20-blind.html` locally. This mode rejects holdouts and
+already pinned meetings. Return the downloaded JSON privately for human review.
+Do not pass a blind export to the ordinary prefilled worksheet importer.
 
 Only for authorized final evaluation, run:
 

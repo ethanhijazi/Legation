@@ -1,7 +1,7 @@
 # Legation agent handoff
 
 **Current task — [#07 Human-checked benchmark](https://trello.com/c/ld9tvipD), started on Ethan's instruction and still open.**
-**Next action:** Keep all holdouts sealed. Ethan can run `pnpm benchmark:check` on synthetic data. The [blind worksheet instructions](README.md#human-checked-benchmark-07-in-progress) include the evaluation-only generation command. Reviewed labels for 1319, 1314, 1315 and 1332 remain pinned. Human evaluation and the unresolved 1332 kind still gate #11 and #12. No accuracy gate has passed.
+**Next action:** Keep all holdouts sealed. In the configured development archive environment, run `LEGATION_APP_ENV=development pnpm benchmark blind 20 --development` and give Ethan the private `.benchmark/worksheet-20-blind.html` file. The [blind worksheet instructions](README.md#human-checked-benchmark-07-in-progress) include the evaluation-only generation command. Reviewed labels for 1319, 1314, 1315 and 1332 remain pinned. Human evaluation and the unresolved 1332 kind still gate #11 and #12. No accuracy gate has passed.
 
 Updated 2026-12-31. Continuation branch `dev/legation-benchmark` starts at main `666236b` ([PR #6](https://github.com/ethanhijazi/Legation/pull/6)). `main` contains [PR #3](https://github.com/ethanhijazi/Legation/pull/3) and [PR #4](https://github.com/ethanhijazi/Legation/pull/4) (`10fb3ee`). Start new work from `main` on a new branch. The [Trello board](https://trello.com/b/w91WSo0x/legation) supplies the roadmap. Live board checked 2026-12-30. #04 is Done. #07, #11, #14, #17, #21 and #29 are in Needs review. The table below reports repository evidence and prior development checks. Check the live board and [acceptance gates](docs/acceptance-v0.1.md) before changing status.
 
@@ -82,7 +82,7 @@ Live #07 and #11 are in Needs review. The #07 completion flag remains set despit
 - **Split meetings.** Decided: 1314 and 1315 are one meeting. See the labels section above. Not implemented yet.
 - **Agent first pass, at Ethan's request (2026-12-30).** An agent read the 1319 page images and minutes without the parser's answers. It agreed with the parser on every compared agenda field except the type of Action 1. Ethan has an assisted worksheet with 12 of 27 items marked for a closer look. Agreement between two AI readings is not a human label. Never save the agent's answers as labels.
 - **Assisted worksheet.** The agent's outcomes are preselected there, so its labels are marked `assisted` and are weaker evidence. The agent's answer file was not kept in Git or storage. Without it, `pnpm benchmark worksheet 1319` rebuilds only the plain version. Ethan has the assisted copy.
-- **Clip 20** has PDF minutes, so the worksheet command cannot build one. Holdout labels must be `blind`, with no suggestions.
+- **Clip 20** has PDF minutes. The blank development worksheet supports them. The prefilled command and minutes parser still require HTML. Holdout labels must be `blind`, with no suggestions.
 
 ## Operating limits and updates
 
@@ -168,3 +168,10 @@ synthetic print evidence, blank answers, draft restoration, hash and meeting iso
 deletion, corrupt storage, failed saves and blind export. No Safari or hosted archive checks.
 The scratch computer lacks development archive settings. No holdouts were opened.
 No new county records, generated human labels, hosted writes, deployment or gate changes.
+
+Follow-up to 51c7c6d on dev/legation-benchmark. scripts/benchmark.mts and
+scripts/check-blind.mts now support unlabelled development PDF pairs separately.
+The synthetic browser check covered both PDF and HTML, split restrictions, pinned
+meeting rejection and overwrite protection. All 92 tests, formatting, lint, typecheck
+and build passed again. Keep blind exports private. The ordinary save command still
+rejects them. Do not substitute an agent for Ethan or open holdouts for testing.
