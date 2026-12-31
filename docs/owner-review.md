@@ -49,6 +49,6 @@ This route excludes holdouts. See the [decision checklist and synthetic scoring 
 
 With local dependencies, trusted Chromium and fonts installed, run `pnpm benchmark:check`. Use `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm format:check` for code checks. Run `python3 scripts/check-editorial.py -v` with jsonschema 4.26 and `python3 scripts/check-design.py -v` for the synthetic exercises. Run `pnpm shell:check` only in a clean test checkout with a successful test build and no private settings. See [HANDOFF](../HANDOFF.md) for results and limits.
 
-## Scope decision for #12
+## Delegated sandbox scope
 
-Implementation remains blocked by #07 and #11. If Ethan explicitly revises the dependency rule to permit a sandbox exercise, limit it to a standalone test module consuming invented motion and vote fragments from the [review cases](planning/review-cases.json). Test amended versus merely proposed motions, ambiguous votes, explicit no action, and conflicting split parts. Require no archive, parser, provider, application imports, database access or output consumed by the product. Keep the exercise outside the acceptance score. Production extraction and any use of official records still require the original gates. No such implementation is included.
+Ethan delegated project decisions to Milo, who authorized isolated synthetic exercises for #12 and later dependencies. They use invented inputs and have no product integration, archive, database, model or publication access. Run `python3 -B -m unittest discover -s sandbox`. No simulation constitutes human review or acceptance. The #07 and #11 requirements for actual #12 work still apply.
