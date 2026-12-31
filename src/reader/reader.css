@@ -1,0 +1,71 @@
+.reader .filters {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  align-items: end;
+  margin-bottom: 1.5rem;
+}
+.reader label {
+  font-weight: bold;
+  min-width: 0;
+}
+.reader :is(input, select) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 0.65rem;
+  border: 1px solid var(--muted);
+  border-radius: 0.4rem;
+  margin-top: 0.45rem;
+  background: white;
+  font: inherit;
+  color: var(--ink);
+  font-weight: 400;
+}
+.reader a {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.reader .primary {
+  cursor: pointer;
+  justify-content: center;
+}
+.reader .filters a,
+.reader nav a,
+.reader summary {
+  display: block;
+  min-height: 44px;
+  padding-block: 0.6rem;
+}
+.reader nav {
+  display: flex;
+  gap: 1.2rem;
+  flex-wrap: wrap;
+  margin-block: 1.5rem;
+}
+.reader summary {
+  display: list-item;
+  cursor: pointer;
+  font-weight: bold;
+}
+.reader blockquote {
+  margin-inline: 0;
+}
+.reader article + article {
+  margin-top: 1rem;
+}
+.reader ol,
+.reader ul {
+  padding-left: 1.3rem;
+  list-style: revert;
+}
+.reader li {
+  margin-block: 0.5rem;
+}
+.reader .record h3 {
+  font-size: clamp(1.18rem, 3vw, 1.45rem);
+}
+.reader .recordFoot {
+  padding-top: 0.8rem;
+}

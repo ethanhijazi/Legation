@@ -1,3 +1,5 @@
+export const metadata = { title: "Reviewer sign in", robots: { index: false, follow: false } };
+
 export default async function Login({
   searchParams,
 }: {

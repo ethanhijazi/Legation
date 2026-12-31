@@ -77,6 +77,33 @@ row holds publication. Never average away an error.
    after all checks pass. Request a new summary for repairable wording or reject a bad draft.
    Hard validation failures require repaired inputs and a fresh pass. No reviewer override.
 
+## Calibration before reviewing a live item
+
+Use [the fifteen synthetic exercises](reviewer-practice.json) with the evidence excerpts
+in the same file. First read each excerpt and write one sentence without looking at the
+answers. Then compare with both wordings and record the exact unsupported phrase, the
+missing evidence and the smallest correction. Equivalent neutral wording is acceptable.
+A second reviewer can independently classify a disagreement. Log unresolved cases for
+the owner before changing the rubric. Never put practice responses into benchmark labels.
+
+Check in two passes. First verify the exact version and span for each claim, the source's
+authority and the action it actually records. Then read the whole explanation for omissions
+or changes in meaning. A correct number can still be wrong if a ceiling becomes spending,
+a hearing date becomes an effective date, or a group vote becomes an individual vote.
+For a split recording, read both parts. Silence in one part cannot overturn explicit
+evidence in the other. If both parts describe incompatible results, hold the item.
+
+Use reason tags from the exercises in the review notes. For each disagreement retain the
+claim, exact source location, decision, reason and requested change privately. A missing
+source pair, conflicting disposition or invented individual vote blocks release. A style
+problem requires revision even when every link resolves. Re-review the whole new revision.
+
+The schema rejects whitespace-only content, duplicate evidence within a claim and missing
+unknown markers. It cannot tell whether an excerpt exists, supports an assertion or comes
+from a final record. Run `python3 scripts/check-editorial.py` with Python 3 and jsonschema
+4.x (tested with 4.26.0) to see the structural checks and deliberate counterexamples.
+Both sides of each exercise can satisfy the same schema. No model evaluates this corpus.
+
 ## Changes and corrections
 
 Accept private reports keyed to the stable item URL. Keep reporter details private. Log the

@@ -31,7 +31,8 @@
     },
     "itemKey": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "pattern": "\\S"
     },
     "kind": {
       "$ref": "#/$defs/claim"
@@ -54,7 +55,8 @@
           "minItems": 1,
           "items": {
             "$ref": "#/$defs/span"
-          }
+          },
+          "uniqueItems": true
         },
         {
           "type": "null"
@@ -285,13 +287,15 @@
       "properties": {
         "text": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "\\S"
         },
         "attributedTo": {
           "anyOf": [
             {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "pattern": "\\S"
             },
             {
               "type": "null"
@@ -303,7 +307,8 @@
           "minItems": 1,
           "items": {
             "$ref": "#/$defs/span"
-          }
+          },
+          "uniqueItems": true
         }
       }
     },
@@ -317,11 +322,13 @@
       "properties": {
         "documentVersionId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "\\S"
         },
         "spanId": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "\\S"
         }
       }
     }
@@ -352,7 +359,8 @@
         "minItems": 1,
         "items": {
           "$ref": "#/$defs/span"
-        }
+        },
+        "uniqueItems": true
       },
       "unknowns": {
         "not": {
@@ -741,5 +749,6 @@
         }
       }
     }
-  ]
+  ],
+  "$comment": "Structural checks only. The review rubric requires independent source, context and authority checks before any publication."
 }

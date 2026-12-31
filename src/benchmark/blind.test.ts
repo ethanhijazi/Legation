@@ -55,3 +55,10 @@ test("offline export preserves section identity and blocks unsupported outcomes"
   expect(() => collect("Test", [{ ...row, outcome: "approved" }])).toThrow(/minutes/);
   expect(() => collect("Test", [{ ...row, match: "yes" }])).toThrow(/minutes/);
 });
+
+test("rejects unbounded page collections and keeps page data out of source URLs until selected", () => {
+  expect(() => render(Array(151).fill(pages[0]))).toThrow("Too many pages");
+  const html = render(Array(150).fill(pages[0]));
+  expect(html.match(/<img hidden /g)).toHaveLength(151);
+  expect(html).not.toMatch(/<img[^>]+ src=/);
+});

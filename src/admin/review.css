@@ -1,0 +1,40 @@
+.reviewQueue article {
+  margin-block: 2rem;
+}
+.reviewQueue .split {
+  margin-top: 0;
+  align-items: start;
+}
+.reviewQueue summary,
+.reviewQueue button {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: 0.7rem;
+}
+.reviewQueue summary {
+  border-top: 1px solid var(--line);
+}
+.reviewQueue button {
+  width: 100%;
+  margin-block: 0.3rem;
+  text-align: left;
+  line-height: 1.45;
+}
+.reviewQueue button:disabled {
+  cursor: not-allowed;
+  color: var(--muted);
+  background: #edf3ef;
+}
+.reviewQueue li {
+  margin-block: 0.7rem;
+}
+.reviewQueue [role="alert"] {
+  border-color: #a54e13;
+  background: #fff2d7;
+}
+.reviewQueue .notice {
+  margin-inline: 0;
+}
+.reviewQueue summary strong {
+  text-transform: capitalize;
+}

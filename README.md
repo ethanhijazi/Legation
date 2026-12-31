@@ -245,14 +245,50 @@ their hash in `meetings.json`. `score` lists every mismatch with its denominator
 parser disagree come first, and its suggested outcome is preselected with a quote. Those labels
 are marked `assisted`. The reviewer still answers for every item.
 
-Development labels are `prefilled`: the reviewer sees the parser's answer first, which can hide
-mistakes. Holdout labels must be `blind`. Only at final evaluation, run
-`LEGATION_APP_ENV=development pnpm benchmark blind CLIP --evaluation` for PDF pairs
-(777 and 778). Give the resulting private offline HTML file only to the assigned reviewer.
-Enter every item from the page images. For section keys omit clock time and trailing
-Agenda or Continued. Record exact evidence and vote gaps in the notes. Download the JSON
-before closing and keep it private. No parser runs and no labels are uploaded. Holdout
-import and scoring remain locked. HTML minutes (1326) require a separate image renderer.
+Ordinary development worksheets are `prefilled`: the reviewer sees the parser's answer first, which can hide
+mistakes. Holdout labels must be `blind`. Keep clips 1326, 777 and 778 sealed until the owner opens
+final evaluation. With the approved development archive configured, Node 24, Poppler,
+util-linux, DejaVu Sans and the frozen packages installed, prepare Chromium once with
+`pnpm exec playwright install chromium --only-shell`. Run `pnpm benchmark:check` to verify
+the offline workflow against local synthetic inputs. The test uses no archive settings.
+
+For unlabelled development clip 20, run `pnpm benchmark:review` with approved
+development settings in the environment or the ignored .env.local. This alias uses
+only the stored PDF pair. It needs no Chromium install. The equivalent explicit command is
+
+```sh
+LEGATION_APP_ENV=development pnpm benchmark blind 20 --development
+```
+
+Open `.benchmark/worksheet-20-blind.html` locally. This mode rejects holdouts and
+already pinned meetings. Return the downloaded JSON privately for human review.
+Do not pass a blind export to the ordinary prefilled worksheet importer.
+For clip 20, follow the [private return instructions](docs/owner-review.md#return-clip-20-privately)
+to check the export before any attestation or development storage write. Pinning is separate.
+
+Only for authorized final evaluation, run:
+
+```sh
+LEGATION_APP_ENV=development pnpm benchmark blind 1326 --evaluation
+```
+
+Substitute 777 or 778 for their PDF pairs. The command reads existing private originals,
+never downloads new records and refuses to overwrite `.benchmark/worksheet-1326-blind.html`.
+Share only the private offline file with the designated human reviewer. HTML minutes are
+reflowed into a fixed print layout with no source scripts, styles, live links or embedded
+resources. Printed page numbers are specific to that worksheet. Images are omitted.
+Record any omissions, uncertain formatting or evidence gaps for manual review. Keep the
+same browser binary and fonts for comparable pagination. An optional trusted local
+`LEGATION_BENCHMARK_CHROMIUM` executable overrides the managed browser for offline tests.
+
+Use a private browser profile on a trusted device. The worksheet starts blank and saves
+edits locally per meeting and both archived hashes. Use the page picker or Page Up / Page Down while the page viewer has focus. Alt+A and Alt+M switch documents. Each remembers its page. Zoom up to 300%. Find missing fields moves focus to the first problem. A ready row only means the required fields are filled. Save a private draft backup in Instructions before moving devices and restore it only on the matching worksheet. A backup contains the reviewer name and entries, without page images or model answers. It is separate from the reviewed label download. Reopen the same path in the same
+browser profile and confirm the restore message. File storage varies by browser. If a
+warning appears, keep the page open until the JSON download is verified. Clear the draft
+after verifying the download. Clearing removes only this worksheet's saved progress.
+Omit clock time and trailing Agenda or Continued in section keys. Record amendments,
+votes and exact page evidence in the notes. Keep all outputs outside Git.
+No item parser or suggested answers are used. Blind import and scoring remain locked.
 
 ## Agenda and minutes items (#11, in progress)
 

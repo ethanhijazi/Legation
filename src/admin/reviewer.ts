@@ -32,8 +32,11 @@ function client(token?: string) {
 }
 
 // All sensitive operations must repeat this check. Never rely on a layout or a client role.
+function plausibleToken(token?: string): token is string {
+  return !!token && token.length <= 3800 && /^[\w-]+\.[\w-]+\.[\w-]+$/.test(token);
+}
 export async function isReviewer(token?: string) {
-  if (!token || token.length > 3800 || !/^[\w-]+\.[\w-]+\.[\w-]+$/.test(token)) return false;
+  if (!plausibleToken(token)) return false;
   try {
     const db = client(token);
     const { data, error } = await db.auth.getUser(token);
@@ -46,6 +49,7 @@ export async function isReviewer(token?: string) {
 }
 
 export async function endSession(token: string) {
+  if (!plausibleToken(token)) return false;
   try {
     const { error } = await client().auth.admin.signOut(token, "local");
     return !error;
