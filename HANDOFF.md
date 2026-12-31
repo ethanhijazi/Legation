@@ -398,3 +398,9 @@ Added [archive-plan.sql](supabase/tests/archive-plan.sql) as an optional test of
 Starting at `af6edb1`, added `verifyInventoryReadback` and tests. A valid prefix can yield a plan but never a complete readback. Supply the same independently pinned heads and original objects to both functions. Only replace rows with the complete readback. A matching receipt verifies snapshot equality only. It cannot confirm commit, permissions, freshness or independent source completeness.
 
 `node_modules/.bin/vitest run src/documents src/discovery` passed 28 tests. `node_modules/.bin/tsc --noEmit --incremental false`, ESLint and Prettier on the changed document modules passed. No writer or deployment. Next run the PostgreSQL regression above in a disposable cluster, review stream keys against authorized development data and validate the separate recurring-content proposal before any integration. #07 still needs human evidence.
+
+## #10 offline evidence binding · 2026-12-31
+
+[bindExtraction](src/extraction/binding.mts) requires #09 complete inventory readback, exact selected head, source, hash, text parser and a separately trusted SHA-256 of the extraction JSON in writer order. Capture that digest during trusted extraction and keep it apart from candidate data. Computing it from an untrusted submission proves nothing. This pure check does not rerun Poppler or establish source authenticity. It resolves normalized UTF-16 ranges back to raw offsets and page or HTML section using the existing citation function. Shared invented PDF fixtures moved from the parser test to `src/extraction/synthetic.fixture.mts`.
+
+`node_modules/.bin/vitest run src/documents src/extraction src/parsing` passed 61 tests including binding failures. `node_modules/.bin/tsc --noEmit --incremental false` and ESLint on extraction and parsing passed. No live documents, SQL execution or benchmark scoring. Next bind #11 structured candidates against the same readback. Acceptance stays gated.
