@@ -221,3 +221,28 @@ li:target {
 aside ol {
   padding-left: 1.3rem;
 }
+.intro {
+  padding: clamp(1.4rem, 5vw, 3.5rem);
+  background: linear-gradient(115deg, #e6f0eb, #e6f0eb 75%, #dcebe2 75%);
+  border-top: 5px solid #16554b;
+}
+.intro p {
+  max-width: 36rem;
+  font-size: 1.15rem;
+}
+.cta {
+  display: inline-block;
+  background: #16554b;
+  color: white;
+  padding: 0.7rem 1rem;
+  border-radius: 0.35rem;
+  text-decoration: none;
+  font-weight: 700;
+}
+.highlight {
+  border-top: 1px solid #cbd8d1;
+  padding-block: 0.8rem;
+}
+h3 a {
+  font-size: 1.35rem;
+}

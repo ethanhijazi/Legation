@@ -10,7 +10,7 @@ from threading import RLock
 from urllib.parse import parse_qsl, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from pages import directory, detail, meetings
+from pages import directory, detail, meetings, home
 from catalog import snapshot, query, Absent
 from corrections import Ledger, Context
 from drafts import AGENDA, PACKET, Worker, Script, digest, encode, example
@@ -215,7 +215,7 @@ class Handler(BaseHTTPRequestHandler):
             data = query(*snapshot(lab), parse(target.query))
             return self.page(200, "Synthetic records", data=data)
         if path=="/":
-            return self.page(200,"Reader rehearsal")
+            return self.page(*home(snapshot(lab)[0]))
         return self.page(404,"Unavailable")
 
 

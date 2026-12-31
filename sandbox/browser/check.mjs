@@ -72,6 +72,16 @@ try {
   await read("?page=0", 400);
   await read("?status=bad", 400);
   assert.doesNotMatch(await read("?q=contract"), /Repair contract/);
+  await go("/");
+  await fit();
+  assert.deepEqual(await page.locator(".highlight h3").allTextContents(), [
+    "Access request",
+    "Access schedule",
+  ]);
+  assert.equal(await page.getByText("Why this is highlighted").count(), 2);
+  assert.doesNotMatch(await page.content(), /999|Private note|Repair contract/);
+  await page.getByText(/Explore all proposals/).click();
+  await page.getByText(/4 covered items/).waitFor();
   await go("/proposals");
   await fit();
   await page.keyboard.press("Tab");

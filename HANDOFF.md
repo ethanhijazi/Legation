@@ -340,3 +340,7 @@ Show citation-linked timelines and generic withdrawal notices. `LEGATION_BENCHMA
 ## Isolated rehearsal #25 · 2026-12-31
 
 Group only visible synthetic records into meeting navigation. `LEGATION_BENCHMARK_CHROMIUM=/tmp/chromium node sandbox/browser/check.mjs` passed agenda order, split record, return navigation and hidden meeting counts before acceptance and after withdrawal. Dates and session metadata are invented. No external meeting links.
+
+## Isolated rehearsal #26 · 2026-12-31
+
+Explain deterministic synthetic Highlights on the reader home. `LEGATION_BENCHMARK_CHROMIUM=/tmp/chromium node sandbox/browser/check.mjs` passed responsive layout, fixed-order reasons for deferral and withdrawal, directory navigation and hidden drafts. Trial criteria only. No live D-07 decision or popularity data.

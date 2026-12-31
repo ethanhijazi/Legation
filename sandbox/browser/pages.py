@@ -105,3 +105,23 @@ def meetings(rows, date=None):
 
 def availability(rows):
     return "Minutes incomplete" if any(r["stage"]=="unknown" for r in rows) else "Minutes excerpts available"
+
+def home(rows):
+    reasons = {"deferred":"The example records a deferral.",
+               "withdrawn":"The item was withdrawn during the example meeting."}
+    highlights = ""
+    for r in rows:
+        if r["stage"] in reasons:
+            highlights += f"""<div class="highlight"><h3><a href="/proposals/{r['id']}">{escape(r['title'])}</a></h3>
+            <p><b>Why this is highlighted</b><br>{reasons[r['stage']]}</p></div>"""
+    return 200, "Home", f"""<section class="intro">
+    <div class="eyebrow">Comal County Commissioners Court · Demonstration</div>
+    <h1>What was proposed?<br>What happened next?</h1>
+    <p>Compare invented agenda wording with the decision recorded in each example.</p>
+    <a class="cta" href="/proposals">Explore all proposals →</a></section>
+    <p class="flag">{len(rows)} covered examples · Fixed historical simulation · No live updates</p>
+    <div class="grid"><section><h2>Recent examples</h2>
+    {''.join(card(r) for r in rows[:3]) or '<p>No examples available.</p>'}</section>
+    <aside><h2>Highlights</h2><p>Trial rule · All deferred or withdrawn agenda items, newest meeting first.</p>
+    {highlights or '<p>None meet this rule.</p>'}
+    <h2>Upcoming decisions</h2><p>No future action dates are documented in this exercise.</p></aside></div>"""
