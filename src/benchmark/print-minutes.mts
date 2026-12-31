@@ -89,6 +89,22 @@ export function printLayout(bytes: Buffer) {
     const body = node.children.map((child) => draw(child, depth + 1)).join("");
     if (!structure.has(name)) return body;
     let spans = "";
+    // Printed agenda references can depend on list markers. Rebuild only
+    // the validated numbering attributes, never raw markup or CSS.
+    if (name === "ol" || name === "li") {
+      const key = name === "ol" ? "start" : "value";
+      const marker = node.attribs[key]?.trim();
+      if (marker !== undefined) {
+        if (!/^[+-]?[0-9]{1,9}$/.test(marker)) throw Error("Unsupported list numbering");
+        spans += " " + key + '="' + Number(marker) + '"';
+      }
+      if (name === "ol" && Object.hasOwn(node.attribs, "reversed")) spans += " reversed";
+      const type = node.attribs.type;
+      if (type !== undefined) {
+        if (!/^[1AaIi]$/.test(type)) throw Error("Unsupported list type");
+        spans += ' type="' + type + '"';
+      }
+    }
     if (name === "th" || name === "td")
       for (const key of ["colspan", "rowspan"]) {
         const value = node.attribs[key];

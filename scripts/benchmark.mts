@@ -2,7 +2,11 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
-  lstatSync,
+  constants,
+  openSync,
+  closeSync,
+  fstatSync,
+  readSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -88,6 +92,23 @@ function pageImages(pdf: Buffer) {
     rmSync(dir, { recursive: true });
   }
 }
+function readExport(path: string) {
+  try {
+    const fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+    try {
+      const info = fstatSync(fd);
+      if (!info.isFile() || !info.size || info.size > 4 * 1024 * 1024) throw Error();
+      const data = Buffer.alloc(info.size);
+      if (readSync(fd, data) !== data.length || readSync(fd, Buffer.alloc(1)) !== 0) throw Error();
+      return data;
+    } finally {
+      closeSync(fd);
+    }
+  } catch {
+    throw Error("Expected a readable regular worksheet export up to 4 MiB, without a file symlink");
+  }
+}
+
 // #07: the returned export is untrusted. Never accept a meeting or storage path from it.
 async function returnedBlind(args: string[]) {
   const [clip, file, flag, expected, count] = args;
@@ -109,10 +130,7 @@ async function returnedBlind(args: string[]) {
     selection.meetings.some((m) => m.sharesAgendaWith === entry.meeting)
   )
     throw Error("Only an approved, unpinned, independent development meeting is eligible");
-  const info = lstatSync(file);
-  if (!info.isFile() || info.size > 4 * 1024 * 1024)
-    throw Error("Expected a regular worksheet export up to 4 MiB");
-  const bytes = readFileSync(file);
+  const bytes = readExport(file);
   const exportHash = digest(bytes);
   if (saving && expected !== exportHash)
     throw Error("Attestation does not match the checked export");

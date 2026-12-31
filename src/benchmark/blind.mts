@@ -137,7 +137,7 @@ const form = document.querySelector("form");
 const list = document.querySelector("#items");
 const reviewer = form.elements.namedItem("reviewer");
 const statusLine = document.querySelector("#progress");
-const identity = ["legation-blind-v1", "${reflowedMinutes ? "html-print-v1" : "pdf"}", meeting, "${agendaSha256}", "${minutesSha256}"].join(":");
+const identity = ["legation-blind-v1", "${reflowedMinutes ? "html-print-v2" : "pdf"}", meeting, "${agendaSha256}", "${minutesSha256}"].join(":");
 const fields = Array.from(document.querySelector("template").content.querySelectorAll("[name]"));
 const rows = () => Array.from(list.children, field =>
   Object.fromEntries(Array.from(field.querySelectorAll("[name]"), el => [el.name, el.value])));

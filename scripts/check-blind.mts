@@ -2,7 +2,15 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readdirSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  symlinkSync,
+  readdirSync,
+  mkdtempSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -16,7 +24,7 @@ const meeting = "granicus:view=1:clip=999";
 const hash = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 const source = Buffer.from(`<script>document.write("script-marker")</script>
 <style>@import "https://example.invalid/style"</style>
-<img src="https://example.invalid/image">
+<img src="https://example.invalid/image"><iframe src="file:///synthetic-never-read"></iframe><ol start="12"><li>Sample numbered entry</li></ol>
 <table><tr><td>Test entry</td><td>Only synthetic evidence</td></tr></table>
 ${"<p>Synthetic minutes line</p>".repeat(44)}`);
 async function generate() {
@@ -28,6 +36,7 @@ async function generate() {
   });
   assert.equal(print.status, 0);
   assert.match(print.stdout, /Only synthetic evidence/);
+  assert.match(print.stdout, /12\.\s*Sample numbered entry/);
   assert.doesNotMatch(print.stdout, /script-marker|example\.invalid/);
   writeFileSync(join(dir, "agenda.pdf"), agenda);
   writeFileSync(join(dir, "minutes.html"), source);
@@ -348,6 +357,18 @@ async function check() {
     const before = readFileSync(selection);
     const args = ["return-blind", "20", file];
     const save = [...args, "--attest-human-review", hash(body), "1"];
+    writeFileSync(file, body);
+    const privatePath = join(dir, "private-fixture-name");
+    const privateArgs = ["return-blind", "20", privatePath];
+    const missing = run(privateArgs);
+    assert.match(missing.stderr, /regular worksheet/);
+    assert.doesNotMatch(missing.stderr, /private-fixture-name/);
+    symlinkSync(file, privatePath);
+    assert.match(run(privateArgs).stderr, /regular worksheet/);
+    for (const invalid of ['{"reviewer":', '{"reviewer":"duplicate",' + body.toString().slice(1)]) {
+      writeFileSync(file, invalid);
+      assert.equal(run(args).status, 1);
+    }
     writeFileSync(file, body);
     const dry = run(args);
     assert.equal(dry.status, 0, dry.stderr);

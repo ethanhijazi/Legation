@@ -26,3 +26,16 @@ test("reject blank, corrupted, deeply nested and oversized input", () => {
   ])
     expect(() => printLayout(input)).toThrow();
 });
+
+test("print preserves explicit list numbering without copying arbitrary attributes", () => {
+  const html = printLayout(
+    Buffer.from(
+      '<ol start="12" reversed type="A" onclick="ignored"><li>First</li><li value="7" style="color:red">Second</li></ol>',
+    ),
+  );
+  expect(html).toContain(
+    '<ol start="12" reversed type="A"><li>First</li><li value="7">Second</li></ol>',
+  );
+  expect(html).not.toMatch(/onclick|color:red/);
+  expect(() => printLayout(Buffer.from('<ol start="invalid"><li>Item</li></ol>'))).toThrow();
+});
