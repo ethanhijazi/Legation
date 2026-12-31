@@ -36,6 +36,18 @@ def inputs(case):
     return key, case["proposal"], [Fragment(key, **r) for r in case["records"]]
 
 
+# Inventory is derived from source fragments only. A silent part must still be
+# present, so dropping one side of a conflict cannot make a decision appear valid.
+def inventory():
+    index = {}
+    for case in cases():
+        key, proposal, rows = inputs(case)
+        index[key] = (proposal, {row.ref: row for row in rows})
+    return index
+
+
+INDEX = inventory()
+
 STATES = {
     "Item deferred.": "deferred", "Tabled until the next meeting.": "deferred",
     "Item withdrawn.": "withdrawn", "Item rejected.": "rejected",
@@ -46,15 +58,18 @@ FINAL = "Motion approved as amended with a $300 cap."
 
 
 def resolve(item, proposal, records):
-    if not item.startswith("toy/") or not proposal:
+    if item not in INDEX or INDEX[item][0] != proposal:
         raise ValueError("Synthetic identity required")
     if len({r.ref for r in records}) != len(records):
         raise ValueError("Duplicate evidence")
     events = [("scheduled", (item, "agenda", 1, "proposal", 0, len(proposal)))]
     refs, finals, issues, votes = [], [], [], []
+    expected = INDEX[item][1]
+    if expected.keys() != {r.ref for r in records}:
+        issues.append("incomplete source inventory")
     motion = tally = amendment = None
     for r in records:
-        if r.item != item or r.part not in ("one", "two") or r.version < 1:
+        if type(r.version) is not int or r != expected.get(r.ref):
             issues.append("identity")
             continue
         if r.authority == "silent" and r.excerpt is None:

@@ -47,3 +47,29 @@ class Motions(unittest.TestCase):
             item, proposal, rows = inputs(FIXTURES[name])
             self.assertEqual(resolve(item, proposal, rows[::-1])["decision"],
                              FIXTURES[name]["expected"]["decision"])
+
+    def test_truncated_and_substituted_parts(self):
+        for name in ("split-first", "split-second", "split-conflict"):
+            item, proposal, rows = inputs(FIXTURES[name])
+            for partial in (rows[:1], rows[1:], []):
+                result = resolve(item, proposal, partial)
+                self.assertIn("incomplete source inventory", result["issues"])
+                self.assertIsNone(result["decision"])
+        # Even the same printed proposal and a plausible new decision cannot
+        # authorize a missing part or the transfer of a fragment to another case.
+        item, proposal, rows = inputs(FIXTURES["split-conflict"])
+        for change in (dict(excerpt=None, authority="silent"), dict(part="one"),
+                       dict(version=2), dict(version=True), dict(ref="unknown")):
+            result = resolve(item, proposal, [rows[0], replace(rows[1], **change)])
+            self.assertIsNone(result["decision"])
+        with self.assertRaises(ValueError):
+            resolve(item, "Another proposal", rows)
+
+    def test_exhaustive_record_omissions(self):
+        for case in FIXTURES.values():
+            item, proposal, rows = inputs(case)
+            for i in range(len(rows)):
+                with self.subTest(case=case["id"], removed=i):
+                    output = resolve(item, proposal, rows[:i]+rows[i+1:])
+                    for field in ("decision", "individualVotes", "tally", "adoptedMotion"):
+                        self.assertIsNone(output[field])

@@ -278,3 +278,7 @@ Rehearse cross-stage safety controls without scoring actual records. `python3 -B
 ## Isolated rehearsal #31 · 2026-12-31
 
 Exercise synthetic pause, outage, backlog and budget alerts. `python3 -B sandbox/health.py` showed simultaneous budget and outage alerts. Logical retry delay now starts at expiry even when clock advances in larger steps. Unknown errors are redacted in snapshots. Cache isolated per mock item revision. `python3 -B -m unittest discover -s sandbox` passed 32 tests. No real quota, alerts, scheduling, provider or dashboard. #13, #15 and #18 still gate live work.
+
+## Isolated rehearsal #12 · 2026-12-31
+
+Hold incomplete or substituted split records for review. Removing the second conflicting part previously returned a deferral. The synthetic inventory now requires explicit silence or the complete recorded part. `python3 -B sandbox/motions.py` preserved the original 16 outcomes and `python3 -B -m unittest discover -s sandbox` passed 34 tests including deletion of every individual fragment. No product change or real decision.
