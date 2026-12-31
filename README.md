@@ -1,106 +1,123 @@
-# Legation
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/brand/logo-on-dark.png" />
+    <img src="./docs/brand/logo-on-light.png" width="380" alt="Legation: Independent Civic Information" />
+  </picture>
+</h1>
 
-**Continuing development?** Read the [agent handoff](HANDOFF.md) for Trello progress, open decisions and the next task, then review [AGENTS.md](AGENTS.md).
+<p align="center">What local government is proposing, what it decided, and where to check the record.</p>
 
-**Independent Civic Information** — helping ordinary voters understand what their government is proposing, what it decided, and where they can verify it.
+Legation is an independent project that explains local government records to ordinary voters. It is not affiliated with or endorsed by Comal County or any government agency. Version 0.1 covers one body: the Comal County, Texas Commissioners Court.
 
-![Legation Brand Kit](docs/brand/brandkit.jpg)
+1. **Collect.** Start from the county's official agendas and minutes, and keep an unchanged copy of each version.
+2. **Explain.** Draft a plain-English summary in which every claim cites the page or section it came from. Anything the record doesn't say stays marked as unknown.
+3. **Review.** A person checks each draft before it is published. An agenda shows what was scheduled. Only an official outcome record, such as approved minutes, shows what was decided.
 
-**v0.1 Scope:** Comal County, Texas Commissioners Court only. See [docs/product-v0.1.md](docs/product-v0.1.md), [docs/acceptance-v0.1.md](docs/acceptance-v0.1.md), and [docs/sources/comal-commissioners-court.md](docs/sources/comal-commissioners-court.md).
+That is the design. **Version 0.1 is still in development and has not been released.** The site doesn't show real county records yet.
 
-## Brand & Visual Identity
+## Status
 
-Legation uses a restrained, editorial civic visual system defined in [`docs/brand/brandkit.jpg`](docs/brand/brandkit.jpg):
+| Part                                                 | State                                                                                               |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Meeting discovery, private archive, text extraction  | Run by hand in development. Scheduled collection is off.                                            |
+| Agenda and minutes parsing                           | In progress. Accuracy is unproven until the human-checked benchmark is finished.                    |
+| Website pages                                        | Layouts only. Fixture mode adds one invented example for local review.                              |
+| Reviewer sign-in                                     | Built and tested locally. Not verified on a hosted project.                                         |
+| Decisions, drafting, review queue and reader screens | Offline rehearsals using invented records. Not connected to the site, a database or an AI provider. |
+| Scheduled jobs, publication, reader accounts         | Not working yet. The only Trigger.dev task is a smoke test.                                         |
+| Public polling                                       | Turned off. The configuration rejects any attempt to enable it.                                     |
 
-- **Mark & Wordmark:** Architectural column `L` monogram (Navy on Light, Limestone on Dark `#1A2A36`) paired with the **Legation** editorial serif wordmark and **Independent Civic Information** sans-serif tagline.
-- **Color Palette:**
-  | Token         | Hex       | Usage                                                           |
-  | :------------ | :-------- | :-------------------------------------------------------------- |
-  | **Ink**       | `#121617` | Primary text and wordmark                                       |
-  | **Limestone** | `#F6F4EC` | Primary light canvas and card surfaces                          |
-  | **Navy**      | `#1B355A` | Primary brand accent, mark, and key actions                     |
-  | **Verified**  | `#57865E` | Verified official source badges and confirmation states         |
-  | **Amber**     | `#CE8E3A` | Notices, pending states, and non-production environment banners |
-- **Typography:**
-  - **Editorial Serif:** Wordmark, page headers, and proposal titles
-  - **Sans-Serif:** Body copy, summaries, UI labels, and navigation
-  - **Monospace:** Jurisdiction tags (`COMAL COUNTY`), `VERIFIED SOURCE` badges, record IDs, and metadata
-- **UI Cards:** Limestone surfaces with subtle hairline borders, rounded corners, monospace jurisdiction and verified-source badges at the top, and calm editorial hierarchy.
-
-## Tech Stack
-
-- **Web App:** Next.js (App Router) + TypeScript + Tailwind CSS
-- **Database / Auth / Storage:** Supabase (Postgres + RLS + private raw-record storage)
-- **Scheduled Jobs:** Trigger.dev (`@trigger.dev/sdk`, configured in `trigger.config.ts`)
-- **AI Drafting:** Google Gemini API (`@google/genai`, server/worker-side only behind `SummarizerClient`)
-- **Hosting:** Vercel
-- **Package Manager:** `pnpm`
-
-## Prerequisites
-
-- Node.js `>= 20.9.0` (LTS 24 recommended; pinned in `.nvmrc`)
-- `pnpm` (`>= 10`)
+[HANDOFF.md](HANDOFF.md) has the current task, open decisions and check results. The [integration matrix](docs/planning/integration-matrix.md) lists what each offline rehearsal still needs before live use.
 
 ## Local Setup
 
-1. Install dependencies:
+You need Node.js 24 (pinned in [`.nvmrc`](.nvmrc)) and [pnpm](https://pnpm.io/installation) 10 or newer. The web app accepts Node 20.9 or newer, but the command-line tools need 24. The document tools and some tests also need Linux with `poppler-utils` and `util-linux`.
 
-   ```bash
-   pnpm install
-   ```
+Install the dependencies:
 
-2. Create your local environment file from the secret-free template:
+```bash
+pnpm install
+```
 
-   ```bash
-   cp .env.example .env.local
-   ```
+Create your local environment file from the template, which contains no secrets:
 
-   No external credentials are required to start the local shell or run unit tests in Card `#04`. To preview clearly labeled synthetic fixtures locally, set `LEGATION_FIXTURE_MODE=true` in `.env.local`.
+```bash
+cp .env.example .env.local
+```
 
-3. Start the development server:
+Start the site:
 
-   ```bash
-   pnpm dev
-   ```
+```bash
+pnpm dev
+```
 
-   Open [http://localhost:3000](http://localhost:3000). Non-production environments display a persistent amber banner at the top of every page.
+Then open [http://localhost:3000](http://localhost:3000). An amber banner stays at the top of every page outside production.
 
-## Verification Commands
+You don't need any credentials to run the site or the unit tests. To see the invented example, set `LEGATION_FIXTURE_MODE=true` in `.env.local`. It is labeled as synthetic and is not a county record.
+
+## Safeguards
+
+- **Official evidence only.** Facts come from [verified county sources](docs/sources/comal-commissioners-court.md), never from news summaries.
+- **No invented data in production.** `LEGATION_FIXTURE_MODE=true` is **rejected** when `LEGATION_APP_ENV=production`.
+- **Human review.** `LEGATION_AUTO_PUBLISH_ENABLED` defaults to `false`.
+- **No polling.** `LEGATION_PUBLIC_POLLING_ENABLED` must remain `false` in v0.1 across all environments.
+- **Visible test banner.** `NEXT_PUBLIC_APP_ENV` must match `LEGATION_APP_ENV`, so the banner can't be hidden by accident.
+- **Separate credentials.** Use different projects and keys for `development`, `test` and `production`. Never prefix a server-only secret with `NEXT_PUBLIC_`.
+
+### Environment Variables
+
+The app and service settings are documented in [`.env.example`](.env.example). The one-off county access permissions are set on the command line, as the runbooks show. [`src/config/env.ts`](src/config/env.ts) validates the app's settings at runtime.
+
+## Working on Legation
+
+Read [HANDOFF.md](HANDOFF.md) first, then [AGENTS.md](AGENTS.md). Work follows the [Trello board](https://trello.com/b/w91WSo0x/legation), one numbered card at a time. The `#` numbers below are card numbers.
+
+| Part                                        | Path                                               |
+| ------------------------------------------- | -------------------------------------------------- |
+| Pages and layouts                           | `src/app`, `src/components`                        |
+| Environment checks                          | `src/config`                                       |
+| Shared record types and synthetic fixtures  | `src/domain`                                       |
+| Discovery, archive and text extraction      | `src/discovery`, `src/documents`, `src/extraction` |
+| Agenda and minutes items                    | `src/parsing`                                      |
+| Human-checked benchmark                     | `src/benchmark`, `benchmark`                       |
+| Reviewer sign-in and offline review queue   | `src/admin`                                        |
+| Offline drafting, job and reader rehearsals | `src/drafting`, `src/jobs`, `src/reader`           |
+| Trigger.dev smoke task                      | `src/trigger`                                      |
+| Database migrations and access rules        | [`supabase`](supabase/README.md)                   |
+| Command-line tools and checks               | `scripts`                                          |
+| Separate Python rehearsals                  | [`sandbox`](sandbox/README.md)                     |
+| Static explainer page                       | `explainer`                                        |
+
+The site uses Next.js, TypeScript and Tailwind CSS. Supabase provides the database, sign-in and private file storage. Trigger.dev is set up for background jobs and Vercel for previews. Google Gemini is the chosen AI provider, but only a connection check exists so far.
+
+### Verification Commands
 
 ```bash
 pnpm format:check   # Prettier check
 pnpm lint           # ESLint (Next.js core-web-vitals + TypeScript)
 pnpm typecheck      # Strict TypeScript check (`tsc --noEmit`)
-pnpm test           # Vitest unit tests (env & guardrail checks)
+pnpm test           # Vitest unit tests
 pnpm build          # Next.js production build check
 ```
 
-## Environment Variables
+### Project documents
 
-All supported variables are documented in [`.env.example`](.env.example) and validated at runtime by [`src/config/env.ts`](src/config/env.ts).
+- [Release contract](docs/product-v0.1.md) and [acceptance gates](docs/acceptance-v0.1.md)
+- [County source inventory](docs/sources/comal-commissioners-court.md)
+- [Neutrality and publication rules](docs/neutrality-and-publication.md) (draft)
+- [Owner review checklist](docs/owner-review.md) and [reviewer access](docs/reviewer-access.md)
+- [Layout review](docs/layout-review.md)
 
-Key safety guardrails enforced in code:
+## Runbooks
 
-- `LEGATION_FIXTURE_MODE=true` is **rejected** when `LEGATION_APP_ENV=production`.
-- `LEGATION_PUBLIC_POLLING_ENABLED` must remain `false` in v0.1 across all environments.
-- `LEGATION_AUTO_PUBLISH_ENABLED` defaults to `false` (human review required).
-- `NEXT_PUBLIC_APP_ENV` must match `LEGATION_APP_ENV` so non-production banners cannot be silently hidden.
-- Keep separate credentials/projects for `development`, `test`, and `production`. Never prefix server-only secrets with `NEXT_PUBLIC_`.
+These need development credentials or approved access. Open one for the full steps.
 
-## Repository Structure
+### Trigger.dev development smoke test
 
-```text
-docs/               Product contract, acceptance gates, verified county source inventory, and brand kit (`docs/brand/brandkit.jpg`)
-src/app/            Next.js App Router shell
-src/components/     Shared UI components (including NonProductionBanner)
-src/config/         Zod environment validation and guardrail tests
-src/domain/         Shared domain state/record contracts and synthetic dev fixtures
-src/parsing/        Agenda and minutes items with section identity (#11)
-src/trigger/        Trigger.dev background task directory
-supabase/           Database migrations and RLS policies (starting in Card #05)
-```
+Confirm that a background worker can run a task.
 
-## Trigger.dev development smoke test
+<details>
+<summary>Show the smoke test</summary>
 
 From the project root, run `npx trigger.dev@latest login` and authorize the CLI
 in your browser. Run `npx trigger.dev@latest dev` and keep it running.
@@ -111,7 +128,14 @@ reading records or calling external APIs.
 For server-side triggering, configure the development `TRIGGER_SECRET_KEY`
 in the ignored `.env.local`. Keep it out of browser code and version control.
 
-## Development services (Card #06)
+</details>
+
+### Development services (Card #06)
+
+Connect and check Supabase, Gemini, a Vercel preview and Trigger.dev.
+
+<details>
+<summary>Show service setup and <code>pnpm smoke:dev</code></summary>
 
 Use Node 24 and copy `.env.example` to `.env.local` only if the file is absent.
 Set both `LEGATION_APP_ENV` and `NEXT_PUBLIC_APP_ENV` to `development`.
@@ -156,7 +180,14 @@ Production requires a separate Supabase project, Vercel Production variables,
 Trigger.dev production keys and a separately budgeted Gemini key. Keep these
 out of preview deployments, development shells and CI test logs.
 
-## Comal County discovery and private document archive
+</details>
+
+### Comal County discovery and private document archive
+
+Find meetings and store the original agenda and minutes. **Live runs contact county systems and need the owner's approval each time.**
+
+<details>
+<summary>Show discovery and archive commands</summary>
 
 Use Node 24.5 or newer and the development Supabase settings from the smoke
 check. In a fresh workspace, rebuild the live index first. For an authorized
@@ -201,7 +232,14 @@ Only `saved` and `unchanged` in the local `document_attempts` table indicate
 verified storage. Retry interrupted runs with the same command. An object alone
 does not establish completion. This workflow does not write Postgres tables.
 
-## Text extraction and citation checks (#10)
+</details>
+
+### Text extraction and citation checks (#10)
+
+Turn archived files into text with page or section locations. This makes no county requests or AI calls.
+
+<details>
+<summary>Show extraction commands and citation rules</summary>
 
 Use Node 24 on Linux with Poppler (`pdfinfo`, `pdftotext`) and util-linux
 (`/usr/bin/prlimit`). CI installs both packages. Use the development Supabase
@@ -244,7 +282,14 @@ offsets. It exercises five agenda pages and 31 minutes sections, including
 27 tables. It does not evaluate decisions or open held-out documents.
 The full human-reviewed #07 benchmark remains outstanding.
 
-## Human-checked benchmark (#07, in progress)
+</details>
+
+### Human-checked benchmark (#07, in progress)
+
+Compare the parser with answers a person has checked. **Keep holdout clips 1326, 777 and 778 sealed.**
+
+<details>
+<summary>Show benchmark and blind review commands</summary>
 
 [`benchmark/meetings.json`](benchmark/meetings.json) lists the approved meetings. Development
 meetings may shape the parser. Holdout meetings stay closed until the final evaluation, and
@@ -311,7 +356,14 @@ Omit clock time and trailing Agenda or Continued in section keys. Record amendme
 votes and exact page evidence in the notes. Keep all outputs outside Git.
 No item parser or suggested answers are used. Blind import and scoring remain locked.
 
-## Agenda and minutes items (#11, in progress)
+</details>
+
+### Agenda and minutes items (#11, in progress)
+
+Split agendas and minutes into items that keep their printed section and number.
+
+<details>
+<summary>Show the item check and parsing rules</summary>
 
 ```bash
 LEGATION_APP_ENV=development pnpm items:check
@@ -342,3 +394,33 @@ identity. Do not transfer decisions, labels or approvals by number.
 - **Minutes** discussion, motions and votes stay in `uninterpreted`. Outcomes belong
   to #12.
 - **Unclear input** sets `needs_review` with a named issue instead of a guess.
+
+</details>
+
+## Brand & Visual Identity
+
+The [brand kit](docs/brand/brandkit.jpg) sets the direction for new design work. The current site doesn't use it yet: it still has the earlier green palette, Georgia headings and a different mark.
+
+<details>
+<summary>Show the brand kit, colors and type</summary>
+
+![Legation brand kit: column-shaped L mark and wordmark, light and dark app icons, five colors, three type styles and a sample card](./docs/brand/brandkit.jpg)
+
+| Color     | Hex       | Use                                                   |
+| --------- | --------- | ----------------------------------------------------- |
+| Ink       | `#121617` | Main text and wordmark                                |
+| Limestone | `#F6F4EC` | Light background and cards                            |
+| Navy      | `#1B355A` | Mark, accents and main actions                        |
+| Verified  | `#57865E` | Verified-source labels                                |
+| Amber     | `#CE8E3A` | Notices, pending states and the non-production banner |
+
+The hex values are approximate readings of the image, which prints color names only. The dark icon uses a Limestone mark on `#1A2A36`.
+
+- **Editorial serif:** wordmark, page headings and proposal titles.
+- **Sans-serif:** tagline, body text, summaries, controls and navigation.
+- **Monospace:** place labels such as `COMAL COUNTY`, record IDs and metadata.
+- **Cards:** Limestone surface, thin border and rounded corners, with the place label and source label along the top.
+
+The kit doesn't name specific typefaces.
+
+</details>
