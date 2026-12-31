@@ -250,3 +250,7 @@ Offline checks passed with `node node_modules/typescript/bin/tsc --noEmit`, `nod
 ## Isolated rehearsal #12 · 2026-12-31
 
 Trace synthetic motions and individual votes with versioned evidence. Ethan delegated development decisions to Milo, who approved isolated offline exercises only. Live Trello dependencies 07 and 11 still gate real work. `python3 -B sandbox/motions.py` reported 16 invented items with nine unresolved. `python3 -B -m unittest discover -s sandbox` passed five tests. No archive, real meeting, human attestation, provider or deployment. Next sandbox exercise is #13. The product still needs clip 20 human review.
+
+## Isolated rehearsal #13 · 2026-12-31
+
+Simulate bounded stage recovery and stale-worker rejection. `python3 -B sandbox/jobs.py` exercised outage alert and manual recovery. `python3 -B -m unittest discover -s sandbox` passed nine tests including restart at all five stages. JSON snapshots and logical time model serial transitions only. No durable database, concurrency guarantee, schedule, Trigger.dev or network. Source policy and real #12 still gate #13. Next sandbox exercise is #15 after existing #14 rubric review.
