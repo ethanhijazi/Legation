@@ -13,11 +13,12 @@ const script = await fixtureBundle(`
  import {ProposalDetail} from "/src/reader/ProposalDetail.tsx";
  import {MeetingArchive} from "/src/reader/MeetingArchive.tsx";
  import {ReaderHome} from "/src/reader/ReaderHome.tsx";
+ import {Methodology} from "/src/reader/Methodology.tsx";
  const root=createRoot(document.getElementById("app"));
  let catalog;
  function draw(){
  const [path,query]=location.hash.slice(1).split("?");
- const Component=path==="home"?ReaderHome:path.startsWith("item/")?ProposalDetail:path.startsWith("meeting")?MeetingArchive:Directory;
+ const Component=path==="method"?Methodology:path==="home"?ReaderHome:path.startsWith("item/")?ProposalDetail:path.startsWith("meeting")?MeetingArchive:Directory;
  root.render(React.createElement(Component,{catalog,query,path}));
  }
  window.show=data=>{catalog=data;draw()};
@@ -155,6 +156,13 @@ try {
     await show(visible);
     await page.getByRole("link", { name: "Home" }).click();
     await page.getByText("Why this is highlighted").waitFor();
+    const method = page.getByRole("link", { name: "Methodology and coverage" });
+    await method.focus();
+    await page.keyboard.press("Enter");
+    await page.getByRole("heading", { name: "Corrections" }).waitFor();
+    await fits();
+    assert.equal(await page.locator("form").count(), 0);
+    await page.getByRole("link", { name: "Home" }).click();
     await fits();
     await page.getByRole("link", { name: "Check the timeline and evidence" }).click();
     await page.getByText("Original wording", { exact: true }).waitFor();

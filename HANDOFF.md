@@ -474,3 +474,9 @@ Four [tests](src/reader/projection.test.ts) passed via `node_modules/.bin/vitest
 ## #26 offline Explain trial highlights from cited amendment and adoption events · 2026-12-31
 
 [ReaderHome](src/reader/ReaderHome.tsx) uses a provisional rule requiring ordered cited events and an adopted motion. No engagement or polling inputs. D-07 still needs approval. Five reader tests passed, including missing and reversed evidence. `LEGATION_BENCHMARK_CHROMIUM=/tmp/chromium node scripts/check-reader.mts` passed at 375 and 1280 pixels, plus typecheck and targeted ESLint. No routes, live sources or acceptance. Next #27 method and limits.
+
+## #27 offline Describe limited coverage, methodology and correction boundaries · 2026-12-31
+
+[Methodology](src/reader/Methodology.tsx) and [integration checklist](docs/planning/reader-projection.md) document simulated records, source scope, missing facts, AI and human roles, provisional highlights and absence of issue intake. No route, public data, polls, production access or card acceptance.
+
+Full `node_modules/.bin/vitest run` passed 167 tests across 22 files with the existing Vite loader warning. TypeScript no-emit, full ESLint and changed-file Prettier passed. Both `node scripts/check-reader.mts` and `node scripts/check-review.mts` passed with `LEGATION_BENCHMARK_CHROMIUM=/tmp/chromium` at 375 and 1280 pixels. No screen reader, hosted grants, real cache or production build verification. Next address the private #07 review and disposable Postgres gates before integration. D-07 and correction intake remain open.
