@@ -320,3 +320,7 @@ Started from `512b8bb` on `dev/legation-benchmark`, based on `main` at `666236b`
 ## Isolated rehearsal #18 · 2026-12-31
 
 Exercise a loopback-only private review screen using the existing Ledger. `python3 -B sandbox/browser/serve.py` asks for a throwaway phrase. `LEGATION_BENCHMARK_CHROMIUM=/tmp/chromium node sandbox/browser/check.mjs` passed at 320, 390 and 1280 pixels, including wrong amount, forced acceptance denial, rewrite and stale ticket rejection. Same-origin referrer policy preserves Chromium form Origin checks. No external services or human approvals.
+
+## Isolated rehearsal #19 · 2026-12-31
+
+Exercise synthetic withdrawal and correction in the browser. `LEGATION_BENCHMARK_CHROMIUM=/tmp/chromium node sandbox/browser/check.mjs` reproduced a missing-evidence error and passed after showing an unavailable marker, requiring re-review and removing the old approval from the replacement. Manual withdrawal, rejection and stale withdrawal denial passed. No publication.

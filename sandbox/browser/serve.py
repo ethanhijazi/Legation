@@ -30,6 +30,7 @@ class Lab:
         self.session = None
         self.attempts = 0
         self.lock = RLock()
+        self.records = PACKET
         self.book = Ledger(make_draft(wrong=True))
 
     def action(self, form):
@@ -38,9 +39,17 @@ class Lab:
         if set(form) != {"ticket", "action"} or form["ticket"] != digest(token):
             raise ValueError("stale")
         action = form["action"]
-        if action == "rewrite":
+        if action == "withdraw":
+            self.book.withdraw(ACTOR, token, "source-error")
+        elif action == "missing" and view["state"]=="accept-simulation" and self.records==PACKET:
+            self.book.source_changed(token, Context(current=(AGENDA,)))
+            self.records = (AGENDA,)
+        elif action == "correct":
+            self.book.schedule(ACTOR, token)
+            self.book.complete(self.book.view(ACTOR)["token"], make_draft(self.records))
+        elif action == "rewrite":
             self.book.act(ACTOR, token, "request-rewrite", "clarity")
-            self.book.regenerate(self.book.view(ACTOR)["token"], make_draft())
+            self.book.regenerate(self.book.view(ACTOR)["token"], make_draft(self.records))
         elif action == "accept":
             reason = "acknowledge-gap" if view["report"]["warnings"] else "checked"
             self.book.act(ACTOR, token, "accept-simulation", reason)
@@ -61,13 +70,19 @@ def review_page(lab):
         for claim in draft.get(field) or []:
             key = claim["evidence"][0]["spanId"]
             comparison += f"""<article><small>{field} · {escape(key)}</small>
-            <h3>{escape(claim['text'])}</h3><blockquote>{escape(view['evidence'][key])}</blockquote></article>"""
+            <h3>{escape(claim['text'])}</h3><blockquote>{escape(view['evidence'].get(key,'Source unavailable · prior draft only'))}</blockquote></article>"""
     buttons = ""
     if view["state"] == "pending":
         if not report["blockers"]:
-            buttons += '<button name="action" value="accept">Accept simulation</button>'
+            buttons += '<button name="action" value="accept">' + ("Acknowledge gap and accept" if report["warnings"] else "Accept simulation") + "</button>"
         buttons += """<button name="action" value="rewrite">Request rewrite · clarity</button>
         <button class="light" name="action" value="reject">Reject · unsupported</button>"""
+    elif view["state"] == "accept-simulation":
+        buttons = '<button name="action" value="withdraw">Withdraw · source error</button>'
+        if lab.records == PACKET:
+            buttons += '<button name="action" value="missing">Simulate missing minutes</button>'
+    elif view["state"] in ("withdrawn","reprocessing-failed"):
+        buttons = '<button name="action" value="correct">Prepare correction</button>'
     history = "".join(f"<li>{e.sequence} · {e.action} · {e.reason} · {e.actor}</li>" for e in view["history"])
     return f"""<div class="eyebrow">Private queue · generation {view['token'][0]}</div>
     <h1>Repair contract</h1><p class="flag">{escape(view['state'])} · {escape(label)}</p>
@@ -93,6 +108,9 @@ def shell(title, body, nonce, path):
     <main class="wrap" id="content" tabindex="-1">{body}</main>
     <footer><div class="wrap">Synthetic Comal County exercise · No official records or publication</div></footer>
     <script nonce="{nonce}">
+    const updates = new BroadcastChannel("synthetic-refresh");
+    if(location.pathname==="/review") updates.postMessage("refresh");
+    else updates.onmessage=()=>{{document.body.replaceChildren();location.reload()}};
     addEventListener("pagehide",()=>document.body.replaceChildren());
     addEventListener("pageshow",e=>{{if(e.persisted) location.reload()}});
     </script></body></html>"""

@@ -79,6 +79,18 @@ try {
     .getByText(/accept-simulation/)
     .first()
     .waitFor();
+  const accepted = await ticket();
+  await click("Simulate missing minutes");
+  await page.getByRole("button", { name: "Prepare correction" }).waitFor();
+  assert.equal((await post({ ticket: accepted, action: "withdraw" })).status(), 409);
+  await click("Prepare correction");
+  await page.getByText(/missing-disposition/).waitFor();
+  assert.doesNotMatch(await page.content(), /maximum \$300/);
+  await click(/Acknowledge gap/);
+  await click(/Withdraw/);
+  await click("Prepare correction");
+  await click(/Reject · unsupported/);
+  await page.getByText(/reject · unsupported/).waitFor();
   await click("End session");
   await go("/review", 403);
   assert.deepEqual(errors, []);
