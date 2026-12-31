@@ -298,3 +298,7 @@ Check the eight synthetic CLIs for unintended I/O and external inputs. `python3 
 ## Isolated rehearsal #16 · 2026-12-31
 
 Preserve monetary qualifiers and leave unquoted motions unresolved. The mock worker and independent validator now require up to and maximum wording. A disposition alone is insufficient for exact motion text, spending or appropriation. `python3 -B sandbox/exercise.py` blocked all ten injected defects and `python3 -B -m unittest discover -s sandbox` passed 42 tests. No actual facts or eligibility were assessed.
+
+## Isolated rehearsal #15 · 2026-12-31
+
+Exercise decision-to-schema compatibility without model inference. `python3 -B sandbox/projection.py` produced 15 structural examples (nine unknown), 64 citation references and one hard stop. Explicit no action cannot be expressed by v1. Do not substitute rejection or silence. `python3 -B -m unittest discover -s sandbox` passed 47 tests including exact dissent and split-part spans. No schema change, live integration or benchmark acceptance.
