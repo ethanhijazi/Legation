@@ -134,6 +134,19 @@ try {
   await reader.getByRole("heading", { name: "In agenda order" }).waitFor();
   await go("/meetings/2000-01-05", 200, reader);
   await reader.getByText(/Two parts/).waitFor();
+  await go("/methodology", 200, reader);
+  await fit(reader);
+  assert.doesNotMatch(await reader.content(), /Repair contract|mock-a|Private note/);
+  await reader.getByLabel("Issue category").selectOption("citation");
+  await click("Send private practice flag", reader);
+  await reader.getByRole("heading", { name: "Practice flag received" }).waitFor();
+  const flag = (form) => request.post(url + "/flag", { form, headers: { Origin: url } });
+  assert.equal((await flag({ record: "repair@1", issue: "amount" })).status(), 400);
+  assert.equal((await flag({ record: "access@1", issue: "private text" })).status(), 400);
+  await page.reload();
+  await page.getByText("access@1 · citation").waitFor();
+  await go("/proposals", 200, reader);
+  assert.doesNotMatch(await reader.content(), /access@1/);
   const initial = await ticket();
   assert.equal((await post({ ticket: initial, action: "accept" })).status(), 409);
   assert.equal(

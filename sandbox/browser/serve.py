@@ -10,7 +10,7 @@ from threading import RLock
 from urllib.parse import parse_qsl, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from pages import directory, detail, meetings, home
+from pages import directory, detail, meetings, home, methodology
 from catalog import snapshot, query, Absent
 from corrections import Ledger, Context
 from drafts import AGENDA, PACKET, Worker, Script, digest, encode, example
@@ -29,6 +29,7 @@ def make_draft(records=PACKET, wrong=False):
 class Lab:
     def __init__(self, phrase):
         self.phrase = phrase
+        self.flags = set()
         self.session = None
         self.attempts = 0
         self.lock = RLock()
@@ -85,6 +86,7 @@ def review_page(lab):
             buttons += '<button name="action" value="missing">Simulate missing minutes</button>'
     elif view["state"] in ("withdrawn","reprocessing-failed"):
         buttons = '<button name="action" value="correct">Prepare correction</button>'
+    flags = "".join(f"<li>{escape(key)} · {issue}</li>" for key,issue in sorted(lab.flags))
     history = "".join(f"<li>{e.sequence} · {e.action} · {e.reason} · {e.actor}</li>" for e in view["history"])
     return f"""<div class="eyebrow">Private queue · generation {view['token'][0]}</div>
     <h1>Repair contract</h1><p class="flag">{escape(view['state'])} · {escape(label)}</p>
@@ -93,12 +95,13 @@ def review_page(lab):
     <aside><h2>Decision</h2><p>Private note · Verify the ceiling, not spending.</p>
     <form method="post" action="/review/action"><input type="hidden" name="ticket" value="{digest(view['token'])}">{buttons}</form>
     <h3>Changed fields</h3><p>{escape(', '.join(view['changed']) or 'None')}</p>
+    <h3>Private practice flags</h3><ul>{flags}</ul>
     <h3>History</h3><ol>{history}</ol>
     <form method="post" action="/review/logout"><button class="light">End session</button></form></aside></div>"""
 
 
 def shell(title, body, nonce, path):
-    links = [("/","Home"),("/proposals","All proposals"),("/meetings","Meetings"),("/review","Reviewer")]
+    links = [("/","Home"),("/proposals","All proposals"),("/meetings","Meetings"),("/methodology","Methodology"),("/review","Reviewer")]
     nav = "".join(f'<a href="{href}"' + (' aria-current="page"' if href==path.split("?")[0] else '') +
                   f'>{label}</a>' for href,label in links)
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
@@ -178,6 +181,15 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 <= size <= 2048 or self.headers.get("Transfer-Encoding") or target.query:
                 return self.page(400,"Invalid form")
             form = parse(self.rfile.read(size).decode())
+            if path=="/flag":
+                allowed = {r["id"]+"@"+str(r["revision"]) for r in snapshot(lab)[0]}
+                if (set(form)!={"record","issue"} or form["record"] not in allowed
+                        or form["issue"] not in ("amount","stage","citation")):
+                    return self.page(400,"Invalid practice flag")
+                if len(lab.flags)>=12:
+                    return self.page(429,"Session limit reached")
+                lab.flags.add((form["record"],form["issue"]))
+                return self.page(200,"Practice flag received",'<h1>Practice flag received</h1><a href="/methodology">Return to methodology</a>')
             if path=="/review/login":
                 if lab.attempts>=8:
                     return self.page(429,"Restart the rehearsal")
@@ -205,6 +217,8 @@ class Handler(BaseHTTPRequestHandler):
                 <form method="post" action="/review/login" autocomplete="off"><label>Temporary rehearsal phrase
                 <input name="phrase" type="password" required autocomplete="off"></label><button>Sign in</button></form>""")
             return self.page(200,"Review queue",review_page(lab))
+        if path=="/methodology":
+            return self.page(*methodology(snapshot(lab)[0]))
         if path=="/meetings" or path.startswith("/meetings/"):
             return self.page(*meetings(snapshot(lab)[0],None if path=="/meetings" else path[10:]))
         if path.startswith("/proposals/"):

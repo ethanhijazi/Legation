@@ -125,3 +125,21 @@ def home(rows):
     <aside><h2>Highlights</h2><p>Trial rule · All deferred or withdrawn agenda items, newest meeting first.</p>
     {highlights or '<p>None meet this rule.</p>'}
     <h2>Upcoming decisions</h2><p>No future action dates are documented in this exercise.</p></aside></div>"""
+
+def methodology(rows):
+    dates = sorted({r["date"] for r in rows})
+    coverage = f"{dates[0]} through {dates[-1]}" if dates else "No available dates"
+    choices = "".join(f'<option value="{r["id"]}@{r["revision"]}">{escape(r["title"])} · {r["date"]}</option>' for r in rows)
+    return 200, "Methodology", f"""<div class="eyebrow">Independent exercise · Synthetic</div>
+    <h1>How to read these examples</h1><div class="grid"><section>
+    <h2>Scope and limits</h2><p>{len(rows)} visible examples across {len(dates)} invented meeting dates. {coverage}.</p>
+    <p>These examples illustrate the Comal County Commissioners Court format. They do not represent actual county actions or complete coverage. No county endorsement or live synchronization is implied.</p>
+    <h2>What counts as evidence?</h2><p>Agenda wording shows the request. Only a supported minutes excerpt can establish a decision. A spending ceiling does not show money spent. Missing evidence remains unknown.</p>
+    <p>Follow each source number for the invented section and version. Local examples have no official document links. A missing or superseded source can remove an item from view.</p>
+    <h2>Who checks the wording?</h2><p>Four examples were selected in advance. A scripted response simulates a draft for one more item. Local reviewers can rehearse checks and corrections. No live AI, human verification of official records, public votes or popularity ranking is involved.</p>
+    <h2>Highlights and corrections</h2><p>The trial rule shows every deferred or withdrawn agenda item by meeting date. A reviewer retraction is different. It hides earlier details until a replacement is checked.</p></section>
+    <aside><h2>Flag an example</h2><p>Practice only. A category and example revision remain in this private session until the server stops. No contact details, free text, emails or public comments.</p>
+    <form action="/flag" method="post">
+    <label>Example<select name="record">{choices}</select></label>
+    <label>Issue category<select name="issue"><option value="amount">Amount</option><option value="stage">Stage</option><option value="citation">Citation</option></select></label>
+    <button>Send private practice flag</button></form></aside></div>"""

@@ -344,3 +344,7 @@ Group only visible synthetic records into meeting navigation. `LEGATION_BENCHMAR
 ## Isolated rehearsal #26 · 2026-12-31
 
 Explain deterministic synthetic Highlights on the reader home. `LEGATION_BENCHMARK_CHROMIUM=/tmp/chromium node sandbox/browser/check.mjs` passed responsive layout, fixed-order reasons for deferral and withdrawal, directory navigation and hidden drafts. Trial criteria only. No live D-07 decision or popularity data.
+
+## Isolated rehearsal #27 · 2026-12-31
+
+Add synthetic coverage and private practice flags. `LEGATION_BENCHMARK_CHROMIUM=/tmp/chromium node sandbox/browser/check.mjs` passed scope, category and visible-revision constraints, unauthorized draft ID denial and reviewer-only flag display. Memory only, deduplicated and capped at 12 combinations. No external contacts, free text, legal claims or official archive.
