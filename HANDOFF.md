@@ -5,7 +5,7 @@
 
 Updated 2026-12-31. Continuation branch `dev/legation-benchmark` starts at main `666236b` ([PR #6](https://github.com/ethanhijazi/Legation/pull/6)). `main` contains [PR #3](https://github.com/ethanhijazi/Legation/pull/3) and [PR #4](https://github.com/ethanhijazi/Legation/pull/4) (`10fb3ee`). Continue this review on `dev/legation-benchmark`. The [Trello board](https://trello.com/b/w91WSo0x/legation) supplies the roadmap. Live board checked 2026-12-31. #04 is Done. #07, #11, #14, #17, #21 and #29 are in Needs review. The table below reports repository evidence and prior development checks. Check the live board and [acceptance gates](docs/acceptance-v0.1.md) before changing status.
 
-**Delegated offline work** — [Sandbox commands and evidence](sandbox/README.md). Last tested implementation `dcb10d5`. This is separate from the human benchmark. No downstream cards were moved or accepted.
+**Delegated offline work** — [Sandbox commands and evidence](sandbox/README.md). [Private browser rehearsal](sandbox/browser/README.md) now covers local review through reader withdrawal. Run `python3 -B sandbox/browser/serve.py` from the repository root. This is separate from the human benchmark. No downstream cards were moved or accepted.
 
 ## Resume in a fresh checkout
 
@@ -360,3 +360,7 @@ Measure a bounded loopback reader workload. `python3 -B sandbox/browser/measure.
 ## Isolated rehearsal #36 · 2026-12-31
 
 Test synthetic restore against a separately retained latest-state digest. `python3 -B sandbox/browser/restore.py` exercised actual loopback requests through approval and withdrawal. Older accepted-only, truncated, substituted-action and wrong-version journals were rejected. Replay into a new in-memory server denied the old session, kept details withdrawn and left replacement pending. No external import, database, real files or production recovery claim.
+
+## Isolated rehearsal #33 · 2026-12-31
+
+Verify every synthetic reader record and document the private walkthrough. `LEGATION_BENCHMARK_CHROMIUM=/tmp/chromium node sandbox/browser/check.mjs` passed exact fields and direct-ID parity across all pages before acceptance, after acceptance, after withdrawal, after correction and after rejection. ESLint, Prettier and `python3 -B -m unittest discover -s sandbox` (54 tests) passed. See [launch, limitations and recovery](sandbox/browser/README.md). No change to live application code. Next product step is still private #07 clip 20 human review and #11 reconciliation.

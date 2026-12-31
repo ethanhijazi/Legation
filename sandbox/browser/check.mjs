@@ -62,10 +62,45 @@ try {
     const html = await reply.text();
     assert.doesNotMatch(
       html,
-      /999|Private note|mock-a|source-error|unsupported:|clarity|ticket|reviewerId/,
+      /\$999|Private note|mock-a|source-error|unsupported:|clarity|ticket|reviewerId/,
     );
     return html;
   };
+  const inspectRecords = async (expected) => {
+    const ids = [];
+    for (let n = 1; n <= Math.ceil(expected / 2); n++) {
+      const data = JSON.parse(await read("?page=" + n));
+      assert.equal(data.synthetic, true);
+      assert.equal(data.total, expected);
+      for (const item of data.items) {
+        assert.deepEqual(
+          Object.keys(item).sort(),
+          [
+            "synthetic",
+            "id",
+            "date",
+            "order",
+            "kind",
+            "title",
+            "stage",
+            "original",
+            "explanation",
+            "motion",
+            "votes",
+            "evidence",
+            "revision",
+            "corrected",
+          ].sort(),
+        );
+        assert.equal(item.synthetic, true);
+        assert.deepEqual(JSON.parse(await read("?id=" + item.id)), item);
+        ids.push(item.id);
+      }
+    }
+    assert.equal(new Set(ids).size, expected);
+    assert.equal(ids.includes("repair"), expected === 5);
+  };
+  await inspectRecords(4);
   await read("?id=repair", 404);
   await read("?id=outside", 404);
   await read("?q=x&q=y", 400);
@@ -82,7 +117,7 @@ try {
     "Access schedule",
   ]);
   assert.equal(await page.getByText("Why this is highlighted").count(), 2);
-  assert.doesNotMatch(await page.content(), /999|Private note|Repair contract/);
+  assert.doesNotMatch(await page.content(), /\$999|Private note|Repair contract/);
   await page.getByText(/Explore all proposals/).click();
   await page.getByText(/4 covered items/).waitFor();
   await go("/proposals");
@@ -107,7 +142,7 @@ try {
   await page.getByText(/Updates delayed/).waitFor();
   await go("/proposals?from=wrong", 400);
   await go("/review", 403);
-  assert.doesNotMatch(await page.content(), /999|Private note/);
+  assert.doesNotMatch(await page.content(), /\$999|Private note/);
   const post = (form, origin = url) =>
     request.post(url + "/review/action", { form, headers: { Origin: origin }, maxRedirects: 0 });
   assert.equal((await post({ action: "accept" })).status(), 403);
@@ -118,7 +153,7 @@ try {
   const ticket = async () => page.locator("[name=ticket]").inputValue();
   const reader = await context.newPage();
   await go("/proposals/repair", 404, reader);
-  assert.doesNotMatch(await reader.content(), /999|Private note|Repair contract/);
+  assert.doesNotMatch(await reader.content(), /\$999|Private note|Repair contract/);
   await go("/proposals/sample", 200, reader);
   await reader.getByText(/No confirmed decision/).waitFor();
   await fit(reader);
@@ -164,6 +199,7 @@ try {
     .getByText(/accept-simulation/)
     .first()
     .waitFor();
+  await inspectRecords(5);
   assert.match(await read("?id=repair"), /maximum \$300/);
   assert.match(await read("?q=contract"), /Repair contract/);
   await go("/proposals/repair", 200, reader);
@@ -193,6 +229,7 @@ try {
   await go("/meetings", 200, history);
   assert.doesNotMatch(await history.content(), /2000-01-02/);
   await cache.close();
+  await inspectRecords(4);
   const notice = await read("?id=repair");
   assert.match(notice, /Withdrawn for review/);
   assert.doesNotMatch(notice, /maximum|contract|approved/);
@@ -202,6 +239,7 @@ try {
   assert.doesNotMatch(await page.content(), /maximum \$300/);
   await click(/Acknowledge gap/);
   assert.doesNotMatch(await read("?id=repair"), /maximum \$300/);
+  await inspectRecords(5);
   await reader.getByText(/Corrected after withdrawal/).waitFor();
   assert.doesNotMatch(await reader.content(), /\$300|\$999|Private note/);
   await reader.close();
@@ -209,6 +247,7 @@ try {
   await click("Prepare correction");
   await click(/Reject · unsupported/);
   await page.getByText(/reject · unsupported/).waitFor();
+  await inspectRecords(4);
   const other = await context.newPage();
   await go("/review", 200, other);
   await click("End session");

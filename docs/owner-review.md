@@ -2,6 +2,8 @@
 
 Use `dev/legation-benchmark` based on main `666236b`. The worksheet fixes at `16a8f56` separate HTML drafts by print layout. Finish any older HTML draft in its original file. Clip 20 uses PDF drafts and is unaffected.
 
+For a private practice run without credentials or county records, follow the [synthetic browser walkthrough](../sandbox/browser/README.md). The temporary local phrase is for that process only. This cannot complete a benchmark review.
+
 ## First, review one development meeting
 
 From the repository root on `dev/legation-benchmark`, use the private development machine that already has the approved archive settings. Keep credentials there. Use Node 24, pnpm 12.23.0, installed frozen dependencies, Poppler and util-linux. Check that `LEGATION_APP_ENV` is set to `development` in the environment or ignored `.env.local`.
