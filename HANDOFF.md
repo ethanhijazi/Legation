@@ -324,3 +324,7 @@ Exercise a loopback-only private review screen using the existing Ledger. `pytho
 ## Isolated rehearsal #19 · 2026-12-31
 
 Exercise synthetic withdrawal and correction in the browser. `LEGATION_BENCHMARK_CHROMIUM=/tmp/chromium node sandbox/browser/check.mjs` reproduced a missing-evidence error and passed after showing an unavailable marker, requiring re-review and removing the old approval from the replacement. Manual withdrawal, rejection and stale withdrawal denial passed. No publication.
+
+## Isolated rehearsal #22 · 2026-12-31
+
+Add a separate loopback synthetic reader projection. Four explicitly selected static examples plus a version-checked Ledger item. `LEGATION_BENCHMARK_CHROMIUM=/tmp/chromium node sandbox/browser/check.mjs` passed denial, no-store responses, hidden direct IDs, validation, search and withdrawal checks. No app imports, hosted data, public interfaces or real approval.

@@ -10,6 +10,7 @@ from threading import RLock
 from urllib.parse import parse_qsl, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from catalog import snapshot, query, Absent
 from corrections import Ledger, Context
 from drafts import AGENDA, PACKET, Worker, Script, digest, encode, example
 
@@ -130,14 +131,14 @@ class Handler(BaseHTTPRequestHandler):
     def send_error(self, code, *args, **kwargs):
         self.page(code, "Unavailable")
 
-    def page(self, status, title, body="", redirect=None, cookie=None):
+    def page(self, status, title, body="", redirect=None, cookie=None, data=None):
         nonce = secrets.token_hex(16)
-        payload = shell(title, body or f"<h1>{escape(title)}</h1>", nonce, self.path).encode()
+        payload = encode(data) if data is not None else shell(title, body or f"<h1>{escape(title)}</h1>", nonce, self.path).encode()
         self.send_response(status)
         for k,v in {
             "Cache-Control":"private, no-store, max-age=0", "Referrer-Policy":"same-origin",
             "X-Content-Type-Options":"nosniff","X-Robots-Tag":"noindex, nofollow",
-            "Content-Type":"text/html; charset=utf-8","Content-Length":str(len(payload)),
+            "Content-Type":"application/json" if data is not None else "text/html; charset=utf-8","Content-Length":str(len(payload)),
             "Content-Security-Policy":f"default-src 'none'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'; style-src 'nonce-{nonce}'; script-src 'nonce-{nonce}'"
         }.items():
             self.send_header(k,v)
@@ -153,6 +154,8 @@ class Handler(BaseHTTPRequestHandler):
         with self.server.lab.lock:
             try:
                 return self.route()
+            except Absent:
+                return self.page(404,"Unavailable")
             except (ValueError, UnicodeError):
                 return self.page(400,"Invalid request")
 
@@ -201,6 +204,9 @@ class Handler(BaseHTTPRequestHandler):
                 <form method="post" action="/review/login" autocomplete="off"><label>Temporary rehearsal phrase
                 <input name="phrase" type="password" required autocomplete="off"></label><button>Sign in</button></form>""")
             return self.page(200,"Review queue",review_page(lab))
+        if path == "/records":
+            data = query(*snapshot(lab), parse(target.query))
+            return self.page(200, "Synthetic records", data=data)
         if path=="/":
             return self.page(200,"Reader rehearsal")
         return self.page(404,"Unavailable")

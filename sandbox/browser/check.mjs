@@ -54,9 +54,26 @@ try {
       );
     }
   };
+  const request = context.request;
+  const read = async (params = "", status = 200) => {
+    const reply = await request.get(url + "/records" + params);
+    assert.equal(reply.status(), status);
+    assert.match(reply.headers()["cache-control"], /no-store/);
+    const html = await reply.text();
+    assert.doesNotMatch(
+      html,
+      /999|Private note|mock-a|source-error|unsupported:|clarity|ticket|reviewerId/,
+    );
+    return html;
+  };
+  await read("?id=repair", 404);
+  await read("?id=outside", 404);
+  await read("?q=x&q=y", 400);
+  await read("?page=0", 400);
+  await read("?status=bad", 400);
+  assert.doesNotMatch(await read("?q=contract"), /Repair contract/);
   await go("/review", 403);
   assert.doesNotMatch(await page.content(), /999|Private note/);
-  const request = context.request;
   const post = (form, origin = url) =>
     request.post(url + "/review/action", { form, headers: { Origin: origin }, maxRedirects: 0 });
   assert.equal((await post({ action: "accept" })).status(), 403);
@@ -79,14 +96,21 @@ try {
     .getByText(/accept-simulation/)
     .first()
     .waitFor();
+  assert.match(await read("?id=repair"), /maximum \$300/);
+  assert.match(await read("?q=contract"), /Repair contract/);
   const accepted = await ticket();
   await click("Simulate missing minutes");
   await page.getByRole("button", { name: "Prepare correction" }).waitFor();
   assert.equal((await post({ ticket: accepted, action: "withdraw" })).status(), 409);
+  const notice = await read("?id=repair");
+  assert.match(notice, /Withdrawn for review/);
+  assert.doesNotMatch(notice, /maximum|contract|approved/);
+  assert.doesNotMatch(await read("?q=contract"), /Repair contract/);
   await click("Prepare correction");
   await page.getByText(/missing-disposition/).waitFor();
   assert.doesNotMatch(await page.content(), /maximum \$300/);
   await click(/Acknowledge gap/);
+  assert.doesNotMatch(await read("?id=repair"), /maximum \$300/);
   await click(/Withdraw/);
   await click("Prepare correction");
   await click(/Reject · unsupported/);
