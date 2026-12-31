@@ -11,11 +11,12 @@ const script = await fixtureBundle(`
  import {createRoot} from "react-dom/client";
  import {Directory} from "/src/reader/Directory.tsx";
  import {ProposalDetail} from "/src/reader/ProposalDetail.tsx";
+ import {MeetingArchive} from "/src/reader/MeetingArchive.tsx";
  const root=createRoot(document.getElementById("app"));
  let catalog;
  function draw(){
  const [path,query]=location.hash.slice(1).split("?");
- const Component=path.startsWith("item/")?ProposalDetail:Directory;
+ const Component=path.startsWith("item/")?ProposalDetail:path.startsWith("meeting")?MeetingArchive:Directory;
  root.render(React.createElement(Component,{catalog,query,path}));
  }
  window.show=data=>{catalog=data;draw()};
@@ -117,6 +118,30 @@ try {
     await page.getByText(/No confirmed outcome/).waitFor();
     await page.getByText(/Corrected on/).waitFor();
     await fits();
+    await page.getByRole("link", { name: "View meeting" }).click();
+    await page.getByText(/2 recorded parts/).waitFor();
+    await fits();
+    await page.getByRole("link", { name: "Meeting archive" }).click();
+    await page.getByText("1 visible item").waitFor();
+    await show({
+      ...visible,
+      items: [
+        { ...item, ordinal: 2, id: "second", title: "Later routine matter", section: "Routine" },
+        item,
+      ],
+    });
+    await page.getByText("2 visible items").waitFor();
+    await page.getByRole("link", { name: item.date }).click();
+    await page.getByText("Later routine matter").waitFor();
+    assert.deepEqual(await page.locator("article h3").allTextContents(), [
+      item.title,
+      "Later routine matter",
+    ]);
+    await show({ ...visible, items: [{ ...item, minutes: "pending", session: "special" }] });
+    await page.getByText(/Special meeting.*Minutes pending/).waitFor();
+    await show(visible);
+    await page.getByRole("link", { name: item.title }).click();
+    await page.getByText("Original wording", { exact: true }).waitFor();
     const gone = project(
       [{ ...row, release: { ...row.release!, status: "fixture-withdrawn" } }],
       "ready",

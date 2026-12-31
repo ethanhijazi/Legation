@@ -129,6 +129,7 @@ export function Directory({ catalog, query = "" }: { catalog: Catalog; query?: s
             <ItemCard key={item.id} item={item} />
           ))}
           <nav aria-label="Result pages">
+            <a href="#meetings">Meeting archive</a>
             {result.page > 1 && <a href={href(result.page - 1)}>Previous page</a>}
             {result.page < result.pages && <a href={href(result.page + 1)}>Next page</a>}
           </nav>

@@ -14,6 +14,8 @@ export interface ReaderItem {
   date: string;
   ordinal: number;
   parts: number;
+  session: "unspecified" | "special" | "cancelled";
+  minutes: "approved" | "pending" | "missing" | "unavailable";
   section: string;
   number: string;
   kind: AgendaItemKind;
@@ -96,7 +98,12 @@ export function meetings(items: readonly ReaderItem[]) {
     const group = groups.get(item.meeting) ?? [];
     if (
       group.some(
-        (i) => i.date !== item.date || i.parts !== item.parts || i.ordinal === item.ordinal,
+        (i) =>
+          i.date !== item.date ||
+          i.parts !== item.parts ||
+          i.session !== item.session ||
+          i.minutes !== item.minutes ||
+          i.ordinal === item.ordinal,
       )
     )
       throw Error("Conflicting meeting");

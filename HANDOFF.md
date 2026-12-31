@@ -466,3 +466,7 @@ Four [tests](src/reader/projection.test.ts) passed via `node_modules/.bin/vitest
 ## #24 offline Show cited claims, original wording and a separate decision timeline · 2026-12-31
 
 [ProposalDetail](src/reader/ProposalDetail.tsx) supports keyboard disclosure of cited ranges, unknowns, corrections, missing wording and ID-specific generic withdrawals. Browser tests also use isolated layout cases for long titles and unavailable decisions. `LEGATION_BENCHMARK_CHROMIUM=/tmp/chromium node scripts/check-reader.mts` passed at 375 and 1280 pixels, plus typecheck and targeted ESLint. No routes, live sources or acceptance. Next #25 meeting navigation.
+
+## #25 offline Group split meeting records and preserve visible agenda order · 2026-12-31
+
+[MeetingArchive](src/reader/MeetingArchive.tsx) and directory links use only projected items and explicitly supplied order. Synthetic decision records have approved fixture minutes. Other session and minutes states are display-only cases. No invented county links. `LEGATION_BENCHMARK_CHROMIUM=/tmp/chromium node scripts/check-reader.mts` passed at 375 and 1280 pixels, plus typecheck and targeted ESLint. No routes, live sources or acceptance. Next #26 trial highlights with visible reasons.

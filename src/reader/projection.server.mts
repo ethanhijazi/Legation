@@ -94,6 +94,8 @@ function visible({ ledger, current, release }: Candidate): ReaderItem | null {
     date: z.iso.date().parse(release.meetingDate),
     ordinal: z.int().positive().parse(release.ordinal),
     parts: decision.agendaParts.length,
+    session: "unspecified",
+    minutes: "approved",
     section: p.section.label,
     number: p.itemNumber,
     kind: p.kind,
