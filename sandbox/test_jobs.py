@@ -68,3 +68,31 @@ class Recovery(unittest.TestCase):
         self.assertFalse(q.retry("toy-a"))
         self.assertIsNone(q.claim("toy-a"))
         self.assertFalse(q.results)
+
+    def test_rollbacks_cannot_reuse_tickets(self):
+        backup = self.q.snapshot()
+        stale = self.q.claim("toy-a")
+        restored = Queue.restart(backup)
+        parallel = Queue.restart(backup)
+        current = restored.claim("toy-a")
+        self.assertEqual(current.fence, stale.fence)
+        self.assertFalse(restored.finish(stale))
+        self.assertFalse(restored.finish(parallel.claim("toy-a")))
+        self.assertFalse(restored.results)
+        self.assertTrue(restored.finish(current))
+
+    def test_corrupt_and_incompatible_snapshot(self):
+        backup = self.q.snapshot()
+        for bad in (backup[:-2], backup.replace("toy-queue-v1", "old"),
+                    backup.replace("toy-a","toy-b")):
+            with self.assertRaises(ValueError):
+                Queue.restart(bad)
+        self.assertEqual(self.q.snapshot(), backup)
+
+    def test_restored_worker_needs_a_new_claim(self):
+        old = self.q.claim("toy-a")
+        restored = Queue.restart(self.q.snapshot())
+        self.assertFalse(restored.finish(old))
+        self.assertIsNone(restored.claim("toy-a"))
+        restored.tick(6)
+        self.assertTrue(restored.finish(restored.claim("toy-a")))

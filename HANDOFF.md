@@ -282,3 +282,7 @@ Exercise synthetic pause, outage, backlog and budget alerts. `python3 -B sandbox
 ## Isolated rehearsal #12 · 2026-12-31
 
 Hold incomplete or substituted split records for review. Removing the second conflicting part previously returned a deferral. The synthetic inventory now requires explicit silence or the complete recorded part. `python3 -B sandbox/motions.py` preserved the original 16 outcomes and `python3 -B -m unittest discover -s sandbox` passed 34 tests including deletion of every individual fragment. No product change or real decision.
+
+## Isolated rehearsal #13 · 2026-12-31
+
+Fence pre-restore tickets from a new queue incarnation. Reproduced a stale commit after rolling back before the first claim. Restored workers must now reacquire after lease expiry. Versioned JSON snapshots check accidental damage only and are trusted in-process fixtures. `python3 -B sandbox/jobs.py` and `python3 -B -m unittest discover -s sandbox` passed 37 tests including parallel restores. No database or live backup access.

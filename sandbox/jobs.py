@@ -1,5 +1,6 @@
 """Single-threaded logical clock and replayable synthetic work queue. No workers or I/O."""
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass, field
+from hashlib import sha256
 import json
 import sys
 
@@ -12,6 +13,7 @@ class Ticket:
     revision: int
     stage: str
     fence: int
+    instance: object = field(repr=False)
 
 
 class Queue:
@@ -19,17 +21,27 @@ class Queue:
         if not (1 <= concurrency <= 4 and 0 <= retries <= 4 and 1 <= batch <= 8):
             raise ValueError("Unsafe limits")
         self.concurrency, self.retries, self.batch = concurrency, retries, batch
+        self._instance = object()
         self.now = self.fence = 0
         self.jobs, self.results, self.history = {}, {}, []
 
     def snapshot(self):
-        return json.dumps(self.__dict__, sort_keys=True)
+        state = {k: v for k, v in vars(self).items() if k != "_instance"}
+        body = json.dumps(state, sort_keys=True)
+        return json.dumps(["toy-queue-v1", sha256(body.encode()).hexdigest(), body])
 
     @classmethod
     def restart(cls, checkpoint):
         # Test-only simulation of restoring our own trusted committed state.
+        # Detect accidental corruption, not maliciously replaced checkpoints.
+        format_id, checksum, body = json.loads(checkpoint)
+        if format_id != "toy-queue-v1" or not isinstance(body, str) or sha256(body.encode()).hexdigest() != checksum:
+            raise ValueError("Damaged or unsupported snapshot")
         q = cls()
-        q.__dict__.update(json.loads(checkpoint))
+        state = json.loads(body)
+        if set(state) != set(vars(q)) - {"_instance"}:
+            raise ValueError("Invalid state")
+        q.__dict__.update(state)
         return q
 
     def trigger(self, items, revision):
@@ -59,7 +71,7 @@ class Queue:
         self.fence += 1
         job.update(state="running", fence=self.fence, expires=self.now + 5,
                    attempts=job["attempts"]+1, last=self.now)
-        return Ticket(item, job["revision"], job["stage"], self.fence)
+        return Ticket(item, job["revision"], job["stage"], self.fence, self._instance)
 
     def _fail(self, item, job, reason):
         failed_at = job["expires"] if reason == "lease expired" else self.now
@@ -72,8 +84,12 @@ class Queue:
             job.update(state="ready", due=failed_at + 2 ** (job["attempts"] - 1))
 
     def finish(self, ticket, outcome="ok"):
-        job = self.jobs[ticket.item]
-        if any(job.get(k) != v for k, v in asdict(ticket).items() if k != "item") or job["state"] != "running":
+        if not isinstance(ticket, Ticket) or ticket.instance is not self._instance:
+            return False
+        job = self.jobs.get(ticket.item)
+        if not job or job["state"] != "running" or (
+                ticket.revision, ticket.stage, ticket.fence) != (
+                job["revision"], job["stage"], job["fence"]):
             return False
         if outcome != "ok":
             self._fail(ticket.item, job, outcome)
