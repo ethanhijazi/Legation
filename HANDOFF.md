@@ -266,3 +266,7 @@ Reject unsupported synthetic assertions and changed source spans. `python3 -B sa
 ## Isolated rehearsal #18 · 2026-12-31
 
 Model version-bound mock review actions and concurrent decisions. `python3 -B sandbox/review.py` ran a mock transition. `python3 -B -m unittest discover -s sandbox` passed 21 tests. In-memory lock, detached views, logical sequence and mock membership only. No auth service, human approval, real dashboard or publication. Live #15–17 remain prerequisites. Next rehearsal is #19.
+
+## Isolated rehearsal #19 · 2026-12-31
+
+Simulate withdrawal and source-aware correction history. `python3 -B sandbox/corrections.py` produced a private mock removal notice. `python3 -B -m unittest discover -s sandbox` passed 24 tests. In-memory history only. No public link or publishing route. #16 and #18 remain unaccepted. Next is an end-to-end synthetic regression check, separate from the closed #07 evaluation.
