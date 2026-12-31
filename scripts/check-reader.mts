@@ -12,11 +12,12 @@ const script = await fixtureBundle(`
  import {Directory} from "/src/reader/Directory.tsx";
  import {ProposalDetail} from "/src/reader/ProposalDetail.tsx";
  import {MeetingArchive} from "/src/reader/MeetingArchive.tsx";
+ import {ReaderHome} from "/src/reader/ReaderHome.tsx";
  const root=createRoot(document.getElementById("app"));
  let catalog;
  function draw(){
  const [path,query]=location.hash.slice(1).split("?");
- const Component=path.startsWith("item/")?ProposalDetail:path.startsWith("meeting")?MeetingArchive:Directory;
+ const Component=path==="home"?ReaderHome:path.startsWith("item/")?ProposalDetail:path.startsWith("meeting")?MeetingArchive:Directory;
  root.render(React.createElement(Component,{catalog,query,path}));
  }
  window.show=data=>{catalog=data;draw()};
@@ -150,6 +151,13 @@ try {
     await show(gone);
     await page.getByText(/record was withdrawn/).waitFor();
     assert.equal((await page.locator("body").innerText()).includes("$400"), false);
+    await page.getByRole("link", { name: "All proposals" }).click();
+    await show(visible);
+    await page.getByRole("link", { name: "Home" }).click();
+    await page.getByText("Why this is highlighted").waitFor();
+    await fits();
+    await page.getByRole("link", { name: "Check the timeline and evidence" }).click();
+    await page.getByText("Original wording", { exact: true }).waitFor();
     await page.getByRole("link", { name: "All proposals" }).click();
     await show(project([]));
     await page.getByText("No records available yet.").waitFor();
