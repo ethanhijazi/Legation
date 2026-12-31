@@ -103,6 +103,14 @@ try {
   await page.getByText(/unsupported:approvedAmount/).waitFor();
   await fit();
   const ticket = async () => page.locator("[name=ticket]").inputValue();
+  const reader = await context.newPage();
+  await go("/proposals/repair", 404, reader);
+  assert.doesNotMatch(await reader.content(), /999|Private note|Repair contract/);
+  await go("/proposals/sample", 200, reader);
+  await reader.getByText(/No confirmed decision/).waitFor();
+  await fit(reader);
+  await reader.getByRole("link", { name: "Source 1" }).first().click();
+  assert.equal(await reader.locator(":focus").getAttribute("id"), "source-1");
   const initial = await ticket();
   assert.equal((await post({ ticket: initial, action: "accept" })).status(), 409);
   assert.equal(
@@ -119,10 +127,28 @@ try {
     .waitFor();
   assert.match(await read("?id=repair"), /maximum \$300/);
   assert.match(await read("?q=contract"), /Repair contract/);
+  await go("/proposals/repair", 200, reader);
+  await reader
+    .getByText(/maximum \$300/)
+    .first()
+    .waitFor();
+  const cache = await browser.newContext({ serviceWorkers: "block" });
+  const history = await cache.newPage();
+  history.setDefaultTimeout(4000);
+  await go("/proposals/repair", 200, history);
+  await go("/proposals", 200, history);
   const accepted = await ticket();
   await click("Simulate missing minutes");
   await page.getByRole("button", { name: "Prepare correction" }).waitFor();
   assert.equal((await post({ ticket: accepted, action: "withdraw" })).status(), 409);
+  await reader.getByRole("heading", { name: "Withdrawn for review." }).waitFor();
+  await history.goBack();
+  await history.getByRole("heading", { name: "Withdrawn for review." }).waitFor();
+  for (const target of [reader, history]) {
+    assert.doesNotMatch(await target.content(), /Repair contract|\$300|\$999|Private note/);
+    await go("/proposals/repair", 410, target);
+  }
+  await cache.close();
   const notice = await read("?id=repair");
   assert.match(notice, /Withdrawn for review/);
   assert.doesNotMatch(notice, /maximum|contract|approved/);
@@ -132,6 +158,9 @@ try {
   assert.doesNotMatch(await page.content(), /maximum \$300/);
   await click(/Acknowledge gap/);
   assert.doesNotMatch(await read("?id=repair"), /maximum \$300/);
+  await reader.getByText(/Corrected after withdrawal/).waitFor();
+  assert.doesNotMatch(await reader.content(), /\$300|\$999|Private note/);
+  await reader.close();
   await click(/Withdraw/);
   await click("Prepare correction");
   await click(/Reject · unsupported/);

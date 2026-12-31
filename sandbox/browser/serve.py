@@ -10,7 +10,7 @@ from threading import RLock
 from urllib.parse import parse_qsl, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from pages import directory
+from pages import directory, detail
 from catalog import snapshot, query, Absent
 from corrections import Ledger, Context
 from drafts import AGENDA, PACKET, Worker, Script, digest, encode, example
@@ -205,6 +205,8 @@ class Handler(BaseHTTPRequestHandler):
                 <form method="post" action="/review/login" autocomplete="off"><label>Temporary rehearsal phrase
                 <input name="phrase" type="password" required autocomplete="off"></label><button>Sign in</button></form>""")
             return self.page(200,"Review queue",review_page(lab))
+        if path.startswith("/proposals/"):
+            return self.page(*detail(*snapshot(lab),path.removeprefix("/proposals/")))
         if path == "/proposals":
             return self.page(*directory(*snapshot(lab), parse(target.query)))
         if path == "/records":

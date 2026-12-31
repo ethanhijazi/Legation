@@ -196,3 +196,28 @@ button {
 article h2 a {
   text-decoration-thickness: 1px;
 }
+.timeline {
+  border-left: 2px solid #cbd8d1;
+  list-style: none;
+  padding: 0 0 0 1.3rem;
+  margin: 1rem 0 2rem;
+}
+.timeline li {
+  position: relative;
+}
+.timeline li:before {
+  content: "";
+  position: absolute;
+  left: -1.7rem;
+  top: 0.4rem;
+  width: 0.65rem;
+  height: 0.65rem;
+  background: #16554b;
+  border-radius: 1rem;
+}
+li:target {
+  background: #fff2cf;
+}
+aside ol {
+  padding-left: 1.3rem;
+}

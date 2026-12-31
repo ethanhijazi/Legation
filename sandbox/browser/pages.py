@@ -48,3 +48,33 @@ def directory(rows, notices, params):
     {alert}{controls}<p>{count} covered items · Page {number} of {pages}</p>{results}
     <nav aria-label="Results">{link(number-1,"Previous") if number>1 else ""}
     {link(number+1,"Next") if number<pages else ""}</nav>"""
+
+def detail(rows, notices, slug):
+    record = query(rows, notices, {"id": slug})
+    if "notice" in record:
+        return 410,"Withdrawn",'<h1>Withdrawn for review.</h1><p>Earlier details are unavailable.</p><a href="/proposals">Back to directory</a>'
+    r = record
+    def cite(text):
+        for i, (section, quote) in enumerate(r["evidence"],1):
+            if text in quote:
+                return f'{escape(text)} <a href="#source-{i}">Source {i}</a>'
+        raise ValueError("Missing synthetic reference")
+    evidence = "".join(f'<li id="source-{i}" tabindex="-1"><b>Section {escape(section)} · v1</b><p>{escape(text)}</p></li>'
+                       for i,(section,text) in enumerate(r["evidence"],1))
+    explanation = "".join(f"<p>{cite(text)}</p>" for text in r["explanation"])
+    decision = cite(r["explanation"][-1]) if r["stage"]!="unknown" else "No confirmed decision in the available example."
+    motion = cite(r["motion"]) if r["motion"] else "Exact motion unavailable."
+    votes = " ".join(cite(v) for v in r["votes"]) or "No vote details supplied."
+    notice = '<p class="flag">Corrected after withdrawal. Previous details remain hidden.</p>' if r["corrected"] else ""
+    return 200, r["title"], f"""<a href="/proposals">All proposals</a>
+    <h1>{escape(r['title'])}</h1>
+    <div class="eyebrow">{r['kind']} · {r['stage']} · Revision {r['revision']}</div>{notice}
+    <div class="grid"><section><h2>What the record says</h2>{explanation}
+    <h2>Decision timeline</h2>
+    <ol class="timeline"><li><b>Scheduled · {r['date']}</b><p>{cite(r['original'])}</p></li>
+    <li><b>Decision · {r['stage']}</b><p>{decision}</p></li>
+    <li><b>Motion and votes</b><p>{motion}</p><p>{votes}</p></li>
+    <li><b>Implementation</b><p>Effective date and spending are unknown.</p></li></ol>
+    <h2>Original wording</h2><blockquote>{cite(r['original'])}</blockquote></section>
+    <aside><h2>Evidence</h2><p>Invented excerpts only. Version numbers identify local examples.</p>
+    <ol>{evidence}</ol></aside></div>"""

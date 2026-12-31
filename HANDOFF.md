@@ -332,3 +332,7 @@ Add a separate loopback synthetic reader projection. Four explicitly selected st
 ## Isolated rehearsal #23 · 2026-12-31
 
 Build the synthetic directory with URL filters and pagination. `LEGATION_BENCHMARK_CHROMIUM=/tmp/chromium node sandbox/browser/check.mjs` passed keyboard skip, 320/390/1280 widths, filters, pagination, invalid date, empty, error and stale fixtures. No app or database connection.
+
+## Isolated rehearsal #24 · 2026-12-31
+
+Show citation-linked timelines and generic withdrawal notices. `LEGATION_BENCHMARK_CHROMIUM=/tmp/chromium node sandbox/browser/check.mjs` passed hidden metadata, source focus, pending minutes, accepted detail, same-profile live invalidation, direct 410 response and Back navigation with normal caching. A separate open profile needs a reload. No external sources or real publication.
