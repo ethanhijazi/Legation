@@ -254,3 +254,7 @@ Trace synthetic motions and individual votes with versioned evidence. Ethan dele
 ## Isolated rehearsal #13 · 2026-12-31
 
 Simulate bounded stage recovery and stale-worker rejection. `python3 -B sandbox/jobs.py` exercised outage alert and manual recovery. `python3 -B -m unittest discover -s sandbox` passed nine tests including restart at all five stages. JSON snapshots and logical time model serial transitions only. No durable database, concurrency guarantee, schedule, Trigger.dev or network. Source policy and real #12 still gate #13. Next sandbox exercise is #15 after existing #14 rubric review.
+
+## Isolated rehearsal #15 · 2026-12-31
+
+Exercise provider-neutral mock drafts against the pinned #14 schema. D-11 Gemini remains authoritative over Trello OpenAI wording. `python3 -B scripts/check-editorial.py` passed five groups. `python3 -B sandbox/drafts.py` served two unverified results from one scripted response. `python3 -B -m unittest discover -s sandbox` passed 13 tests. Only in-memory caching and byte budgets, no SDK, credentials, model calls, tokens or spend. #12 and #14 acceptance remain outstanding. Next sandbox exercise is #16.
