@@ -40,6 +40,32 @@ A hold counts a stream with revisions. It is a warning for item identity review,
 3. **Inventory completeness.** The double has a complete dictionary of objects. A terminal missing successor alone cannot distinguish the end of history from an omitted suffix. Require a bounded authoritative inventory or separately trusted head, verify it before and after staging and retry on change. Never promote a partial list or turn listing errors into empty results. The four-stream and 32-version limits are rehearsal bounds only.
 4. **Split meetings.** Keep distinct source meeting rows and private versions even when content is identical. The owner-approved split mapping belongs in later canonical item reconciliation. Do not collapse source meeting IDs in #09.
 
+## Recurring content proof · proposed contract only
+
+Run the existing 12 contract checks and four experimental checks from the repository root.
+
+```sh
+python3 -B -m unittest discover -s sandbox -p 'test_reconcile*.py' -v
+```
+
+Only [the experimental tests](test_reconcile_lineage.py) select `Mirror(occurrences=True)`. The default rehearsal still models today's SQL and holds a reversion. Neither mode runs a migration.
+
+| Successful fetch | Content key | Manifest occurrence | Predecessor |
+| ---------------- | ----------- | ------------------- | ----------- |
+| 1                | A           | v1                  | None        |
+| 2                | A           | reuse v1            | None        |
+| 3                | B           | v3                  | v1          |
+| 4                | A           | v4                  | v3          |
+| 5                | A           | reuse v4            | v3          |
+
+The blob key is the digest. The revision identity is the manifest UUID. Fetch attempts belong to the separate attempt log, including unchanged observations. The archive cannot reconstruct unchanged attempts from manifests alone. Preserve those logs separately if full retrieval history is required. A citation to v1 still resolves to v1 after v4 becomes current. Both use the same A bytes. The test uses a minimal citation foreign key and an observation table only as witnesses.
+
+**Smallest proposed change.** Keep existing UUIDs, paths, composite predecessor foreign key and unique successor constraint. Replace uniqueness on `(meeting_id, external_id, sha256)` with a nonunique lookup index. Add a unique partial index on `(meeting_id, external_id, kind)` where `supersedes_id IS NULL` for one root. No new blob table is necessary. Under the stream lock, require the current leaf as predecessor and compare bytes only with that leaf for consecutive deduplication. Compare a replayed UUID with every immutable field. Reject adjacent same-hash successor manifests, branches, missing links or divergent history. Current means the sole reachable leaf of a complete chain, never the greatest timestamp. Recompute under lock after contention. Invalidate downstream approvals even when returned bytes match an earlier version.
+
+**Compatibility and risk.** Audit duplicate roots, orphaned chains, dependent constraints and callers using hash-based conflict targets or single-row hash lookups first. Review locking and index-build costs. Existing citations need no reassignment. Indexes alone do not enforce immutability, adjacency or complete chains. Restrict writes to an append-only transaction path. Once repeated hashes exist the old uniqueness constraint cannot be restored without losing valid history. Stop ingestion and use a forward fix if needed. Do not delete occurrences or retarget citations for rollback.
+
+**Next action after review gates.** Once the development inventory, stream identity, schema decision and access gates below are approved, reproduce the four cases on a separately authorized disposable Postgres clone of the current migrations, including two concurrent writers and pre-existing citation rows. Verify readback and failure rollback before proposing a reviewed migration and development-only adapter. Keep #07 and #11 acceptance separate. An offline proof authorizes neither hosted writes nor any change to historical labels.
+
 ## Next session checklist
 
 - [ ] Compare the live branch, handoff and Trello #05, #06, #08 and #09 prerequisites. Resolve the document-key convention and recurring-hash policy. Check archive inventory permissions and role boundaries without printing credentials.

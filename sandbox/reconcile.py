@@ -35,11 +35,18 @@ create table document_versions (
     byte_size integer not null check(byte_size>0),
     retrieved_at text not null,
     supersedes_id text unique check(supersedes_id<>id),
-    unique(meeting_id,external_id,sha256),
     unique(meeting_id,external_id,kind,id),
     foreign key(meeting_id,external_id,kind,supersedes_id)
         references document_versions(meeting_id,external_id,kind,id)
 );
+"""
+
+
+CURRENT = "create unique index content_key on document_versions(meeting_id,external_id,sha256)"
+PROPOSED = """
+create index content_lookup on document_versions(meeting_id,external_id,sha256);
+create unique index one_root on document_versions(meeting_id,external_id,kind)
+    where supersedes_id is null;
 """
 
 
@@ -87,7 +94,7 @@ def unique(pairs):
     return result
 
 
-def chain(objects, meeting, kind):
+def chain(objects, meeting, kind, *, occurrences=False):
     require(meeting in (A,B) and kind in KINDS, "outside-fixtures")
     found = {path for path in objects if path.startswith(prefix(meeting,kind))}
     require(0 < len(found) <= 32, "missing-or-oversized-chain")
@@ -127,7 +134,10 @@ def chain(objects, meeting, kind):
                 and digest(blob)==sha, "corrupt-blob")
         require((m["contentType"]==PDF and blob in (FIRST,SECOND)) or
                 (kind=="minutes" and m["contentType"]==HTML and blob==NOTES), "fixture-content")
-        require(sha not in hashes, "historical-hash-reuse")
+        if occurrences:
+            require(not rows or rows[-1]["sha256"] != sha, "redundant-successor")
+        else:
+            require(sha not in hashes, "historical-hash-reuse")
         hashes.add(sha)
         seen.add(m["id"])
         parent = m["id"]
@@ -136,9 +146,10 @@ def chain(objects, meeting, kind):
 
 
 class Mirror:
-    def __init__(self):
+    def __init__(self, *, occurrences=False):
+        self.occurrences = occurrences
         self.db = sqlite3.connect(":memory:", isolation_level=None)
-        self.db.executescript(DDL)
+        self.db.executescript(DDL + (PROPOSED if occurrences else CURRENT))
         self.db.executemany("insert into meetings values(?,?,?)",
                             [(uid(100),SOURCE,A),(uid(101),SOURCE,B)])
 
@@ -146,7 +157,7 @@ class Mirror:
         """Check complete requested streams as one unit. Default to rollback."""
         require(type(apply) is bool and 0<len(requested)<=4 and len(set(requested))==len(requested),
                 "invalid-request")
-        batch = [(meeting,kind,chain(objects,meeting,kind)) for meeting,kind in sorted(requested)]
+        batch = [(meeting,kind,chain(objects,meeting,kind,occurrences=self.occurrences)) for meeting,kind in sorted(requested)]
         counts = dict(synthetic=True, mode="apply" if apply else "dry-run", unchanged=0,
                       additions=0, revisionHolds=0)
         db = self.db
