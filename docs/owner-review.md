@@ -35,7 +35,7 @@ Require `"stored":true` in the JSON result. Keep the labels and attestation hash
 
 **Pin separately.** After verifying the receipt and accepting the review, the owner can set only clip 20’s null `labels` in `benchmark/meetings.json` to the returned `labels` hash. Check the diff before committing. Neither the original file digest nor the attestation hash is a labels pin. Storage alone does not pass a benchmark gate.
 
-This route excludes holdouts. Before final evaluation the owner still needs to authorize the evaluator, sealed transfer and scoring procedure, including how to adjudicate missing items without exposing answers to parser development.
+This route excludes holdouts. See the [decision checklist and synthetic scoring rehearsal](evaluation-rehearsal.md). Before final evaluation the owner still needs to authorize the evaluator, sealed transfer and scoring procedure, including how to adjudicate missing items without exposing answers to parser development.
 
 ## Decisions still open
 
