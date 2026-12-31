@@ -8,6 +8,8 @@ const endpoint = site + "/api/admin/session";
 const token = "synthetic.reviewer.session";
 const calls: string[] = [];
 let authorized = false;
+let unavailable = "";
+let mfa = true;
 const user = {
   id: "synthetic",
   is_anonymous: false,
@@ -17,16 +19,22 @@ const user = {
 function request(method: string, origin = site, session?: string) {
   const headers = new Headers({ origin });
   if (session) headers.set("cookie", reviewerCookie + "=" + session);
-  const form = new URLSearchParams({
-    email: "test@example.com",
-    password: "synthetic-only",
-    code: "123456",
-    action: session ? "logout" : "login",
-  });
+  const form = new URLSearchParams(
+    session
+      ? { action: "logout" }
+      : {
+          email: "test@example.com",
+          password: "synthetic-only",
+          code: "123456",
+          action: "login",
+        },
+  );
   return new NextRequest(endpoint, { method, headers, body: method === "POST" ? form : undefined });
 }
 beforeEach(() => {
   authorized = false;
+  unavailable = "";
+  mfa = true;
   calls.length = 0;
   vi.stubEnv("NEXT_PUBLIC_SITE_URL", site);
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://aaaaaaaaaaaaaaaaaaaa.supabase.co");
@@ -36,6 +44,8 @@ beforeEach(() => {
     vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const path = new URL(String(input)).pathname;
       calls.push(path);
+      if (unavailable && path.endsWith(unavailable))
+        return Response.json({ message: "unavailable" }, { status: 403 });
       if (path.endsWith("/user")) return Response.json(user);
       if (path.endsWith("/legation_reviewer_access")) {
         if (new Headers(init?.headers).get("authorization") !== "Bearer " + token)
@@ -45,7 +55,7 @@ beforeEach(() => {
       if (path.endsWith("/challenge")) return Response.json({ id: "challenge" });
       if (path.endsWith("/token") || path.endsWith("/verify"))
         return Response.json({
-          user,
+          user: mfa ? user : { ...user, factors: [] },
           access_token: path.endsWith("/verify") ? token : "synthetic.first.factor",
           refresh_token: "fixture",
           expires_in: 3600,
@@ -100,4 +110,56 @@ test("verified reviewer receives only an HTTP-only access cookie and can log out
   const logout = await POST(request("POST", site, token));
   expect(logout.cookies.get(reviewerCookie)?.maxAge).toBe(0);
   expect(calls.at(-1)).toBe("/auth/v1/logout");
+});
+
+function post(body: string, extra: Record<string, string> = {}) {
+  return POST(
+    new NextRequest(endpoint, {
+      method: "POST",
+      headers: { origin: site, "content-type": "application/x-www-form-urlencoded", ...extra },
+      body,
+    }),
+  );
+}
+test("bounds form bytes even when the size header is absent", async () => {
+  expect((await post("email=" + "a".repeat(16384))).status).toBe(413);
+  expect((await post("action=login", { "content-length": "50000" })).status).toBe(413);
+  expect(calls).toEqual([]);
+});
+test("unknown, repeated and mixed fields fail before provider I/O", async () => {
+  for (const body of [
+    "action=logout&action=login",
+    "action=logout&email=a",
+    "email=x&email=y",
+    "role=reviewer",
+    "action=invalid",
+  ])
+    expect((await post(body)).status).toBe(400);
+  expect((await post("action=logout", { "sec-fetch-site": "cross-site" })).status).toBe(403);
+  expect((await post("action=login", { origin: "null" })).status).toBe(403);
+  expect(calls).toEqual([]);
+});
+test("malformed logout cookie is cleared without forwarding it", async () => {
+  const response = await POST(request("POST", site, "malformed"));
+  expect(response.cookies.get(reviewerCookie)?.maxAge).toBe(0);
+  expect(calls).toEqual([]);
+});
+test("unavailable access checks and missing MFA fail closed", async () => {
+  authorized = true;
+  for (const step of ["/user", "/legation_reviewer_access"]) {
+    unavailable = step;
+    expect((await GET(request("GET", site, token))).status).toBe(403);
+  }
+  unavailable = "";
+  mfa = false;
+  calls.length = 0;
+  const response = await POST(request("POST"));
+  expect(response.cookies.has(reviewerCookie)).toBe(false);
+  expect(calls.at(-1)).toBe("/auth/v1/logout");
+  expect(calls.some((path) => path.endsWith("/verify"))).toBe(false);
+});
+test("failed account switch clears a pre-existing browser session", async () => {
+  const response = await post("action=login", { cookie: reviewerCookie + "=" + token });
+  expect(response.cookies.get(reviewerCookie)?.maxAge).toBe(0);
+  expect(response.headers.get("location")).toBe(site + "/admin/login?failed=login");
 });

@@ -20,6 +20,7 @@
     "items:check": "node --use-env-proxy scripts/check-items.mts",
     "benchmark": "node --use-env-proxy scripts/benchmark.mts",
     "benchmark:review": "node --env-file-if-exists=.env.local --use-env-proxy scripts/benchmark.mts blind 20 --development",
+    "shell:check": "node scripts/check-shell.mts",
     "benchmark:check": "node scripts/check-blind.mts",
     "smoke:dev": "node --env-file-if-exists=.env.local scripts/smoke-dev.mts",
     "test:watch": "vitest",

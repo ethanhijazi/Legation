@@ -186,3 +186,13 @@ or 32 MiB of PNGs per document. pnpm benchmark:check passed on synthetic inputs 
 320, 390 and 1280px, including navigation, zoom, validation focus, backup restore and
 mismatched backup refusal. 13 benchmark tests, typecheck and lint passed. The Dot
 computer still lacks archive settings. No holdouts, real worksheets or Safari checks.
+
+## Reviewer boundary audit · #17 · 2026-12-31
+
+Changed the session route, reviewer helper and tests. The route now bounds streamed
+form bodies at 16 KiB, rejects duplicate, mixed or unsupported actions and clears a
+previous reviewer cookie on failed account switch. Malformed logout tokens stay local.
+Added scripts/check-shell.mts and a package script. 10 route tests passed with mocks.
+Built Next and ran pnpm shell:check against localhost with synthetic inputs. Anonymous
+redirect, API denial, no-store, 400/413 responses and failed sign-in passed. Typecheck
+and lint passed. No hosted authentication, recovery, role or database changes.
