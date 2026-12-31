@@ -328,3 +328,7 @@ Exercise synthetic withdrawal and correction in the browser. `LEGATION_BENCHMARK
 ## Isolated rehearsal #22 · 2026-12-31
 
 Add a separate loopback synthetic reader projection. Four explicitly selected static examples plus a version-checked Ledger item. `LEGATION_BENCHMARK_CHROMIUM=/tmp/chromium node sandbox/browser/check.mjs` passed denial, no-store responses, hidden direct IDs, validation, search and withdrawal checks. No app imports, hosted data, public interfaces or real approval.
+
+## Isolated rehearsal #23 · 2026-12-31
+
+Build the synthetic directory with URL filters and pagination. `LEGATION_BENCHMARK_CHROMIUM=/tmp/chromium node sandbox/browser/check.mjs` passed keyboard skip, 320/390/1280 widths, filters, pagination, invalid date, empty, error and stale fixtures. No app or database connection.

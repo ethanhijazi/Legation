@@ -10,6 +10,7 @@ from threading import RLock
 from urllib.parse import parse_qsl, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from pages import directory
 from catalog import snapshot, query, Absent
 from corrections import Ledger, Context
 from drafts import AGENDA, PACKET, Worker, Script, digest, encode, example
@@ -97,8 +98,8 @@ def review_page(lab):
 
 
 def shell(title, body, nonce, path):
-    links = [("/","Reader"),("/review","Reviewer")]
-    nav = "".join(f'<a href="{href}"' + (' aria-current="page"' if href==path else '') +
+    links = [("/","Home"),("/proposals","All proposals"),("/review","Reviewer")]
+    nav = "".join(f'<a href="{href}"' + (' aria-current="page"' if href==path.split("?")[0] else '') +
                   f'>{label}</a>' for href,label in links)
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -204,6 +205,8 @@ class Handler(BaseHTTPRequestHandler):
                 <form method="post" action="/review/login" autocomplete="off"><label>Temporary rehearsal phrase
                 <input name="phrase" type="password" required autocomplete="off"></label><button>Sign in</button></form>""")
             return self.page(200,"Review queue",review_page(lab))
+        if path == "/proposals":
+            return self.page(*directory(*snapshot(lab), parse(target.query)))
         if path == "/records":
             data = query(*snapshot(lab), parse(target.query))
             return self.page(200, "Synthetic records", data=data)

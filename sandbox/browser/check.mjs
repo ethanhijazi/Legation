@@ -72,6 +72,27 @@ try {
   await read("?page=0", 400);
   await read("?status=bad", 400);
   assert.doesNotMatch(await read("?q=contract"), /Repair contract/);
+  await go("/proposals");
+  await fit();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  assert.equal(await page.locator(":focus").getAttribute("id"), "content");
+  await page.getByRole("link", { name: "Next" }).click();
+  assert.match(page.url(), /page=2/);
+  await page.getByLabel("Search titles").fill("routine");
+  await page.getByLabel("Item type").selectOption("Consent");
+  await page.getByRole("combobox", { name: "Stage" }).selectOption("approved");
+  await page.getByLabel("From", { exact: true }).fill("2000-01-04");
+  await click("Apply filters");
+  await page.getByText("Routine repair A").waitFor();
+  assert.match(page.url(), /kind=Consent/);
+  assert.equal(await page.locator("article").count(), 1);
+  await go("/proposals?state=empty");
+  await page.getByText(/No matching/).waitFor();
+  await go("/proposals?state=error", 503);
+  await go("/proposals?state=stale");
+  await page.getByText(/Updates delayed/).waitFor();
+  await go("/proposals?from=wrong", 400);
   await go("/review", 403);
   assert.doesNotMatch(await page.content(), /999|Private note/);
   const post = (form, origin = url) =>
