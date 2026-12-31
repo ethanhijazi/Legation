@@ -246,13 +246,35 @@ parser disagree come first, and its suggested outcome is preselected with a quot
 are marked `assisted`. The reviewer still answers for every item.
 
 Development labels are `prefilled`: the reviewer sees the parser's answer first, which can hide
-mistakes. Holdout labels must be `blind`. Only at final evaluation, run
-`LEGATION_APP_ENV=development pnpm benchmark blind CLIP --evaluation` for PDF pairs
-(777 and 778). Give the resulting private offline HTML file only to the assigned reviewer.
-Enter every item from the page images. For section keys omit clock time and trailing
-Agenda or Continued. Record exact evidence and vote gaps in the notes. Download the JSON
-before closing and keep it private. No parser runs and no labels are uploaded. Holdout
-import and scoring remain locked. HTML minutes (1326) require a separate image renderer.
+mistakes. Holdout labels must be `blind`. Keep clips 1326, 777 and 778 sealed until the owner opens
+final evaluation. With the approved development archive configured, Node 24, Poppler,
+util-linux, DejaVu Sans and the frozen packages installed, prepare Chromium once with
+`pnpm exec playwright install chromium --only-shell`. Run `pnpm benchmark:check` to verify
+the offline workflow against local synthetic inputs. The test uses no archive settings.
+
+Only for authorized final evaluation, run:
+
+```sh
+LEGATION_APP_ENV=development pnpm benchmark blind 1326 --evaluation
+```
+
+Substitute 777 or 778 for their PDF pairs. The command reads existing private originals,
+never downloads new records and refuses to overwrite `.benchmark/worksheet-1326-blind.html`.
+Share only the private offline file with the designated human reviewer. HTML minutes are
+reflowed into a fixed print layout with no source scripts, styles, live links or embedded
+resources. Printed page numbers are specific to that worksheet. Images are omitted.
+Record any omissions, uncertain formatting or evidence gaps for manual review. Keep the
+same browser binary and fonts for comparable pagination. An optional trusted local
+`LEGATION_BENCHMARK_CHROMIUM` executable overrides the managed browser for offline tests.
+
+Use a private browser profile on a trusted device. The worksheet starts blank and saves
+edits locally per meeting and both archived hashes. Reopen the same path in the same
+browser profile and confirm the restore message. File storage varies by browser. If a
+warning appears, keep the page open until the JSON download is verified. Clear the draft
+after verifying the download. Clearing removes only this worksheet's saved progress.
+Omit clock time and trailing Agenda or Continued in section keys. Record amendments,
+votes and exact page evidence in the notes. Keep all outputs outside Git.
+No item parser or suggested answers are used. Blind import and scoring remain locked.
 
 ## Agenda and minutes items (#11, in progress)
 

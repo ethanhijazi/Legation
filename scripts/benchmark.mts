@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { printMinutes } from "../src/benchmark/print-minutes.mts";
 import { blindWorksheet } from "../src/benchmark/blind.mts";
 import {
   firstPassSchema,
@@ -54,8 +55,10 @@ function pageImages(pdf: Buffer) {
       },
     );
     if (result.status !== 0) throw Error("Could not draw document pages");
-    return readdirSync(dir)
-      .sort()
+    const files = readdirSync(dir);
+    if (!files.length || files.length > 150) throw Error("Invalid page count");
+    return files
+      .sort((a, b) => a.localeCompare(b, "en", { numeric: true }))
       .map((f) => "data:image/png;base64," + readFileSync(join(dir, f)).toString("base64"));
   } finally {
     rmSync(dir, { recursive: true });
@@ -70,8 +73,11 @@ async function run() {
       throw Error("Use blind CLIP --evaluation only for approved holdouts at final evaluation");
     const storage = await privateStorage();
     const minutes = await readOriginal(storage, entry.meeting, "minutes");
-    if (minutes.version.contentType !== "application/pdf")
-      throw Error("Blind review requires PDF minutes. HTML rendering is unavailable.");
+    if (
+      minutes.version.contentType !== "application/pdf" &&
+      minutes.version.contentType !== "text/html"
+    )
+      throw Error("Unsupported minutes format");
     const agenda = await readOriginal(storage, entry.meeting, "agenda");
     if (agenda.version.contentType !== "application/pdf") throw Error("Expected PDF agenda");
     const html = blindWorksheet(
@@ -79,7 +85,12 @@ async function run() {
       agenda.version.sha256,
       minutes.version.sha256,
       pageImages(agenda.bytes),
-      pageImages(minutes.bytes),
+      pageImages(
+        minutes.version.contentType === "text/html"
+          ? await printMinutes(minutes.bytes)
+          : minutes.bytes,
+      ),
+      minutes.version.contentType === "text/html",
     );
     mkdirSync(".benchmark", { recursive: true, mode: 0o700 });
     const path = `.benchmark/worksheet-${clip}-blind.html`;
@@ -117,7 +128,10 @@ async function run() {
     if (!body || digest(body) !== entry.labels) throw Error("Missing or changed labels");
     const result = score(labelsSchema.parse(JSON.parse(body.toString("utf8"))), agenda);
     console.dir(result, { depth: null });
-  } else throw Error("Use list, worksheet CLIP [FIRST_PASS], save CLIP FILE or score CLIP");
+  } else
+    throw Error(
+      "Use list, worksheet CLIP [FIRST_PASS], blind CLIP --evaluation, save CLIP FILE or score CLIP",
+    );
 }
 run().catch((error) => {
   console.error("Benchmark failed:", error.message);

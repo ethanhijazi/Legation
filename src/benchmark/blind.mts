@@ -7,6 +7,7 @@ export function blindWorksheet(
   minutesSha256: string,
   agenda: string[],
   minutes: string[],
+  reflowedMinutes = false,
 ) {
   const pages = (images: string[], name: string) => {
     if (!images.length) throw Error("No pages");
@@ -37,11 +38,14 @@ button{background:#164c48;color:white;margin:.5rem 0;cursor:pointer}
 @media(max-width:760px){body{display:block}main,form{height:50vh}}
 </style>
 <main><h1>${meeting}</h1><a href="#minutes">Minutes</a>
-${pages(agenda, "Agenda")}<h2 id="minutes">Minutes</h2>${pages(minutes, "Minutes")}</main>
+${pages(agenda, "Agenda")}<h2 id="minutes">Minutes</h2>${reflowedMinutes ? "<p>HTML print view. Page numbers refer to this worksheet. Links and images are inactive. Note any missing evidence.</p>" : ""}${pages(minutes, "Minutes")}</main>
 <form autocomplete="off">
 <h2>Blind review</h2><noscript>Enable JavaScript offline to enter labels.</noscript>
 Copy each item in order. Leave unknown optional facts blank. Use one line per amount,
-date or attachment. Record decisions only from minutes. Closing this page loses unsaved edits.
+date or attachment. Record decisions only from minutes. Progress stays in this browser on this device. Reopen the same file to resume.
+Use a private device. After checking your download, clear the local draft.
+<p id="progress" role="status">No saved progress yet.</p>
+<button type="button" id="clear">Clear local draft</button>
 <label>Reviewer<input name="reviewer" required></label>
 <template><fieldset>
 <legend></legend>
@@ -89,24 +93,81 @@ function collect(reviewer, rows) {
 }
 const form = document.querySelector("form");
 const list = document.querySelector("#items");
-function add() {
+const reviewer = form.elements.namedItem("reviewer");
+const statusLine = document.querySelector("#progress");
+const identity = ["legation-blind-v1", "${reflowedMinutes ? "html-print-v1" : "pdf"}", meeting, "${agendaSha256}", "${minutesSha256}"].join(":");
+const fields = Array.from(document.querySelector("template").content.querySelectorAll("[name]"));
+const rows = () => Array.from(list.children, field =>
+  Object.fromEntries(Array.from(field.querySelectorAll("[name]"), el => [el.name, el.value])));
+let dirty = false;
+let blocked = false;
+function save() {
+  dirty = true;
+  if (blocked) return;
+  try {
+    const draft = JSON.stringify({identity, reviewer: reviewer.value, rows: rows()});
+    localStorage.setItem(identity, draft);
+    if (localStorage.getItem(identity) !== draft) throw Error();
+    statusLine.textContent = "Saved on this device · " + list.children.length + " item rows";
+    dirty = false;
+  } catch {
+    statusLine.textContent = "Progress is not saved. Keep this page open until you download your labels.";
+  }
+}
+function add(values) {
   const field = document.querySelector("template").content.firstElementChild.cloneNode(true);
   field.querySelector("legend").textContent = "Agenda item";
+  if (values) for (const el of field.querySelectorAll("[name]")) el.value = values[el.name];
   field.querySelector("button").onclick = () => {
-    if (confirm("Discard this item?")) field.remove();
+    if (confirm("Discard this item?")) { field.remove(); save(); }
   };
   list.append(field);
-  field.querySelector("input").focus();
+  return field;
 }
-document.querySelector("#add").onclick = add;
-add();
+function restore() {
+  try {
+    const raw = localStorage.getItem(identity);
+    if (raw === null) { add(); return; }
+    const draft = JSON.parse(raw);
+    if (draft?.identity !== identity || typeof draft.reviewer !== "string" ||
+        !Array.isArray(draft.rows) || draft.rows.length > 1000 ||
+        !draft.rows.every(row => row && fields.every(el =>
+          typeof row[el.name] === "string" &&
+          (el.tagName !== "SELECT" || Array.from(el.options).some(opt => opt.value === row[el.name])))))
+      throw Error();
+    reviewer.value = draft.reviewer;
+    draft.rows.forEach(add);
+    statusLine.textContent = "Restored on this device · " + draft.rows.length + " item rows";
+  } catch {
+    blocked = true;
+    add();
+    statusLine.textContent = "Cannot restore progress. Saving is paused to protect prior work. Clear this draft only if you want to start over.";
+  }
+}
+document.querySelector("#clear").onclick = () => {
+  if (!confirm("Erase saved progress and all entries for this worksheet only?")) return;
+  try {
+    localStorage.removeItem(identity);
+    blocked = false;
+    dirty = false;
+    reviewer.value = "";
+    list.replaceChildren();
+    add();
+    statusLine.textContent = "Draft cleared.";
+  } catch { statusLine.textContent = "Could not clear storage. Keep this page open."; }
+};
+document.querySelector("#add").onclick = () => { add().querySelector("input").focus(); save(); };
+form.addEventListener("input", save);
+form.addEventListener("change", save);
+window.addEventListener("beforeunload", event => {
+  if (dirty) { event.preventDefault(); event.returnValue = true; }
+});
+restore();
 form.onsubmit = event => {
   event.preventDefault();
   const message = form.querySelector("output");
   try {
-    const rows = Array.from(list.children, field =>
-      Object.fromEntries(Array.from(field.querySelectorAll("[name]"), el => [el.name, el.value])));
-    const result = collect(form.elements.namedItem("reviewer").value, rows);
+    const result = collect(reviewer.value, rows());
     const link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob([JSON.stringify(result)], {type:"application/json"}));
     link.download = "labels-" + meeting.split("=").pop() + ".json";

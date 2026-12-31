@@ -1,0 +1,205 @@
+// Synthetic end-to-end check only. Never load the real archive, selection or credentials.
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { chromium } from "playwright";
+import { blindWorksheet } from "../src/benchmark/blind.mts";
+import { labelsSchema } from "../src/benchmark/labels.mts";
+import { printMinutes } from "../src/benchmark/print-minutes.mts";
+
+const dir = mkdtempSync(join(tmpdir(), "legation-synthetic-"));
+const meeting = "granicus:view=1:clip=999";
+const hash = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
+const source = Buffer.from(`<script>document.write("script-marker")</script>
+<style>@import "https://example.invalid/style"</style>
+<img src="https://example.invalid/image">
+<table><tr><td>Test entry</td><td>Only synthetic evidence</td></tr></table>
+${"<p>Synthetic minutes line</p>".repeat(44)}`);
+async function generate() {
+  const agenda = await printMinutes(Buffer.from("<p>Test agenda</p>"));
+  // This PDF contains only the fixed synthetic input above.
+  const print = spawnSync("pdftotext", ["-", "-"], {
+    input: await printMinutes(source),
+    encoding: "utf8",
+  });
+  assert.equal(print.status, 0);
+  assert.match(print.stdout, /Only synthetic evidence/);
+  assert.doesNotMatch(print.stdout, /script-marker|example\.invalid/);
+  writeFileSync(join(dir, "agenda.pdf"), agenda);
+  writeFileSync(join(dir, "minutes.html"), source);
+  mkdirSync(join(dir, "benchmark"));
+  writeFileSync(
+    join(dir, "benchmark/meetings.json"),
+    JSON.stringify({
+      status: "approved",
+      meetings: [
+        { meeting, split: "holdout", date: "2026-01-01", reason: "Synthetic", labels: null },
+      ],
+    }),
+  );
+  const stub = join(dir, "stub.mjs");
+  const documents = new URL("../src/documents/", import.meta.url).href;
+  writeFileSync(
+    stub,
+    `
+ import {mock} from "node:test";
+ import {readFileSync} from "node:fs";
+ import {createHash} from "node:crypto";
+ mock.module(${JSON.stringify(documents + "storage.mts")},{namedExports:{privateStorage:async()=>({})}});
+ mock.module(${JSON.stringify(documents + "archive.mts")},{namedExports:{readOriginal:async(_,m,kind)=>{
+   if(m!=="granicus:view=1:clip=999")throw Error("Non-test input");
+   const pdf=kind==="agenda";
+   const bytes=readFileSync(pdf?"agenda.pdf":"minutes.html");
+   return {bytes,version:{contentType:pdf?"application/pdf":"text/html",sha256:createHash("sha256").update(bytes).digest("hex")}};
+ }}});
+ `,
+  );
+  const path = join(dir, ".benchmark/worksheet-999-blind.html");
+  const run = (args: string[]) =>
+    spawnSync(
+      process.execPath,
+      [
+        "--experimental-test-module-mocks",
+        "--import",
+        pathToFileURL(stub).href,
+        fileURLToPath(new URL("./benchmark.mts", import.meta.url)),
+        ...args,
+      ],
+      {
+        cwd: dir,
+        timeout: 60000,
+        encoding: "utf8",
+        env: {
+          NODE_ENV: "test",
+          PATH: process.env.PATH,
+          HOME: process.env.HOME,
+          PLAYWRIGHT_BROWSERS_PATH: process.env.PLAYWRIGHT_BROWSERS_PATH,
+          LEGATION_BENCHMARK_CHROMIUM: process.env.LEGATION_BENCHMARK_CHROMIUM,
+        },
+      },
+    );
+  assert.match(run(["blind", "999"]).stderr, /evaluation/);
+  assert.match(run(["worksheet", "999"]).stderr, /Holdout/);
+  const args = ["blind", "999", "--evaluation"];
+  const first = run(args);
+  assert.equal(first.status, 0, first.stderr);
+  const html = readFileSync(path, "utf8");
+  assert.doesNotMatch(html, /Only synthetic evidence|script-marker|example\.invalid|Test agenda/);
+  assert.ok((html.match(/<img /g) ?? []).length >= 3);
+  rmSync(path);
+  const second = run(args);
+  assert.equal(second.status, 0, second.stderr);
+  assert.ok(readFileSync(path, "utf8") === html, "Repeated rendering changed worksheet bytes");
+  return { path, html, agenda };
+}
+async function check() {
+  const { path, html, agenda } = await generate();
+  const browser = await chromium.launch({
+    executablePath: process.env.LEGATION_BENCHMARK_CHROMIUM,
+  });
+  try {
+    const ctx = await browser.newContext({ offline: true });
+    const page = await ctx.newPage();
+    page.setDefaultTimeout(5000);
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    page.on("request", (r) => {
+      if (/^https?:/.test(r.url())) errors.push("Network request");
+    });
+    const open = async (body: string) => {
+      writeFileSync(path, body);
+      await page.goto(pathToFileURL(path).href);
+      await page.waitForSelector("fieldset");
+    };
+    await open(html);
+    assert.ok(
+      await page
+        .locator("img")
+        .evaluateAll((images) => images.every((i) => (i as HTMLImageElement).naturalWidth > 0)),
+    );
+    const input = (key: string) => page.locator('[name="' + key + '"]').first();
+    assert.equal(await input("kind").inputValue(), "");
+    assert.equal(await input("outcome").inputValue(), "");
+    for (const [key, value] of Object.entries({
+      reviewer: "Synthetic",
+      section: "Action",
+      number: "1",
+      title: "Test entry",
+      agenda: "1",
+      minutes: "1",
+      note: "Synthetic evidence",
+    }))
+      await input(key).fill(value);
+    for (const [key, value] of Object.entries({ kind: "unknown", outcome: "unclear", match: "no" }))
+      await input(key).selectOption(value);
+    await page.locator("#add").click();
+    await page.locator('[name="title"]').last().fill("Unfinished row");
+    await page.reload();
+    assert.equal(await page.locator("fieldset").count(), 2);
+    assert.equal(await page.locator('[name="title"]').last().inputValue(), "Unfinished row");
+    assert.equal(await input("outcome").inputValue(), "unclear");
+    const images = ["data:image/png;base64,AAAA"];
+    const a = hash(agenda),
+      m = hash(source);
+    for (const variant of [
+      blindWorksheet(meeting + "1", a, m, images, images, true),
+      blindWorksheet(meeting, "c".repeat(64), m, images, images, true),
+      blindWorksheet(meeting, a, "d".repeat(64), images, images, true),
+    ]) {
+      await open(variant);
+      assert.equal(await input("reviewer").inputValue(), "");
+      assert.equal(await input("title").inputValue(), "");
+      await input("reviewer").fill("Other");
+    }
+    await open(html);
+    assert.equal(await input("reviewer").inputValue(), "Synthetic");
+    page.on("dialog", (dialog) => void dialog.accept());
+    await page.getByText("Remove item").last().click();
+    await page.reload();
+    assert.equal(await page.locator("fieldset").count(), 1);
+    const download = page.waitForEvent("download");
+    await page.getByText("Download reviewed labels").click();
+    const labels = labelsSchema.parse(
+      JSON.parse(readFileSync(await (await download).path(), "utf8")),
+    );
+    assert.equal(labels.method, "blind");
+    assert.equal(labels.minutesSha256, m);
+    assert.equal(labels.agendaSha256, a);
+    assert.equal(labels.items[0]?.key, meeting + "/action/1");
+    await page.locator("#clear").click();
+    await page.reload();
+    assert.equal(await input("title").inputValue(), "");
+    await open(blindWorksheet(meeting + "1", a, m, images, images, true));
+    assert.equal(await input("reviewer").inputValue(), "Other");
+    const key = await page.evaluate(() =>
+      Object.keys(localStorage).find((k) => k.includes("clip=9991:")),
+    );
+    assert.ok(key);
+    await page.evaluate((k) => localStorage.setItem(k, "broken"), key);
+    await page.reload();
+    assert.match(await page.locator("#progress").innerText(), /paused/);
+    await input("reviewer").fill("Should not overwrite prior draft");
+    assert.equal(await page.evaluate((k) => localStorage.getItem(k), key), "broken");
+    await page.locator("#clear").click();
+    await page.evaluate(() => {
+      Storage.prototype.setItem = () => {
+        throw new Error("Full");
+      };
+    });
+    await input("reviewer").fill("Cannot save");
+    assert.match(await page.locator("#progress").innerText(), /not saved/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+}
+try {
+  await check();
+  console.log("Synthetic blind worksheet checks passed");
+} finally {
+  rmSync(dir, { recursive: true, force: true });
+}
