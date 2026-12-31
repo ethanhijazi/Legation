@@ -290,3 +290,7 @@ Fence pre-restore tickets from a new queue incarnation. Reproduced a stale commi
 ## Isolated rehearsal #18 · 2026-12-31
 
 Preserve the previous review after a malformed rewrite. A string draft previously broke the view. Invalid replacements now log a redacted failure and require a fresh token for retry. Invalid initial results stay blocked. `python3 -B sandbox/review.py` and `python3 -B -m unittest discover -s sandbox` passed 39 tests. This is still an in-memory mock, with no human or public action.
+
+## Isolated rehearsal #33 · 2026-12-31
+
+Check the eight synthetic CLIs for unintended I/O and external inputs. `python3 -B -m unittest discover -s sandbox` passed 41 tests. The audit hook is a regression check, not a security sandbox. Standalone TypeScript, ESLint, Vitest (105), editorial and design scripts (nine groups), `node scripts/rehearse-evaluation.mts` and `LEGATION_BENCHMARK_CHROMIUM=/tmp/chromium node scripts/check-blind.mts` passed. The system Chromium wrapper lacked its binary, so reused the installed scratch browser package. No registry, build retry, real data, hosted checks or public release test. This does not meet #33 prerequisites.
