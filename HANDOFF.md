@@ -356,3 +356,7 @@ Prioritize the failing claim and clear other reviewer tabs on sign-out. Local Ch
 ## Isolated rehearsal #34 · 2026-12-31
 
 Measure a bounded loopback reader workload. `python3 -B sandbox/browser/measure.py` ran 1,000 GETs across five routes at concurrency four after five warmups. 3.54 seconds, 13.07 ms median, 22.63 ms p95, 89.71 ms maximum and 5,505,800 response body bytes. Checked no-store and private markers. No hosted quotas, concurrent-user capacity, browser rendering time or real spend measured.
+
+## Isolated rehearsal #36 · 2026-12-31
+
+Test synthetic restore against a separately retained latest-state digest. `python3 -B sandbox/browser/restore.py` exercised actual loopback requests through approval and withdrawal. Older accepted-only, truncated, substituted-action and wrong-version journals were rejected. Replay into a new in-memory server denied the old session, kept details withdrawn and left replacement pending. No external import, database, real files or production recovery claim.
