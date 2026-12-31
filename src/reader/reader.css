@@ -17,13 +17,13 @@
   border: 1px solid var(--muted);
   border-radius: 0.4rem;
   margin-top: 0.45rem;
-  background: white;
+  background: var(--surface);
   font: inherit;
   color: var(--ink);
   font-weight: 400;
 }
 .reader a {
-  color: var(--green);
+  color: var(--navy);
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }

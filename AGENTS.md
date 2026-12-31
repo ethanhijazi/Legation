@@ -41,6 +41,9 @@ Whenever any UI or frontend design work happens (pages, layouts, components, car
   - **Navy (`#1B355A`):** Primary brand accent, mark, links, and primary actions
   - **Verified (`#57865E`):** Official verified-source badges and verification states
   - **Amber (`#CE8E3A`):** Cautions, pending/notice states, and non-production banners
+- **Text contrast:** Verified and Amber are for fills, borders and icons. For text use `#3B6343` (green) and `#7A4D0F` (amber).
+- **Verified-source badge:** Show it only when a record links to an archived official document. It describes the source, not the accuracy of a summary. Never show it on synthetic or fixture records.
+- **Implementation:** Color and font variables live in `src/app/globals.css` (fonts load in `src/app/layout.tsx`: Source Serif 4, Inter, IBM Plex Mono). The mark is `src/components/BrandMark.tsx`. `explainer/` predates the kit.
 - **Typography hierarchy:**
   - **Editorial Serif:** Wordmark, page headings, and proposal/item titles
   - **Sans-Serif:** Body copy, plain-English summaries, navigation, and controls

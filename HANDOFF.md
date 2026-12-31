@@ -33,6 +33,8 @@ The blind worksheet now supports PDF and HTML minutes under the evaluation gate.
 After saved Cloud startup failed, the separate Dot scratch checkout passed pnpm and browser checks. See the dated evidence below.
 Live #07 and #11 are in Needs review. The #07 completion flag remains set despite incomplete human evaluation. Do not start #12, store items or tune the parser on holdouts. Without the development Supabase credentials, only the synthetic tests run.
 
+**Brand restyle, 2026-12-31** (branch `claude/stoic-ptolemy-38fmsj`, not merged): the web app now follows the brand kit (layout only, no behavior change). `pnpm format:check`, `lint`, `typecheck`, `test`, `build` and `shell:check` passed. The build downloads Google Fonts once. Keyboard and screen reader checks by hand were not run. `explainer/` is unchanged.
+
 ## Progress by Trello card
 
 | Cards                                | Evidence and remaining work                                                                                                                                                                                                                                                                                                                                                                     |

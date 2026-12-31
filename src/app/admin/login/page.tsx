@@ -49,7 +49,7 @@ export default async function Login({
             required
           />
         </label>
-        <button className="rounded bg-slate-900 p-3 text-white">Sign in</button>
+        <button className="primary justify-center">Sign in</button>
       </form>
     </section>
   );

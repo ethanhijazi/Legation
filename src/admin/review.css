@@ -23,14 +23,14 @@
 .reviewQueue button:disabled {
   cursor: not-allowed;
   color: var(--muted);
-  background: #edf3ef;
+  background: var(--navy-wash);
 }
 .reviewQueue li {
   margin-block: 0.7rem;
 }
 .reviewQueue [role="alert"] {
-  border-color: #a54e13;
-  background: #fff2d7;
+  border-color: var(--amber);
+  background: var(--amber-wash);
 }
 .reviewQueue .notice {
   margin-inline: 0;

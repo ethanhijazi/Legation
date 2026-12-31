@@ -14,7 +14,7 @@ export function NonProductionBanner({ appEnv, fixtureMode }: NonProductionBanner
     <div
       role="status"
       aria-live="polite"
-      className="border-b-2 border-amber-700 bg-amber-100 px-4 py-2.5 text-sm font-medium text-amber-950"
+      className="border-b-2 border-(--amber) bg-(--amber-wash) px-4 py-2.5 text-sm font-medium text-(--ink)"
     >
       <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2">
         <span>

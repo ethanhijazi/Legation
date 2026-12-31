@@ -7,6 +7,12 @@
 
 <p align="center">What local government is proposing, what it decided, and where to check the record.</p>
 
+<p align="center">
+  <img src="./docs/brand/screenshot-home.png" width="800" alt="Legation home page running locally in fixture mode, showing a labeled synthetic agenda item" />
+</p>
+
+<p align="center"><sub>Local development preview. The agenda item is invented and is not a county record.</sub></p>
+
 Legation is an independent project that explains local government records to ordinary voters. It is not affiliated with or endorsed by Comal County or any government agency. Version 0.1 covers one body: the Comal County, Texas Commissioners Court.
 
 1. **Collect.** Start from the county's official agendas and minutes, and keep an unchanged copy of each version.
@@ -399,7 +405,7 @@ identity. Do not transfer decisions, labels or approvals by number.
 
 ## Brand & Visual Identity
 
-The [brand kit](docs/brand/brandkit.jpg) sets the direction for new design work. The current site doesn't use it yet: it still has the earlier green palette, Georgia headings and a different mark.
+The site follows the [brand kit](docs/brand/brandkit.jpg). The static `explainer` page predates it.
 
 <details>
 <summary>Show the brand kit, colors and type</summary>
@@ -421,6 +427,8 @@ The hex values are approximate readings of the image, which prints color names o
 - **Monospace:** place labels such as `COMAL COUNTY`, record IDs and metadata.
 - **Cards:** Limestone surface, thin border and rounded corners, with the place label and source label along the top.
 
-The kit doesn't name specific typefaces.
+The kit doesn't name specific typefaces. The site uses Source Serif 4, Inter and IBM Plex Mono.
+
+Verified and Amber are too faint for small text on Limestone, so text uses `#3B6343` and `#7A4D0F`.
 
 </details>
