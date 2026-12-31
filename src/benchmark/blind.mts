@@ -126,8 +126,8 @@ function collect(reviewer, rows) {
     return {key, verdict:"confirmed", title:row.title.trim(), kind:row.kind,
       presenter:row.presenter.trim() || null, amounts:lines(row.amounts), dates:lines(row.dates),
       attachments:lines(row.attachments), minutesTextMatches:row.match === "yes",
-      outcome:row.outcome, note:"Agenda p. " + row.agenda + ", minutes " +
-        (row.minutes ? "p. " + row.minutes : "missing") + ". " + row.note.trim()};
+      outcome:row.outcome, note:"Agenda p. " + Number(row.agenda) + ", minutes " +
+        (row.minutes ? "p. " + Number(row.minutes) : "missing") + ". " + row.note.trim()};
   });
   return {schema:"legation-labels-v1",method:"blind",meeting,reviewer:reviewer.trim(),
     agendaSha256:"${agendaSha256}",minutesSha256:"${minutesSha256}",
@@ -365,7 +365,9 @@ form.onsubmit = event => {
   const message = feedback;
   try {
     const result = collect(reviewer.value, rows());
-    download(JSON.stringify(result),"labels");
+    const json=JSON.stringify(result);
+    if(new Blob([json]).size>maxBytes)throw Error("Export exceeds 4 MiB. Keep this page open.");
+    download(json,"labels");
     message.textContent = "Check your download before closing.";
   } catch (e) { message.textContent = e.message; }
 };

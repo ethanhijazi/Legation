@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { readdirSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -31,12 +31,25 @@ async function generate() {
   assert.doesNotMatch(print.stdout, /script-marker|example\.invalid/);
   writeFileSync(join(dir, "agenda.pdf"), agenda);
   writeFileSync(join(dir, "minutes.html"), source);
+  writeFileSync(
+    join(dir, "synthetic.pdf"),
+    await printMinutes(
+      Buffer.from("<p>ACTION AGENDA:</p><p>1. Consider a synthetic request for repairs.</p>"),
+    ),
+  );
   mkdirSync(join(dir, "benchmark"));
   writeFileSync(
     join(dir, "benchmark/meetings.json"),
     JSON.stringify({
       status: "approved",
       meetings: [
+        {
+          meeting: "granicus:view=1:clip=20",
+          split: "development",
+          date: "2026-01-04",
+          reason: "Synthetic only",
+          labels: null,
+        },
         { meeting, split: "holdout", date: "2026-01-01", reason: "Synthetic", labels: null },
         {
           meeting: meeting + "1",
@@ -61,19 +74,29 @@ async function generate() {
     stub,
     `
  import {mock} from "node:test";
- import {readFileSync} from "node:fs";
+ import {readFileSync,writeFileSync,existsSync} from "node:fs";
  import {createHash} from "node:crypto";
- mock.module(${JSON.stringify(documents + "storage.mts")},{namedExports:{privateStorage:async()=>({})}});
+ mock.module(${JSON.stringify(documents + "storage.mts")},{namedExports:{privateStorage:async()=>({
+   async create(path,body,type){
+    if(type!=="application/json"|| !["benchmark/labels/20/","benchmark/attestations/20/"].some(prefix=>path===prefix+createHash("sha256").update(body).digest("hex")+".json"))throw Error("Unexpected write");
+    const target=path.split("/").pop();
+    if(!existsSync(target))writeFileSync(target,body,{flag:"wx"});
+   },
+   async read(path){
+    if(path.includes(process.env.FAIL_READ||"never"))return null;
+    return readFileSync(path.split("/").pop());
+   }
+ })}});
  mock.module(${JSON.stringify(documents + "archive.mts")},{namedExports:{readOriginal:async(_,m,kind)=>{
-   if(!["granicus:view=1:clip=999","granicus:view=1:clip=9991"].includes(m))throw Error("Non-test input");
-   const pdf=kind==="agenda"||m.endsWith("9991");
-   const bytes=readFileSync(pdf?"agenda.pdf":"minutes.html");
-   return {bytes,version:{contentType:pdf?"application/pdf":"text/html",sha256:createHash("sha256").update(bytes).digest("hex")}};
+   if(!["granicus:view=1:clip=20","granicus:view=1:clip=999","granicus:view=1:clip=9991"].includes(m))throw Error("Non-test input");
+   const pdf=m.endsWith("=20")||kind==="agenda"||m.endsWith("9991");
+   const bytes=readFileSync(m.endsWith("=20")&&kind==="agenda"?"synthetic.pdf":pdf?"agenda.pdf":"minutes.html");
+   return {bytes,version:{meeting:m,kind,id:kind,byteSize:bytes.length,supersedesId:null,contentType:pdf?"application/pdf":"text/html",sha256:createHash("sha256").update(bytes).digest("hex")}};
  }}});
  `,
   );
   const path = join(dir, ".benchmark/worksheet-999-blind.html");
-  const run = (args: string[]) =>
+  const run = (args: string[], failure = "", environment = "development") =>
     spawnSync(
       process.execPath,
       [
@@ -89,6 +112,8 @@ async function generate() {
         encoding: "utf8",
         env: {
           NODE_ENV: "test",
+          LEGATION_APP_ENV: environment,
+          FAIL_READ: failure,
           PATH: process.env.PATH,
           HOME: process.env.HOME,
           PLAYWRIGHT_BROWSERS_PATH: process.env.PLAYWRIGHT_BROWSERS_PATH,
@@ -120,10 +145,12 @@ async function generate() {
   const second = run(args);
   assert.equal(second.status, 0, second.stderr);
   assert.ok(readFileSync(path, "utf8") === html, "Repeated rendering changed worksheet bytes");
-  return { path, html, agenda };
+  const returned = run(["blind", "20", "--development"]);
+  assert.equal(returned.status, 0, returned.stderr);
+  return { path, html, agenda, run };
 }
 async function check() {
-  const { path, html, agenda } = await generate();
+  const { path, html, agenda, run } = await generate();
   const browser = await chromium.launch({
     executablePath: process.env.LEGATION_BENCHMARK_CHROMIUM,
   });
@@ -293,6 +320,87 @@ async function check() {
     await input("reviewer").fill("Cannot save");
     assert.match(await page.locator("#progress").innerText(), /not saved/);
     assert.deepEqual(errors, []);
+    // Entirely synthetic clip 20. Use the actual download as the CLI input.
+    const review = await ctx.newPage();
+    review.setDefaultTimeout(5000);
+    await review.goto(pathToFileURL(join(dir, ".benchmark/worksheet-20-blind.html")).href);
+    for (const [name, value] of Object.entries({
+      reviewer: "Test reviewer",
+      section: "Action",
+      number: "1",
+      title: "Synthetic request",
+      agenda: "01",
+      note: "Synthetic gap",
+    }))
+      await review.locator('[name="' + name + '"]').fill(value);
+    for (const [name, value] of Object.entries({
+      kind: "unknown",
+      match: "no",
+      outcome: "unclear",
+    }))
+      await review.locator('[name="' + name + '"]').selectOption(value);
+    const exported = review.waitForEvent("download");
+    await review.getByText("Download reviewed labels").click();
+    const body = readFileSync(await (await exported).path());
+    const data = JSON.parse(body.toString());
+    const file = join(dir, "returned.json");
+    const selection = join(dir, "benchmark/meetings.json");
+    const before = readFileSync(selection);
+    const args = ["return-blind", "20", file];
+    const save = [...args, "--attest-human-review", hash(body), "1"];
+    writeFileSync(file, body);
+    const dry = run(args);
+    assert.equal(dry.status, 0, dry.stderr);
+    assert.deepEqual(JSON.parse(dry.stdout), {
+      items: 1,
+      exportHash: hash(body),
+      minutesInference: "unresolved",
+      pinned: false,
+      stored: false,
+    });
+    assert.notEqual(run(args, "", "production").status, 0);
+    assert.notEqual(run(["return-blind", "999", file]).status, 0);
+    assert.notEqual(run([...args, "--save"]).status, 0);
+    assert.notEqual(run([...save.slice(0, -1), "2"]).status, 0);
+    const row = data.items[0];
+    for (const change of [
+      { items: [] },
+      { items: [row, row] },
+      { items: [{ ...row, key: row.key + "2" }] },
+      { items: [{ ...row, outcome: "approved" }] },
+      { items: [{ ...row, minutesTextMatches: true }] },
+      { items: [{ ...row, note: "Agenda p. 1, minutes p. 9. Synthetic" }] },
+      { items: [{ ...row, note: null }] },
+      { items: [{ ...row, verdict: "corrected" }] },
+      { method: "assisted" },
+      { meeting },
+      { extraItems: ["x"] },
+      { missingItems: ["x"] },
+      { agendaSha256: hash(agenda) },
+      { minutesSha256: hash(source) },
+      { reviewer: " " },
+      { extra: true },
+    ]) {
+      writeFileSync(file, JSON.stringify({ ...data, ...change }));
+      const invalid = run(args);
+      assert.equal(invalid.status, 1, JSON.stringify(change));
+      assert.doesNotMatch(invalid.stderr, /Test reviewer|Synthetic gap/);
+    }
+    assert.match(run(save).stderr, /Attestation/);
+    writeFileSync(file, body);
+    assert.equal(readdirSync(dir).filter((f) => f.endsWith(".json")).length, 1);
+    for (const failure of ["labels", "attestations"])
+      assert.match(run(save, failure).stderr, /readback failed/);
+    const stored = run(save);
+    assert.equal(stored.status, 0, stored.stderr);
+    assert.equal(run(save).stdout, stored.stdout);
+    const report = JSON.parse(stored.stdout);
+    assert.equal(report.stored, true);
+    assert.deepEqual(JSON.parse(readFileSync(join(dir, report.labels + ".json"), "utf8")), data);
+    const receipt = JSON.parse(readFileSync(join(dir, report.attestation + ".json"), "utf8"));
+    assert.equal(receipt.labels, report.labels);
+    assert.equal(receipt.exportHash, hash(body));
+    assert.deepEqual(readFileSync(selection), before);
   } finally {
     await browser.close();
   }

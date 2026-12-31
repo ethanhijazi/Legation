@@ -226,3 +226,9 @@ Added [future review contracts](docs/planning/review-contracts.md), 16 synthetic
 ## Owner review packet · 2026-12-31
 
 See [the owner checklist](docs/owner-review.md). Last code checkpoint `9b75460`. `pnpm format:check` passed and both Python scripts passed again. The #21 Next build and browser run passed before the later offline worksheet and editorial changes. Automatic approval review denied registry.npmjs.org access during a fresh `pnpm build` because package downloads were not authorized. The repeat build stopped during type checking and the chained shell check did not run. Standalone type checking passed. No archive, hosted or holdout verification. Next is #07.
+
+## #07 returned blind development labels · 2026-12-31
+
+See [private return instructions](docs/owner-review.md#return-clip-20-privately). `scripts/benchmark.mts return-blind 20 FILE` checks an original export against the current development PDF pair and agenda identities. An explicit digest-bound human declaration and independent count enable immutable label and receipt creation with byte readback. No automatic pin. PDF minutes remain unresolved by software. Updated worksheet page serialization and size limit, README and owner checklist.
+
+Offline checks passed with installed tools only. `node scripts/check-blind.mts` with local Chromium exercised a synthetic browser download, real CLI, synthetic PDFs, archive doubles, rejection cases, readback failures, stable retry and unchanged selection. `node node_modules/typescript/bin/tsc --noEmit`, ESLint on the three changed source files and `node node_modules/vitest/vitest.mjs run` (98 tests) passed. No registry operation, actual archive access, human review, pin change or holdout evaluation. The owner still controls acceptance and the separate evaluation protocol. Next is #07 clip 20 review.

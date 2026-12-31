@@ -263,6 +263,8 @@ LEGATION_APP_ENV=development pnpm benchmark blind 20 --development
 Open `.benchmark/worksheet-20-blind.html` locally. This mode rejects holdouts and
 already pinned meetings. Return the downloaded JSON privately for human review.
 Do not pass a blind export to the ordinary prefilled worksheet importer.
+For clip 20, follow the [private return instructions](docs/owner-review.md#return-clip-20-privately)
+to check the export before any attestation or development storage write. Pinning is separate.
 
 Only for authorized final evaluation, run:
 

@@ -13,6 +13,30 @@ pnpm benchmark:review
 3. Save a private backup before switching browsers or moving the file. If another tab changes progress, back up unsaved entries before reloading. Compare copies manually. A restore replaces entries.
 4. Check the downloaded reviewed labels privately and return them through the approved private review channel. Keep backups, labels and worksheet out of Git and Trello. Clear local progress only after verifying your copy. The ordinary save command cannot import blind labels.
 
+## Return clip 20 privately
+
+Keep the original compact download unchanged. Place it at `.benchmark/labels-20.json` in the configured private development checkout. Never commit the file. Before comparing with software, independently count every printed agenda item and verify the reviewer name, evidence and coverage. Use the same approved development settings as for generation.
+
+Run this read-only check first. It reads the existing private PDFs. It makes no archive writes.
+
+```sh
+LEGATION_APP_ENV=development node --env-file-if-exists=.env.local --use-env-proxy scripts/benchmark.mts return-blind 20 .benchmark/labels-20.json
+```
+
+Compare the reported item total to your independent count. Preserve the original and stop for adjudication on any discrepancy, including parser identity conflicts. Never change the human answer just to match a parser. Missing minutes evidence requires a mismatch and an unclear outcome. The command checks page bounds and agenda keys. It cannot establish factual support, reviewer identity or completeness by itself. PDF minutes inference stays unresolved.
+
+**Only the named human reviewer may attest**, with permission to write to the private development archive. The declaration is “I personally reviewed both PDFs blind and independently verified complete item coverage.” Replace `EXPORT_SHA256` with the exact `exportHash` from the check and `COUNT` with your independently verified count. This command creates private immutable objects.
+
+```sh
+LEGATION_APP_ENV=development node --env-file-if-exists=.env.local --use-env-proxy scripts/benchmark.mts return-blind 20 .benchmark/labels-20.json --attest-human-review EXPORT_SHA256 COUNT
+```
+
+Require `"stored":true` in the JSON result. Keep the labels and attestation hashes together privately. A failed readback may leave an unpinned object. Retry the identical command only after resolving the failure. The tool checks both byte sequences and never overwrites prior objects.
+
+**Pin separately.** After verifying the receipt and accepting the review, the owner can set only clip 20’s null `labels` in `benchmark/meetings.json` to the returned `labels` hash. Check the diff before committing. Neither the original file digest nor the attestation hash is a labels pin. Storage alone does not pass a benchmark gate.
+
+This route excludes holdouts. Before final evaluation the owner still needs to authorize the evaluator, sealed transfer and scoring procedure, including how to adjudicate missing items without exposing answers to parser development.
+
 ## Decisions still open
 
 - **#07 and #11** Keep the four reviewed pins unchanged. 1314 and 1315 share one meeting and one result per item from the part recording it. For 1332, the human label is actionable and the parser reports unknown. Review that discrepancy against broader evidence before changing rules. Reserve all three holdouts for authorized human evaluation. #12 stays gated.
