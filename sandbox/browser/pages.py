@@ -1,7 +1,7 @@
 """Static HTML components over the current synthetic allowlist."""
 from html import escape
 from urllib.parse import urlencode
-from catalog import query, STATUSES, KINDS
+from catalog import Absent, query, STATUSES, KINDS
 
 
 def card(row):
@@ -67,6 +67,7 @@ def detail(rows, notices, slug):
     votes = " ".join(cite(v) for v in r["votes"]) or "No vote details supplied."
     notice = '<p class="flag">Corrected after withdrawal. Previous details remain hidden.</p>' if r["corrected"] else ""
     return 200, r["title"], f"""<a href="/proposals">All proposals</a>
+    · <a href="/meetings/{r['date']}">Meeting {r['date']}</a>
     <h1>{escape(r['title'])}</h1>
     <div class="eyebrow">{r['kind']} · {r['stage']} · Revision {r['revision']}</div>{notice}
     <div class="grid"><section><h2>What the record says</h2>{explanation}
@@ -78,3 +79,29 @@ def detail(rows, notices, slug):
     <h2>Original wording</h2><blockquote>{cite(r['original'])}</blockquote></section>
     <aside><h2>Evidence</h2><p>Invented excerpts only. Version numbers identify local examples.</p>
     <ol>{evidence}</ol></aside></div>"""
+
+def meetings(rows, date=None):
+    groups = {}
+    for r in rows:
+        groups.setdefault(r["date"],[]).append(r)
+    sessions = {"2000-01-05": "Split session", "2000-01-04":"Regular session",
+                "2000-01-03":"Special session","2000-01-02":"Regular session"}
+    if date is None:
+        cards = ""
+        for day in sorted(groups, reverse=True):
+            cards += f"""<article><small>{sessions[day]}</small>
+            <h2><a href="/meetings/{day}">{day}</a></h2>
+            <p>{len(groups[day])} covered · {availability(groups[day])}</p></article>"""
+        return 200, "Meeting archive", '<h1>Meeting archive</h1><p>Dates group the visible examples only.</p>' + (cards or '<p>No meetings available.</p>')
+    if date not in groups:
+        raise Absent()
+    items = sorted(groups[date], key=lambda r:r["order"])
+    parts = '<p>Two parts share this agenda. Part one is silent. Part two records the withdrawal.</p>' if date=="2000-01-05" else ""
+    return 200, "Meeting "+date, f"""<a href="/meetings">Meeting archive</a>
+    <h1>{date}</h1><div class="eyebrow">{sessions[date]}</div>
+    <p>Agenda excerpts available · {availability(items)}</p>{parts}
+    <h2>In agenda order</h2>""" + "".join(card(r) for r in items)
+
+
+def availability(rows):
+    return "Minutes incomplete" if any(r["stage"]=="unknown" for r in rows) else "Minutes excerpts available"

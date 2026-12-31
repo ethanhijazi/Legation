@@ -336,3 +336,7 @@ Build the synthetic directory with URL filters and pagination. `LEGATION_BENCHMA
 ## Isolated rehearsal #24 · 2026-12-31
 
 Show citation-linked timelines and generic withdrawal notices. `LEGATION_BENCHMARK_CHROMIUM=/tmp/chromium node sandbox/browser/check.mjs` passed hidden metadata, source focus, pending minutes, accepted detail, same-profile live invalidation, direct 410 response and Back navigation with normal caching. A separate open profile needs a reload. No external sources or real publication.
+
+## Isolated rehearsal #25 · 2026-12-31
+
+Group only visible synthetic records into meeting navigation. `LEGATION_BENCHMARK_CHROMIUM=/tmp/chromium node sandbox/browser/check.mjs` passed agenda order, split record, return navigation and hidden meeting counts before acceptance and after withdrawal. Dates and session metadata are invented. No external meeting links.

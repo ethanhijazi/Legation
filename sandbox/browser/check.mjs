@@ -111,6 +111,19 @@ try {
   await fit(reader);
   await reader.getByRole("link", { name: "Source 1" }).first().click();
   assert.equal(await reader.locator(":focus").getAttribute("id"), "source-1");
+  await go("/meetings/2000-01-02", 404, reader);
+  await go("/meetings", 200, reader);
+  await fit(reader);
+  await reader.getByRole("link", { name: "2000-01-04" }).click();
+  assert.deepEqual(await reader.locator("article h2").allTextContents(), [
+    "Routine repair A",
+    "Access schedule",
+  ]);
+  await reader.getByText("Routine repair A").click();
+  await reader.getByText("Meeting 2000-01-04").click();
+  await reader.getByRole("heading", { name: "In agenda order" }).waitFor();
+  await go("/meetings/2000-01-05", 200, reader);
+  await reader.getByText(/Two parts/).waitFor();
   const initial = await ticket();
   assert.equal((await post({ ticket: initial, action: "accept" })).status(), 409);
   assert.equal(
@@ -137,6 +150,8 @@ try {
   history.setDefaultTimeout(4000);
   await go("/proposals/repair", 200, history);
   await go("/proposals", 200, history);
+  await go("/meetings/2000-01-02", 200, history);
+  await history.goBack();
   const accepted = await ticket();
   await click("Simulate missing minutes");
   await page.getByRole("button", { name: "Prepare correction" }).waitFor();
@@ -148,6 +163,9 @@ try {
     assert.doesNotMatch(await target.content(), /Repair contract|\$300|\$999|Private note/);
     await go("/proposals/repair", 410, target);
   }
+  await go("/meetings/2000-01-02", 404, history);
+  await go("/meetings", 200, history);
+  assert.doesNotMatch(await history.content(), /2000-01-02/);
   await cache.close();
   const notice = await read("?id=repair");
   assert.match(notice, /Withdrawn for review/);
