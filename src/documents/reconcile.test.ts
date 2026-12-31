@@ -2,7 +2,12 @@ import { DatabaseSync } from "node:sqlite";
 import { createHash, randomUUID } from "node:crypto";
 import { expect, test } from "vitest";
 import { archive, type DocumentVersion } from "./archive.mts";
-import { planArchive, planInventory, type DocumentVersionRow } from "./reconcile.mts";
+import {
+  verifyInventoryReadback,
+  planArchive,
+  planInventory,
+  type DocumentVersionRow,
+} from "./reconcile.mts";
 import type { Objects } from "./storage.mts";
 
 async function fixture(sequence = "AAB", clip = 900001) {
@@ -199,4 +204,45 @@ test("approved S3 translation only, including identical content on replay", asyn
   expect(planArchive(input).replayed).toBe(1);
   v.redirectUrl = "https://example.invalid" + key;
   expect(() => planArchive(input)).toThrow(/redirect/);
+});
+
+test("readback needs every pinned row and rejects stale or conflicting results", async () => {
+  const input = await fixture();
+  const inventory = { ...input, heads: input.streams, objects: input.blobs };
+  const rows = projected(input);
+  for (const subset of [[], rows.slice(0, 1)]) {
+    expect(() => verifyInventoryReadback({ ...inventory, rows: subset })).toThrow(/Incomplete/);
+  }
+  const reordered = [...rows].reverse();
+  const receipt = verifyInventoryReadback({ ...inventory, rows: reordered });
+  expect(receipt.verifiedVersions).toBe(2);
+  expect(receipt.heads).toEqual([
+    { meeting: input.meetings[0]!.external_id, kind: "minutes", id: rows[1]!.id },
+  ]);
+  expect(receipt.review).toEqual([input.meetings[0]!.external_id + "/minutes"]);
+  expect(() =>
+    verifyInventoryReadback({ ...inventory, rows: [...rows, { ...rows[1]!, id: randomUUID() }] }),
+  ).toThrow(/Unmatched/);
+  expect(() =>
+    verifyInventoryReadback({
+      ...inventory,
+      rows: rows.map((r) => ({ ...r, byte_size: r.byte_size + 1 })),
+    }),
+  ).toThrow(/Conflicting/);
+});
+
+test("readback rejects failed attempts masquerading as versions", async () => {
+  const input = await fixture("A");
+  const inventory = {
+    ...input,
+    heads: input.streams,
+    objects: input.blobs,
+    rows: projected(input),
+  };
+  const entry = input.streams[0]!.manifests[0]!;
+  input.blobs.set(
+    entry.path,
+    Buffer.from(JSON.stringify({ ...entry.version, status: "storage_failed" })),
+  );
+  expect(() => verifyInventoryReadback(inventory)).toThrow(/schema/);
 });

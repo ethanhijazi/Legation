@@ -219,3 +219,20 @@ export function planInventory(input: ArchiveInventory) {
   );
   return planArchive({ meetings: input.meetings, rows: input.rows, streams, blobs });
 }
+
+/** Compare a complete readback to the same independently pinned inventory.
+ * Replanning alone permits a valid prefix. A receipt requires every row.
+ * This checks content only and cannot attest a transaction committed. */
+export function verifyInventoryReadback(input: ArchiveInventory) {
+  const result = planInventory(input);
+  check(result.pending.length === 0, "Incomplete database readback");
+  return {
+    verifiedVersions: result.replayed,
+    review: result.review,
+    heads: input.heads.map(({ meeting, kind, expectedHead }) => ({
+      meeting,
+      kind,
+      id: expectedHead,
+    })),
+  };
+}

@@ -7,7 +7,7 @@ Updated 2026-12-31. Continuation branch `dev/legation-benchmark` starts at main 
 
 **Delegated offline work** — [Sandbox commands and evidence](sandbox/README.md). [Private browser rehearsal](sandbox/browser/README.md) now covers local review through reader withdrawal. Run `python3 -B sandbox/browser/serve.py` from the repository root. This is separate from the human benchmark. No downstream cards were moved or accepted.
 
-**Upstream #09** — [Offline reconciliation and Postgres checklist](sandbox/archive-reconciliation.md). Run `python3 -B sandbox/reconcile.py` for the disposable synthetic exercise. Real Postgres synchronization remains open.
+**Upstream #09** — [Read-only planner and readback](src/documents/reconcile.mts) · [Synthetic entry-point tests](src/documents/reconcile.test.ts) · [Optional PostgreSQL regression](supabase/tests/archive-plan.sql) · [Offline reconciliation and Postgres checklist](sandbox/archive-reconciliation.md). Run `python3 -B sandbox/reconcile.py` for the disposable synthetic exercise. Real Postgres synchronization remains open.
 
 ## Resume in a fresh checkout
 
@@ -392,3 +392,9 @@ Pass `planInventory({ meetings, rows, heads, objects })` a private in-memory Map
 Added [archive-plan.sql](supabase/tests/archive-plan.sql) as an optional test of the **current** schema, outside migrations and the default test runner. Unexecuted here. From `supabase/` only on an empty disposable PostgreSQL 17 cluster with the [documented setup](supabase/README.md), run `psql -X -v ON_ERROR_STOP=1 -f tests/run.sql -f tests/archive-plan.sql`. The first file bootstraps persistent synthetic fixtures. Discard the cluster afterward. The second checks client and backend privileges, the specific recurring-hash constraint failure, rollback of the intermediate revision, retry readback and stable evidence. This does not validate the proposed schema or hosted roles. Do not apply either test to a hosted database.
 
 `node_modules/.bin/vitest run src/documents src/discovery` passed 26 tests. Targeted Prettier passed. `python3 -B -m unittest discover -s sandbox -p 'test_reconcile*.py'` passed 16 SQLite checks including rollback. No changes to cards or acceptance. Await disposable PostgreSQL and review of stream identity and recurring hashes before any writer.
+
+## #09 complete readback · 2026-12-31
+
+Starting at `af6edb1`, added `verifyInventoryReadback` and tests. A valid prefix can yield a plan but never a complete readback. Supply the same independently pinned heads and original objects to both functions. Only replace rows with the complete readback. A matching receipt verifies snapshot equality only. It cannot confirm commit, permissions, freshness or independent source completeness.
+
+`node_modules/.bin/vitest run src/documents src/discovery` passed 28 tests. `node_modules/.bin/tsc --noEmit --incremental false`, ESLint and Prettier on the changed document modules passed. No writer or deployment. Next run the PostgreSQL regression above in a disposable cluster, review stream keys against authorized development data and validate the separate recurring-content proposal before any integration. #07 still needs human evidence.
