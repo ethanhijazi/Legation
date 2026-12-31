@@ -205,3 +205,12 @@ made the main region a focus target and bounded enlarged header and hero content
 and passed pnpm shell:check. Covered 320/390/1280px, 100% and 200% text, keyboard skip and
 detail navigation, four preview states, anonymous reviewer denial, and production-mode
 absence of fixture links, records and states. Screen-reader and Safari checks remain open.
+
+## Editorial practice · #14 · 2026-12-31
+
+Expanded docs/neutrality-and-publication.md and summary-v1.schema.json. Added
+docs/reviewer-practice.json and scripts/check-editorial.py. All five offline Python
+test groups passed with jsonschema 4.26.0, including 15 paired wording exercises,
+stage citations, unknown markers and mismatched versions. Both valid and unsupported
+wording can be structurally valid. No factual accuracy or publication decision was made.
+Ethan still reviews the rubric. No human benchmark records were used.
