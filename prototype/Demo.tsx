@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
+import { examples } from "./examples";
 import { BrandMark } from "../src/components/BrandMark";
 import { Landscape } from "../src/components/Landscape";
 import { Directory } from "../src/reader/Directory";
@@ -21,7 +22,7 @@ const nav = [
 const guide = [
   [
     "Spot the mismatch",
-    "The draft says $900. The invented minutes support a $300 cap. Approval stays blocked until the draft is corrected.",
+    "Only the cap item is hidden during review. The draft says $900. The invented minutes support a $300 cap. Approval stays blocked until the draft is corrected.",
     "Load corrected draft",
   ],
   [
@@ -65,7 +66,7 @@ function Demo({ tour }: { tour: Tour }) {
   useEffect(() => {
     const title = document.querySelector("h1");
     if (title) {
-      const target = document.querySelector<HTMLElement>(".guide h2") ?? title;
+      const target = document.querySelector<HTMLElement>(".guide h2, .tour") ?? title;
       target.tabIndex = -1;
       target.focus({ preventScroll: true });
       document.title = title.innerText + " · Legation · Synthetic";
@@ -80,7 +81,33 @@ function Demo({ tour }: { tour: Tour }) {
       : path;
   const index = Math.max(0, step);
   const frame = tour.steps[index]!;
-  const catalog = step < 0 ? tour.start : frame.catalog;
+  const snapshot = step < 0 ? tour.start : frame.catalog;
+  const catalog = { ...snapshot, items: [...snapshot.items, ...examples] };
+  const stops = [
+    [
+      tour.id,
+      "Compare the original proposal and the adopted motion. Expand the timeline evidence to see the change.",
+      "See a discussion with no action",
+    ],
+    [
+      "trail",
+      "The minutes say no action was taken. Compare this with a meeting where the minutes are unavailable.",
+      "See an unknown outcome",
+    ],
+    [
+      "garden",
+      "An agenda tells us what was scheduled. Without minutes we cannot say whether it passed.",
+      "See a routine report",
+    ],
+    [
+      "report",
+      "An informational report can be recorded without a vote. Next, rewind the spending cap to a blocked draft.",
+      "Try mock review",
+    ],
+  ] as const;
+  const stop = stops.findIndex(([id]) => path === "item/" + id);
+  const nextStop = stops[stop + 1];
+  const touring = query === "tour=1" && stop >= 0 && step < 0;
   const approval = frame.view.status === "pending_review" && !frame.view.blocked;
   const [title, note, action] = guide[index]!;
   const review = path === "review";
@@ -97,6 +124,11 @@ function Demo({ tour }: { tour: Tour }) {
         <a className="primary" href="#directory">
           Browse proposals <span aria-hidden="true">→</span>
         </a>
+        {step < 0 && (
+          <a className="tourLink" href={link + "?tour=1"}>
+            Take a guided tour
+          </a>
+        )}
       </div>
       <Landscape />
     </section>
@@ -170,6 +202,20 @@ function Demo({ tour }: { tour: Tour }) {
         </>
       ) : (
         <main className="wrap content">
+          {touring && (
+            <section className="tour" aria-label="Guided tour">
+              <div>
+                <p className="kicker">Guided tour · {stop + 1} of 4</p>
+                <p>{stops[stop]![1]}</p>
+              </div>
+              <div>
+                <a href={nextStop ? "#item/" + nextStop[0] + "?tour=1" : "#review"}>
+                  {stops[stop]![2]} →
+                </a>
+                <a href="#home">Exit tour</a>
+              </div>
+            </section>
+          )}
           {step >= 0 && (
             <p className="resume">
               Mock review · {title} <a href="#review">Return to review →</a>
@@ -186,7 +232,10 @@ function Demo({ tour }: { tour: Tour }) {
           ) : path === "method" ? (
             <Methodology catalog={catalog} />
           ) : (
-            <h1>Page unavailable</h1>
+            <>
+              <h1>Page unavailable</h1>
+              <a href="#home">Return home</a>
+            </>
           )}
         </main>
       )}

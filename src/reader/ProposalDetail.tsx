@@ -74,8 +74,16 @@ export function ProposalDetail({
                   <References sources={c.evidence} subject={readable(c.label)} />
                 </section>
               ))}
-              {!item.adopted && <p>Adopted wording is unavailable.</p>}
-              <h2>Not specified in the available records</h2>
+              {!item.adopted && (
+                <p className="notice">
+                  {item.stage === "no_action"
+                    ? "The minutes explicitly record no action. No motion was adopted."
+                    : item.minutes === "missing"
+                      ? "Minutes are missing. The agenda alone cannot establish what happened."
+                      : "Adopted wording is unavailable."}
+                </p>
+              )}
+              {item.unknowns.length > 0 && <h2>Not specified in the available records</h2>}
               <ul>
                 {item.unknowns.map((key) => (
                   <li key={key}>{readable(key)}</li>

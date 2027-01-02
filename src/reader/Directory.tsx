@@ -31,7 +31,8 @@ export function ItemCard({ item }: { item: ReaderItem }) {
       </h3>
       <p>{item.explanation}</p>
       <div className="recordFoot">
-        {readable(item.kind)}
+        <span>{readable(item.kind)}</span>
+        <a href={"#meeting/" + item.meeting}>View meeting</a>
         {item.correctedOn && " · Corrected " + item.correctedOn}
       </div>
     </article>

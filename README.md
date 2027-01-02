@@ -37,7 +37,11 @@ That is the design. **Version 0.1 is still in development and has not been relea
 
 ## Private clickable prototype
 
-[Download the prototype ZIP](docs/Legation-prototype.zip) and extract it. Open **Legation.html** directly in a desktop browser. Keep it private. Everything in it is invented, including the reviewer exercise. If your browser blocks local files, use the loopback launcher from the repository root with Node 24, the existing pnpm dependencies and Poppler installed.
+[Download the prototype ZIP](docs/Legation-prototype.zip) and extract it. Open **Legation.html** directly in a desktop browser. Keep it private. Everything in it is invented, including the reviewer exercise. Choose **Take a guided tour** to compare four examples. Only the spending cap runs through the mock review lifecycle. The shuttle discussion, library update and garden proposal are display fixtures.
+
+**Mac fallback.** With Python 3 installed, open Terminal in the extracted folder and run `python3 -I launch.py`. Open the printed local link. The launcher serves only the adjacent HTML on loopback. Stop with Control-C.
+
+**Developer build.** From the repository root with Node 24, existing pnpm dependencies and Poppler installed, run
 
 ```sh
 LEGATION_APP_ENV=development LEGATION_FIXTURE_MODE=true node scripts/build-prototype.mts --serve
@@ -45,13 +49,13 @@ LEGATION_APP_ENV=development LEGATION_FIXTURE_MODE=true node scripts/build-proto
 
 Open the printed 127.0.0.1 link on the same computer. Stop with Ctrl+C. Omit `--serve` to generate just `.prototype/Legation.html`. No local environment file, sign-in, provider or database is needed.
 
-1. Choose **Browse proposals**, search for `cap`, set the stage to approved and apply filters. Open **Meeting archive**, then the date and item. Expand evidence in the timeline to compare the $400 proposal and $300 adopted cap.
-2. **Mock review** rewinds this single invented item to an earlier blocked draft. Load the correction, inspect the claims, check the comparison box and simulate approval. Open the reader record.
+1. Choose **Browse proposals**, search for `cap`, set the stage to approved and apply filters. Choose **View meeting** on the result and open the item. Expand evidence in the timeline to compare the $400 proposal and $300 adopted cap.
+2. **Mock review** rewinds the cap item to an earlier blocked draft. Load the correction, inspect the claims, check the comparison box and simulate approval. Open the reader record.
 3. Return to review and withdraw it. Check the old link, search and meeting list. Prepare a replacement and review it again to restore the record with a correction date. **Reset prototype** restores the opening example. Reload clears the in-memory exercise. Search terms appear in browser history, so use invented text only.
 
 The [builder](scripts/prototype-data.mts) runs the [offline lifecycle](docs/planning/integration-matrix.md) ahead of time. The browser steps through the resulting reader and reviewer views. All six synthetic states are in the file. This walkthrough exercises no live authentication, release authority or persistence. It has no Next.js route. Do not upload the HTML to a website.
 
-Run `LEGATION_BENCHMARK_CHROMIUM=/usr/bin/chromium node scripts/check-prototype.mts` with the local browser path adjusted as needed. This regenerates the file, compares its bytes to the loopback response, tests both screen sizes and saves screenshots under `.prototype/`.
+Run `LEGATION_BENCHMARK_CHROMIUM=/usr/bin/chromium node scripts/check-prototype.mts` with the local browser path adjusted as needed. This regenerates the file, compares its bytes to the loopback response, tests both screen sizes and saves screenshots under `.prototype/`. To verify a packaged copy, extract the ZIP into `.prototype/extracted/` and repeat the check with `--extracted`. This tests the bundled Python launcher and HTML without rebuilding.
 
 ## Local Setup
 

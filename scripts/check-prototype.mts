@@ -28,7 +28,12 @@ for (const overrides of [
   assert.equal(result.status, 1);
   assert.match(result.stderr, /Local development or test fixtures only/);
 }
-const child = spawn(process.execPath, args, { env, stdio: ["ignore", "pipe", "inherit"] });
+const extracted = process.argv.includes("--extracted");
+const child = spawn(
+  extracted ? "python3" : process.execPath,
+  extracted ? ["-I", ".prototype/extracted/launch.py"] : args,
+  { env, stdio: ["ignore", "pipe", "inherit"] },
+);
 try {
   let url = "";
   for await (const line of createInterface({ input: child.stdout })) {
@@ -40,8 +45,16 @@ try {
   assert(url);
   const response = await fetch(url);
   assert.equal(response.headers.get("cache-control"), "private, no-store");
-  const html = readFileSync(".prototype/Legation.html", "utf8");
+  const html = readFileSync(
+    extracted ? ".prototype/extracted/Legation.html" : ".prototype/Legation.html",
+    "utf8",
+  );
   assert.equal(await response.text(), html);
+  assert.doesNotMatch(
+    html,
+    /<(?:script|iframe|img|link|source)\b[^>]*(?:src|href)\s*=|@import\s|url\(\s*["']?https?:/i,
+  );
+  assert.match(html, /default-src 'none'/);
   assert.doesNotMatch(
     html,
     /reviewerId|jsxDEV|approvalId|revisionHash|SUPABASE_SERVICE_ROLE_KEY|GEMINI_API_KEY|TRIGGER_SECRET_KEY/,
@@ -74,8 +87,22 @@ try {
       await p.locator(".hero").waitFor();
       await fit();
       await p.screenshot({ path: ".prototype/home-" + width + ".png" });
+      await click(".tourLink");
+      for (const phrase of [
+        "Motion adopted",
+        "explicitly record no action",
+        "Minutes are missing",
+        "Monthly library circulation report",
+      ]) {
+        await p.getByText(phrase, { exact: false }).first().waitFor();
+        await fit();
+        assert(await p.locator(".tour").evaluate((el) => document.activeElement === el));
+        await click(".tour a");
+      }
+      await button("Approval blocked").waitFor();
+      await button("Reset prototype").click();
       await click(".hero a");
-      await p.getByLabel("Search records").fill("missing");
+      await p.getByLabel("Search records").fill("unmatched-term");
       await button("Apply filters").click();
       await p.getByText(/No records on this page/).waitFor();
       await p.getByLabel("Search records").fill("cap");
@@ -104,7 +131,11 @@ try {
       await p.screenshot({ path: ".prototype/review-" + width + ".png" });
       const hidden = async () => {
         await click("nav a[href='#directory']");
-        await p.getByText("No records available yet.").waitFor();
+        await p.getByText("3 matching records", { exact: false }).waitFor();
+        assert.equal(await p.locator("article").count(), 3);
+        await p.getByLabel("Search records").fill("cap");
+        await button("Apply filters").click();
+        await p.getByText(/No records on this page/).waitFor();
         assert.equal(await p.locator("article").count(), 0);
         assert.doesNotMatch(await p.locator("body").innerText(), /\$900|\$300/);
         await mock();
@@ -134,6 +165,12 @@ try {
       await hidden();
       await approve();
       await p.getByText(/Corrected on/).waitFor();
+      await p.goto(url + "#directory?stage=invalid");
+      await p.getByText(/Invalid filters/).waitFor();
+      await click("main [role=alert] a");
+      await p.locator("select[name=stage]").selectOption("no_action");
+      await button("Apply filters").click();
+      await p.getByText(/2 matching records/).waitFor();
       await click("nav a[href='#method']");
       await p.getByRole("heading", { name: "Methodology and coverage" }).waitFor();
       await button("Reset prototype").click();

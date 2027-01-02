@@ -32,6 +32,7 @@ export const stages = [
   "scheduled",
   "amended",
   "deferred",
+  "no_action",
   "withdrawn",
   "approved",
   "rejected",

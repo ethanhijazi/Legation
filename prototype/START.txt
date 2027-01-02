@@ -1,0 +1,17 @@
+LEGATION  /  PRIVATE WALKTHROUGH
+
+Extract the ZIP. Open Legation.html in a browser and choose Take a guided tour.
+If local HTML is blocked, open Terminal in the extracted folder on a Mac
+with Python 3 installed and run
+
+    python3 -I launch.py
+
+Open the printed local link on the same computer. Stop with Control-C.
+No account, internet connection or additional Python packages are required.
+
+Explore four invented items. Open the evidence in the decision timeline.
+In Mock review, correct the cap, compare the amounts, simulate approval,
+withdraw the item and check its old link. Review the replacement to restore it.
+
+Refresh to clear the exercise. Use only invented search terms because your
+browser can keep search text in its history. Nothing is published or sent.

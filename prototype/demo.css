@@ -167,3 +167,61 @@ footer button {
   vertical-align: middle;
   accent-color: var(--amber);
 }
+.tourLink {
+  display: inline-block;
+  margin: 1rem 0 0 1rem;
+  font-weight: 600;
+  padding: 0.65rem 0;
+}
+.tour {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.35rem;
+  background: var(--surface);
+  border-left: 4px solid var(--amber);
+  margin-bottom: 1.4rem;
+}
+.tour p {
+  max-width: 52ch;
+}
+.tour a {
+  display: block;
+  padding: 0.65rem 0;
+}
+.tour a:first-child {
+  font-weight: 650;
+}
+.reader summary:hover {
+  color: var(--navy);
+  text-decoration: underline;
+}
+.detail aside.record {
+  align-self: start;
+}
+.reader .recordFoot {
+  gap: 0.5rem;
+}
+@media (max-width: 760px) {
+  .tour {
+    display: block;
+  }
+  .tourLink {
+    margin: 0.45rem 0 0;
+    display: block;
+  }
+  .reader nav {
+    gap: 0.4rem 1rem;
+  }
+  .reader .record {
+    padding: 1rem;
+  }
+  .reader .split {
+    gap: 1rem;
+  }
+  .hero .land {
+    margin-top: -1rem;
+    pointer-events: none;
+  }
+}

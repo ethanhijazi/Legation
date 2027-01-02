@@ -27,9 +27,10 @@ export function Methodology({ catalog }: { catalog: Catalog }) {
       </p>
       <h2>Drafts and review</h2>
       <p>
-        A script stands in for an AI drafting service here. Automated checks compare citations and
-        selected facts. People still need to check context and wording. All review decisions here
-        are simulated.
+        The spending cap example uses a scripted draft. The shuttle, library and garden entries are
+        invented display examples outside that review process. Automated checks compare citations
+        and selected facts. People still need to check context and wording. All review decisions
+        here are simulated.
       </p>
       <h2>Why some items appear on Home</h2>
       <p>
