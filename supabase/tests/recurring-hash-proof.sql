@@ -4,24 +4,7 @@
 begin;
 set local lock_timeout = '3s';
 set local statement_timeout = '10s';
-do $$
-begin
-  if current_setting('listen_addresses') <> ''
-     or (select count(*) from legation.document_versions) <> 1
-     or not exists (
-       select from legation.document_versions d join legation.meetings m on m.id = d.meeting_id
-       where d.id = '00000000-0000-0000-0000-000000000002'
-       and m.external_id = 'synthetic:clip:0' and d.external_id = 'synthetic:agenda'
-       and d.kind = 'agenda' and d.sha256 = repeat('0',64) and d.supersedes_id is null)
-    then raise exception 'Expected socket-only synthetic fixture'; end if;
-end $$;
-
--- Candidate DDL only. The existing FK, successor uniqueness and evidence UUIDs stay intact.
-alter table legation.document_versions
-  drop constraint document_versions_meeting_id_external_id_sha256_key;
-create index proof_content_lookup on legation.document_versions (meeting_id, external_id, sha256);
-create unique index proof_one_root on legation.document_versions (meeting_id, external_id, kind)
-  where supersedes_id is null;
+\ir occurrence-indexes.inc
 
 set local role anon;
 do $$
@@ -84,7 +67,7 @@ begin
   begin
     insert into legation.document_versions
       (meeting_id, external_id, kind, source_url, content_type, sha256, byte_size, retrieved_at)
-      select meeting_id, external_id, kind, source_url, content_type, repeat('c',64), 1, retrieved_at
+      select meeting_id, 'synthetic:alias', kind, source_url, content_type, repeat('c',64), 1, retrieved_at
       from legation.document_versions where id = a;
     raise exception 'Duplicate root accepted';
   exception when unique_violation then
@@ -108,6 +91,18 @@ begin
       from legation.document_versions where id = a;
     raise exception 'Cross-stream link accepted';
   exception when foreign_key_violation then null; end;
+
+  -- Attachments do not adopt the agenda/minutes recurrence policy.
+  begin
+    insert into legation.document_versions
+      (meeting_id, external_id, kind, source_url, content_type, sha256, byte_size, retrieved_at)
+      select meeting_id, 'synthetic:attachment', 'attachment', source_url, content_type, sha256, 1, retrieved_at
+      from legation.document_versions where id in (a,again);
+    raise exception 'Repeated attachment hash accepted';
+  exception when unique_violation then
+    get stacked diagnostics failed = constraint_name;
+    if failed <> 'proof_attachment_hash' then raise; end if;
+  end;
 
   -- Force a collision after one successful append. Neither row may survive.
   begin
@@ -138,6 +133,7 @@ do $$
 begin
   if (select count(*) from legation.document_versions) <> 1
     or to_regclass('legation.proof_one_root') is not null
+    or to_regclass('legation.proof_attachment_hash') is not null
     or to_regclass('legation.proof_content_lookup') is not null
     or not exists (select from pg_constraint where conrelid='legation.document_versions'::regclass
       and pg_get_constraintdef(oid)='UNIQUE (meeting_id, external_id, sha256)')

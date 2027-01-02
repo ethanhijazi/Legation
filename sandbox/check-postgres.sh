@@ -3,8 +3,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 local_docker() { docker --host unix:///run/docker.sock "$@"; }
+if [[ $# -gt 1 || ( $# -eq 1 && $1 != --adapter ) ]]; then exit 2; fi
+tag=$(cat /proc/sys/kernel/random/uuid)
 image=$(local_docker image inspect postgres:17 --format '{{.Id}}')
-container=$(local_docker run --pull=never --rm -d --network none \
+container=$(local_docker run --pull=never --rm -d --network none --label "legation.fixture=$tag" \
   --tmpfs /var/lib/postgresql/data:rw,size=256m -e POSTGRES_HOST_AUTH_METHOD=trust \
   "$image" -c listen_addresses='')
 trap 'local_docker stop -t 3 "$container" >/dev/null' EXIT
@@ -17,11 +19,22 @@ for ((i=0;i<60;i++)); do
 done
 inside pg_isready -U postgres
 tar cf - supabase/tests/{bootstrap,items,access,reviewers,run,archive-plan,recurring-hash-proof}.sql \
-  supabase/migrations/20261230000{1,2,3,4}00_*.sql supabase/seed.sql | inside tar xf - -C /tmp
+  supabase/tests/occurrence-indexes.inc supabase/migrations/20261230000{1,2,3,4}00_*.sql supabase/seed.sql | inside tar xf - -C /tmp
 sql -c 'show server_version' -f /tmp/supabase/tests/run.sql -f /tmp/supabase/tests/archive-plan.sql
 echo 'Baseline, role checks, recurring hash rejection and atomic retry passed'
 sql -f /tmp/supabase/tests/recurring-hash-proof.sql
 echo 'Proposed occurrence schema and rollback passed'
+
+if [[ ${1:-} == --adapter ]]; then
+  # Only this short-lived container needs the indexes across multiple connections.
+  sql <<'SQL'
+begin;
+\i /tmp/supabase/tests/occurrence-indexes.inc
+commit;
+SQL
+  node scripts/test-archive-adapter.mts "$container" "$tag"
+  exit 0
+fi
 
 # Original schema restored. Two clients use the same synthetic lock key.
 # Wait for actual SQL readback instead of estimating an overlap with sleeps.

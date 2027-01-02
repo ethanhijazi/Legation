@@ -1,54 +1,12 @@
-import { DatabaseSync } from "node:sqlite";
+import { fixture } from "./reconcile.fixture.mts";
 import { createHash, randomUUID } from "node:crypto";
 import { expect, test } from "vitest";
-import { archive, type DocumentVersion } from "./archive.mts";
 import {
   verifyInventoryReadback,
   planArchive,
   planInventory,
-  type DocumentVersionRow,
+  planSyntheticOccurrences,
 } from "./reconcile.mts";
-import type { Objects } from "./storage.mts";
-
-async function fixture(sequence = "AAB", clip = 900001) {
-  const db = new DatabaseSync(":memory:");
-  const blobs = new Map<string, Buffer>();
-  const manifests: { path: string; version: DocumentVersion }[] = [];
-  const storage: Objects = {
-    async read(key) {
-      return blobs.get(key) ?? null;
-    },
-    async create(path, body) {
-      if (blobs.has(path)) throw Error("overwrite");
-      blobs.set(path, body);
-      if (path.startsWith("versions/"))
-        manifests.unshift({ path, version: JSON.parse(body.toString()) });
-    },
-  };
-  const meeting = "granicus:view=1:clip=" + clip;
-  const kind = "minutes" as DocumentVersion["kind"];
-  const url = "https://co-comal-tx.granicus.com/MinutesViewer.php?view_id=1&clip_id=" + clip;
-  let expectedHead = "";
-  try {
-    for (const label of sequence) {
-      const result = await archive(db, storage, { meeting, kind, url }, async () => ({
-        body: Buffer.from("<p>Synthetic Comal Commissioners Court minutes " + label + "</p>"),
-        mime: "text/html",
-        resolvedUrl: url,
-        retrievedAt: "2000-01-01T00:00:00.000Z",
-      }));
-      expectedHead = result.version.id;
-    }
-  } finally {
-    db.close();
-  }
-  return {
-    meetings: [{ id: randomUUID(), source_id: "granicus-view-1", external_id: meeting }],
-    rows: [] as DocumentVersionRow[],
-    streams: [{ meeting, kind, expectedHead, manifests }],
-    blobs,
-  };
-}
 
 function projected(input: Parameters<typeof planArchive>[0]) {
   return planArchive(input).pending.map((row) => ({ ...row, object_path: "sha256/" + row.sha256 }));
@@ -245,4 +203,28 @@ test("readback rejects failed attempts masquerading as versions", async () => {
     Buffer.from(JSON.stringify({ ...entry.version, status: "storage_failed" })),
   );
   expect(() => verifyInventoryReadback(inventory)).toThrow(/schema/);
+});
+
+test("proposed recurrence is confined to the two synthetic streams and forbids adjacent repeats", async () => {
+  const f = await fixture("AABAA");
+  const inventory = { ...f, heads: f.streams, objects: f.blobs };
+  expect(() => planInventory(inventory)).toThrow(/Recurring/);
+  const plan = planSyntheticOccurrences(inventory);
+  expect(plan.pending).toHaveLength(3);
+  const outside = await fixture("ABA", 900003);
+  expect(() =>
+    planSyntheticOccurrences({ ...outside, heads: outside.streams, objects: outside.blobs }),
+  ).toThrow(/fixture/);
+  const [last, middle] = f.streams[0]!.manifests;
+  f.blobs.set(
+    last!.path,
+    Buffer.from(
+      JSON.stringify({
+        ...last!.version,
+        sha256: middle!.version.sha256,
+        objectPath: middle!.version.objectPath,
+      }),
+    ),
+  );
+  expect(() => planSyntheticOccurrences(inventory)).toThrow(/Adjacent/);
 });

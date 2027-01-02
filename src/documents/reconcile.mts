@@ -68,6 +68,9 @@ function instant(value: string) {
 
 /** Entire batch fails on any conflict. No I/O, credentials or execution capability. */
 export function planArchive(snapshot: ArchiveSnapshot) {
+  return plan(snapshot, false);
+}
+function plan(snapshot: ArchiveSnapshot, syntheticOccurrences: boolean) {
   check(snapshot.streams.length, "Empty selection");
   const pending: Insert[] = [];
   const existing = new Map(snapshot.rows.map((row) => [row.id, row]));
@@ -105,6 +108,7 @@ export function planArchive(snapshot: ArchiveSnapshot) {
     );
     const hashes = new Set<string>();
     let previous: string | null = null;
+    let priorHash: string | undefined;
     let adding = false;
     while (entries.size) {
       const path: string = prefix + (previous ?? "first") + ".json";
@@ -121,7 +125,9 @@ export function planArchive(snapshot: ArchiveSnapshot) {
       check(v.id === v.id.toLowerCase() && !ids.has(v.id), "Duplicate or noncanonical UUID");
       ids.add(v.id);
       verify(v, snapshot.blobs);
-      check(!hashes.has(v.sha256), "Recurring content blocked by current schema");
+      if (syntheticOccurrences) check(priorHash !== v.sha256, "Adjacent duplicate occurrence");
+      else check(!hashes.has(v.sha256), "Recurring content blocked by current schema");
+      priorHash = v.sha256;
       hashes.add(v.sha256);
       const row: Insert = {
         id: v.id,
@@ -192,6 +198,26 @@ export interface ArchiveInventory {
 }
 
 export function planInventory(input: ArchiveInventory) {
+  return inventoryPlan(input, false);
+}
+
+// Test-only entry for the disposable PostgreSQL occurrence proposal. No runtime
+// flag, environment setting or input field changes the current schema behavior.
+export function planSyntheticOccurrences(input: ArchiveInventory) {
+  check(
+    input.heads.length <= 2 &&
+      input.objects.size <= 64 &&
+      input.rows.length <= 32 &&
+      input.heads.every(
+        (h) =>
+          h.kind === "minutes" &&
+          ["granicus:view=1:clip=900001", "granicus:view=1:clip=900002"].includes(h.meeting),
+      ),
+    "Outside occurrence fixture",
+  );
+  return inventoryPlan(input, true);
+}
+function inventoryPlan(input: ArchiveInventory, syntheticOccurrences: boolean) {
   const streams = input.heads.map(({ meeting, kind, expectedHead }) => ({
     meeting,
     kind,
@@ -217,7 +243,7 @@ export function planInventory(input: ArchiveInventory) {
     [...blobs.keys()].every((path) => referenced.has(path)),
     "Unreferenced blob",
   );
-  return planArchive({ meetings: input.meetings, rows: input.rows, streams, blobs });
+  return plan({ meetings: input.meetings, rows: input.rows, streams, blobs }, syntheticOccurrences);
 }
 
 /** Compare a complete readback to the same independently pinned inventory.
