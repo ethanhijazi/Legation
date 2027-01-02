@@ -81,7 +81,18 @@ export function extract(version: DocumentVersion, bytes: Buffer) {
 }
 export type Extraction = ReturnType<typeof extract>;
 
-// Inputs are UTF-16 offsets in normalized document text (one newline between parts).
+// Preserve original code units. Never repair malformed input or expand a citation.
+const graphemes = new Intl.Segmenter("und", { granularity: "grapheme" });
+function checkBoundaries(text: string, start: number, end: number) {
+  if (!text.isWellFormed() || text.includes("\0")) throw Error("Invalid Unicode citation text");
+  const segments = graphemes.segment(text);
+  for (const offset of [start, end]) {
+    if (offset !== text.length && segments.containing(offset)?.index !== offset)
+      throw Error("Citation splits a grapheme");
+  }
+}
+
+// Inputs are zero-based, half-open UTF-16 offsets in normalized document text (one newline between parts).
 export function cite(result: Extraction, charStart: number, charEnd: number) {
   if (result.status !== "extracted") throw Error("Extraction requires review");
   const part = result.parts.find((p) => charStart >= p.start && charEnd <= p.start + p.text.length);
@@ -110,6 +121,8 @@ export function cite(result: Extraction, charStart: number, charEnd: number) {
   }
   const rawStart = rawOffset(a),
     rawEnd = rawOffset(b - 1) + 1;
+  checkBoundaries(part.text, a, b);
+  checkBoundaries(part.raw, rawStart, rawEnd);
   const excerpt = part.text.slice(a, b);
   if (part.raw.slice(rawStart, rawEnd).replace(/\s+/gu, " ") !== excerpt)
     throw Error("Unresolvable citation");

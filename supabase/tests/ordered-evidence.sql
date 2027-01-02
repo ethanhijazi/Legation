@@ -81,8 +81,42 @@ insert into proof.source
  join legation.document_versions d on d.id=s.version and d.meeting_id=s.meeting
    and d.kind=s.kind and d.sha256=s.sha;
 
+-- Test-only conversion for a part-local [start,end) in UTF-16 code units.
+-- PostgreSQL UTF8 counts Unicode scalar values. Grapheme validation stays in cite().
+create function pg_temp.slice_utf16(body text, lo int, hi int) returns text
+language plpgsql strict immutable as $$
+declare
+  units bigint := 0; points int := 0; first_point int; ch text;
+begin
+  if lo>=0 and hi>lo then
+    for ch in select regexp_split_to_table(body,'') loop
+      if units=lo then first_point:=points; end if;
+      units:=units+case when ascii(ch)>65535 then 2 else 1 end;
+      points:=points+1;
+      if units=hi and first_point is not null then
+        return substring(body from first_point+1 for points-first_point);
+      end if;
+      exit when units>=hi;
+    end loop;
+  end if;
+  raise exception 'Invalid UTF-16 boundary' using errcode='P1010';
+end $$;
+
+do $$
+declare bounds int[];
+begin
+  if current_setting('server_encoding')<>'UTF8' then raise exception 'Expected UTF8'; end if;
+  if pg_temp.slice_utf16('📍Café 👩🏽‍💻東京',2,15) is distinct from 'Café 👩🏽‍💻'
+    then raise exception 'Unicode conversion mismatch'; end if;
+  foreach bounds slice 1 in array array[[0,1],[1,2],[-1,2],[0,3],[2,2],[2,0]] loop
+    begin
+      perform pg_temp.slice_utf16('📍',bounds[1],bounds[2]);
+      raise exception 'Invalid offset accepted';
+    exception when sqlstate 'P1010' then null; end;
+  end loop;
+end $$;
+
 -- Validate a complete ordered quote against the independently bound extraction.
--- SQL substring offsets are safe here only for these ASCII fixtures.
 create function pg_temp.store(candidate jsonb) returns void language plpgsql as $$
 declare
  b jsonb; r jsonb; i jsonb; s proof.source; page jsonb; pos int; prev_end int; prev_page int;
@@ -117,11 +151,10 @@ begin
      select value into page from jsonb_array_elements(s.layout)
        where value->'pageNumber'=r->'pageNumber' and value->'sectionLabel'=r->'sectionLabel'
          and value->'htmlStart'=r->'htmlStart';
-     if page is null or start_at<(page->>'start')::int or end_at>(page->>'start')::int+length(page->>'text')
-       or substring(page->>'text' from start_at-(page->>'start')::int+1 for end_at-start_at) is distinct from r->>'excerpt'
-       or (r->>'rawEnd')::int>length(page->>'raw')
-       or regexp_replace(substring(page->>'raw' from (r->>'rawStart')::int+1
-            for (r->>'rawEnd')::int-(r->>'rawStart')::int),'[[:space:]]+',' ','g') is distinct from r->>'excerpt'
+     if page is null or pg_temp.slice_utf16(page->>'text',start_at-(page->>'start')::int,
+          end_at-(page->>'start')::int) is distinct from r->>'excerpt'
+       or regexp_replace(pg_temp.slice_utf16(page->>'raw',(r->>'rawStart')::int,
+            (r->>'rawEnd')::int),'[[:space:]]+',' ','g') is distinct from r->>'excerpt'
        then raise exception 'Unresolvable range' using errcode='P1010'; end if;
      insert into legation.evidence_spans(id,document_version_id,parser_version,page_number,section_label,char_start,char_end,excerpt)
        values ((r->>'id')::uuid,s.version,s.parser,(r->>'pageNumber')::int,r->>'sectionLabel',start_at,end_at,r->>'excerpt');

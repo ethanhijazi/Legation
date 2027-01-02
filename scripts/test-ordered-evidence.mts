@@ -14,7 +14,7 @@ const agenda = pdf([
   "          onto the next page and begins on October 1, 2027.\nWORKSHOP AGENDA:\n    1.    Reports by Staff on items of interest.",
 ]);
 const minutes = Buffer.from(
-  "<html><body><h1>Synthetic Comal County Commissioners Court minutes.</h1><table><tr><td>Invented attendance register</td></tr></table><p>Additional test text for synthetic extraction only.</p></body></html>",
+  "<html><body><h1>Synthetic Comal County Commissioners Court minutes.</h1><table><tr><td>📍  Invented   Café Cafe\u0301 👩🏽‍💻 東京 register</td></tr></table><p>Additional test text for synthetic extraction only.</p></body></html>",
 );
 const objects = new Map<string, Buffer>();
 const docs = [agenda, agenda, minutes].map((bytes, i) => {
@@ -112,7 +112,14 @@ const bundles = plan.items.flatMap((i, index) => {
 });
 const html = bindExtraction(inventory, docs[2]!.input);
 const section = html.text.parts.find((p) => p.sectionLabel === "Table 1")!;
-const ref = html.resolve(cite(html.text, section.start, section.start + section.text.length));
+const quoted = "Invented Café Cafe\u0301 👩🏽‍💻 東京";
+const start = section.start + section.text.indexOf(quoted);
+const ref = html.resolve(cite(html.text, start, start + quoted.length));
+assert.equal(ref.excerpt, quoted);
+assert.equal(
+  section.raw.slice(ref.rawStart, ref.rawEnd),
+  quoted.replace("Invented ", "Invented   "),
+);
 const excerpt = {
   id: randomUUID(),
   item: null,

@@ -141,3 +141,37 @@ test("routes damaged PDFs to review", () => {
   const bytes = Buffer.from("%PDF-1.7\nbroken\n%%EOF");
   expect(extract(fixture(bytes, true), bytes).status).toBe("needs_review");
 });
+
+test("citations preserve UTF-16 coordinates, raw spacing and distinct Unicode spellings", () => {
+  const text = "Café Cafe\u0301 👩🏽‍💻 東京";
+  const result = html(body.replace("Example &amp;   sample", "📍   " + text));
+  const part = result.parts[1]!;
+  const start = part.start + part.text.indexOf(text);
+  const ref = cite(result, start, start + text.length);
+  expect(ref.excerpt).toBe(text);
+  expect(ref.charEnd - ref.charStart).toBe(text.length);
+  expect(ref.rawStart).toBe(part.raw.indexOf(text));
+  expect(part.raw.slice(ref.rawStart, ref.rawEnd)).toBe(text);
+  expect([...part.text.slice(0, start - part.start)].length).toBe(start - part.start - 1);
+});
+
+test.each(["📍", "e\u0301", "👩🏽‍💻", "🇲🇽"])("rejects both boundaries inside %s", (cluster) => {
+  const result = html(body.replace("Example", cluster));
+  const part = result.parts[1]!;
+  const start = part.start + part.text.indexOf(cluster);
+  expect(cite(result, start, start + cluster.length).excerpt).toBe(cluster);
+  for (let offset = 1; offset < cluster.length; offset++) {
+    expect(() => cite(result, start, start + offset)).toThrow(/grapheme/);
+    expect(() => cite(result, start + offset, start + cluster.length)).toThrow(/grapheme/);
+  }
+});
+
+test("a corrupted raw or normalized string cannot silently become a replacement character", () => {
+  for (const field of ["text", "raw"] as const) {
+    const result = html(body);
+    const part = result.parts[1]!;
+    const start = part.start + part.text.indexOf("Example");
+    part[field] = part[field].replace("Example", "\ud800xample");
+    expect(() => cite(result, start, start + 7)).toThrow(/Unicode/);
+  }
+});
