@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 local_docker() { docker --host unix:///run/docker.sock "$@"; }
-if [[ $# -gt 1 || ( $# -eq 1 && $1 != --adapter ) ]]; then exit 2; fi
+if [[ $# -gt 1 || ( $# -eq 1 && $1 != --adapter && $1 != --evidence ) ]]; then exit 2; fi
 tag=$(cat /proc/sys/kernel/random/uuid)
 image=$(local_docker image inspect postgres:17 --format '{{.Id}}')
 container=$(local_docker run --pull=never --rm -d --network none --label "legation.fixture=$tag" \
@@ -19,11 +19,18 @@ for ((i=0;i<60;i++)); do
 done
 inside pg_isready -U postgres
 tar cf - supabase/tests/{bootstrap,items,access,reviewers,run,archive-plan,recurring-hash-proof}.sql \
-  supabase/tests/occurrence-indexes.inc supabase/migrations/20261230000{1,2,3,4}00_*.sql supabase/seed.sql | inside tar xf - -C /tmp
+  supabase/tests/occurrence-indexes.inc supabase/tests/{ordered-evidence,no-action-compatibility}.sql \
+  supabase/migrations/20261230000{1,2,3,4}00_*.sql supabase/seed.sql | inside tar xf - -C /tmp
 sql -c 'show server_version' -f /tmp/supabase/tests/run.sql -f /tmp/supabase/tests/archive-plan.sql
 echo 'Baseline, role checks, recurring hash rejection and atomic retry passed'
 sql -f /tmp/supabase/tests/recurring-hash-proof.sql
 echo 'Proposed occurrence schema and rollback passed'
+
+if [[ ${1:-} == --evidence ]]; then
+  node scripts/test-ordered-evidence.mts | sql
+  sql -f /tmp/supabase/tests/no-action-compatibility.sql
+  exit 0
+fi
 
 if [[ ${1:-} == --adapter ]]; then
   # Only this short-lived container needs the indexes across multiple connections.
