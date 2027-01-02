@@ -4,7 +4,7 @@ Run `node_modules/.bin/vitest run src/reader/record-lifecycle.test.tsx` with the
 
 | Boundary | Exercised offline | Still required before live use |
 | --- | --- | --- |
-| #09–11 archive and evidence | Four planned versions, complete readback, extraction pins, section-aware item identity and resolution of every visible claim and timeline range | Disposable PostgreSQL testing, ordered span storage, private human labels and item acceptance |
+| #09–11 archive and evidence | Four planned versions, complete readback, extraction pins, section-aware item identity and resolution of every visible claim and timeline range. [Disposable PostgreSQL 17.12](../../sandbox/check-postgres.sh) baseline, rollback-only recurrence proof and baseline contention passed | Schema decision, concurrent adapter tests, ordered span storage, private human labels and item acceptance |
 | #12–13 decision and jobs | Two-part synthetic decision, five committed memory receipts, explicit no action and missing minutes | Approved source authority, no-action representation, durable leases and recovery |
 | #15–16 drafts and validation | Scripted v1 output with a cited but incorrect $900 cap fails review. The corrected draft distinguishes a $400 proposal and $300 adopted cap. | Broader semantic review, authenticated version storage, provider privacy and cost controls |
 | #17–19 review and correction | Mock authorization, version locks, withdrawal, identical replacement requiring fresh review and separate simulated release | Live session checks, transactional invalidation, private audit and independent release authority |

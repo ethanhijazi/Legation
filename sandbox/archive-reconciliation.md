@@ -1,10 +1,10 @@
 # #09 archive reconciliation rehearsal
 
-**Status · offline design only.** No Postgres importer was found in the current application or scripts. The local archive writer already handles downloads, attempts and private object verification. Do not duplicate it. This exercise models only the missing step from a complete manifest inventory to document version rows. It never writes items, opens the private archive or executes repository migrations.
+**Status · offline design only.** No Postgres importer was found in the current application or scripts. The local archive writer already handles downloads, attempts and private object verification. Do not duplicate it. The Python exercise models only the missing step from a complete manifest inventory to document version rows. It never writes items, opens the private archive or executes repository migrations.
 
 ## Owner check now
 
-From the repository root on `dev/legation-benchmark`, use Python 3.12 with its standard SQLite module. No account, environment file, package install, server or database address is needed.
+From the repository root on `dev/legation-clickable`, use Python 3.12 with its standard SQLite module. No account, environment file, package install, server or database address is needed.
 
 ```sh
 python3 -B sandbox/reconcile.py
@@ -64,12 +64,23 @@ The blob key is the digest. The revision identity is the manifest UUID. Fetch at
 
 **Compatibility and risk.** Audit duplicate roots, orphaned chains, dependent constraints and callers using hash-based conflict targets or single-row hash lookups first. Review locking and index-build costs. Existing citations need no reassignment. Indexes alone do not enforce immutability, adjacency or complete chains. Restrict writes to an append-only transaction path. Once repeated hashes exist the old uniqueness constraint cannot be restored without losing valid history. Stop ingestion and use a forward fix if needed. Do not delete occurrences or retarget citations for rollback.
 
-**Next action after review gates.** Once the development inventory, stream identity, schema decision and access gates below are approved, reproduce the four cases on a separately authorized disposable Postgres clone of the current migrations, including two concurrent writers and pre-existing citation rows. Verify readback and failure rollback before proposing a reviewed migration and development-only adapter. Keep #07 and #11 acceptance separate. An offline proof authorizes neither hosted writes nor any change to historical labels.
+## Disposable PostgreSQL verification · 2027-01-02
+
+Run `bash sandbox/check-postgres.sh` from the repository root on Linux with Bash 4+, a local Docker socket and an **already cached** `postgres:17` image. The [runner](check-postgres.sh) inspects the local image ID before starting a new container, forbids pulls, disables networking and TCP listening, uses temporary memory for the database and removes the container on exit. It accepts no database address or credentials. It copies only the named SQL fixtures, migrations and synthetic seed. Never run the SQL on a hosted database.
+
+Verified on PostgreSQL 17.12 with cached image ID `sha256:4b444e65387d720c34e85ca9a6ae6b1c232d0d02d23f874dbaf8779a34c35359`. Each phase used the same fresh database with stop-on-error.
+
+1. [Standard tests](../supabase/tests/run.sql) and [archive regression](../supabase/tests/archive-plan.sql) passed. The existing hash constraint rejected the second A, the failed batch left no B, and a B-only retry preserved the original evidence reference. The regression rolled back.
+2. [Temporary proposal](../supabase/tests/recurring-hash-proof.sql) tested the two index changes above and a single-stream observation helper. Five observations yielded three UUIDs with a shared A object path. A deliberately older timestamp on the last A verified predecessor ordering. Duplicate roots, forks, cross-stream predecessors, stale expected heads and a conflicting UUID failed. The conflicting batch left the three-row chain intact. Anonymous read, authenticated deletion and service-role update were denied. After rollback the original constraint and seed row remained and both proposed indexes were gone.
+3. With the **original schema restored**, one connection staged B under a transaction advisory lock. A second connection failed to take the same lock and saw only A. After the first committed, a retry acquired the lock and saw B with the evidence still on A. Only this synthetic commit persisted until container teardown.
+
+**Limits and next decision.** The lock key is fixed for one invented stream. The concurrency probe checks cooperative exclusion on the baseline, not concurrent writes under the proposed indexes. The helper models observations, not untrusted manifest import or replay. The indexes alone cannot reject adjacent repeated bytes, multiple disconnected cycles or an incomplete inventory. No live role parity, durability, migration safety or hosted access is established. Keep the planner's recurring-hash refusal. Before a migration, review the stream key, lock ordering, dependency and duplicate-root audit, and forward recovery policy. Then test concurrent imports against an isolated copy of the approved candidate with full immutable-row comparisons, including equal and conflicting UUID replays.
 
 ## Next session checklist
 
 - [ ] Compare the live branch, handoff and Trello #05, #06, #08 and #09 prerequisites. Resolve the document-key convention and recurring-hash policy. Check archive inventory permissions and role boundaries without printing credentials.
-- [ ] Run the two offline commands above. In a separately authorized disposable Postgres environment, test actual migrations, generated columns, UUID and timestamp handling, foreign keys, grants and RLS. Exercise two writers, duplicate roots, divergent heads, failed readback and atomic rollback with synthetic rows only.
+- [x] Verify the baseline SQL, rollback-only recurring-hash proposal and baseline lock contention in disposable PostgreSQL with synthetic records.
+- [ ] Verify the actual adapter under contention and fail closed on incomplete readback before evaluating a development write path.
 - [ ] Only after those checks and explicit development authorization, implement a private read-only reconciliation report first. Restrict it to an approved development allowlist, never holdouts. Compare counts and source versions with an independent inventory. No live sync command exists today. Review a separate guarded transaction path before any development writes.
 - [ ] For #10 and #11, require each evidence span to resolve to its exact imported document UUID, parser version, location and meeting. Verify the section-aware key `(meeting_id, section_key, item_number)` from [the section migration](../supabase/migrations/20261230000300_item_sections.sql). Keep ambiguous or revised identities unresolved as [the parser](../src/parsing/items.mts) requires. A new manifest does not authorize remapping old items or approving a decision.
 - [ ] Keep #07 human labels, the #11 classification discrepancy and sealed evaluation separate from database parity. No actual #12 work, hosted change, polling or publication follows from this rehearsal.
