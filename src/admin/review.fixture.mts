@@ -25,5 +25,5 @@ export async function reviewFixture() {
     action: "approve-simulation" as const,
     reason: "context-checked" as const,
   });
-  return { initial, auth, current, inspect, approve, draft, flow };
+  return { initial, auth, current, inspect, approve, draft, flow, decision, receipt };
 }

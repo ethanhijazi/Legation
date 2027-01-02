@@ -1,0 +1,169 @@
+:root {
+  --font-serif: Georgia;
+  --font-sans: system-ui;
+  --font-mono: "Courier New";
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+a,
+footer button {
+  color: var(--navy);
+  text-underline-offset: 0.22em;
+}
+button {
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.masthead a,
+.hero a.primary {
+  text-decoration: none;
+}
+.hero a.primary {
+  color: var(--limestone);
+}
+a.primary:hover,
+button.primary:enabled:hover {
+  background: #274976;
+}
+.ribbon {
+  padding: 0.52rem 4%;
+  text-align: center;
+  font-weight: 600;
+  font-size: 0.84rem;
+  color: var(--amber-text);
+  background: var(--amber-wash);
+  border-top: 3px solid var(--amber);
+}
+nav a:last-child[href="#review"] {
+  background: var(--navy-wash);
+  padding-inline: 0.9rem;
+  border-radius: 0.3rem;
+}
+.content {
+  padding-top: 2rem;
+}
+.content h2 {
+  margin-top: 1.6rem;
+}
+.content h2 + p,
+.record p,
+.heading p,
+.reading p,
+.detail p {
+  margin-top: 0.6rem;
+}
+.hero p.kicker {
+  font-weight: 700;
+}
+.hero h1 {
+  font-size: clamp(2.4rem, 5vw, 4rem);
+}
+.content h1:focus {
+  outline: none;
+}
+.reader .notice {
+  margin-block: 1.4rem;
+}
+.guide,
+.resume {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.guide {
+  margin-top: 1.6rem;
+  padding: clamp(1.1rem, 3vw, 2.2rem);
+  border-radius: 0.8rem;
+  background: var(--navy);
+  color: var(--limestone);
+}
+.guide h2 {
+  font:
+    600 2rem/1.15 Georgia,
+    serif;
+  margin: 0.5rem 0;
+}
+.guide p {
+  max-width: 55ch;
+}
+.guide .kicker,
+.guide a {
+  color: var(--limestone);
+}
+.guide a {
+  display: inline-block;
+  padding-top: 0.8rem;
+}
+.guide button {
+  display: block;
+  width: 100%;
+  background: var(--limestone);
+  color: var(--navy);
+}
+.guide button:enabled:hover {
+  background: var(--amber-wash);
+}
+.guide button:disabled {
+  background: transparent;
+  cursor: not-allowed;
+  color: var(--amber-wash);
+}
+.guide :focus-visible {
+  outline-color: var(--limestone);
+}
+.resume {
+  margin-bottom: 1.2rem;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 1rem;
+}
+.reviewQueue .heading {
+  margin-bottom: 0;
+}
+.reviewQueue h1 {
+  font-size: 2.35rem;
+}
+footer button {
+  background: transparent;
+  text-decoration: underline;
+  padding: 0.6rem 0;
+}
+@media (max-width: 760px) {
+  .bar nav {
+    gap: 0.1rem 0.8rem;
+  }
+  .guide > div:last-child {
+    width: 100%;
+  }
+  .hero .land {
+    width: 58%;
+    margin-top: 0.25rem;
+  }
+  .content {
+    padding-top: 1.3rem;
+  }
+  .ribbon {
+    font-size: 0.76rem;
+  }
+}
+.guide label {
+  display: block;
+  margin-bottom: 0.8rem;
+  cursor: pointer;
+}
+.guide input {
+  width: 1.15rem;
+  height: 1.15rem;
+  vertical-align: middle;
+  accent-color: var(--amber);
+}

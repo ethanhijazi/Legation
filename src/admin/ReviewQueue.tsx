@@ -126,9 +126,11 @@ function Actions({ view, onAction }: { view: ReviewView; onAction?: Handle }) {
 }
 export function ReviewQueue({
   entries,
+  controls,
   onAction,
 }: {
   entries: readonly ReviewView[];
+  controls?: (view: ReviewView) => React.ReactNode;
   onAction?: Handle;
 }) {
   return (
@@ -170,7 +172,7 @@ export function ReviewQueue({
               <p className="record">Draft and evidence withheld.</p>
             )}
             <aside aria-label={"Review draft " + (i + 1)}>
-              <Actions view={v} onAction={onAction} />
+              {controls ? controls(v) : <Actions view={v} onAction={onAction} />}
               <CorrectionHistory history={v.history} />
             </aside>
           </div>

@@ -21,6 +21,8 @@
     "benchmark": "node --use-env-proxy scripts/benchmark.mts",
     "benchmark:review": "node --env-file-if-exists=.env.local --use-env-proxy scripts/benchmark.mts blind 20 --development",
     "shell:check": "node scripts/check-shell.mts",
+    "prototype": "node scripts/build-prototype.mts",
+    "prototype:check": "node scripts/check-prototype.mts",
     "benchmark:check": "node scripts/check-blind.mts",
     "smoke:dev": "node --env-file-if-exists=.env.local scripts/smoke-dev.mts",
     "test:watch": "vitest",

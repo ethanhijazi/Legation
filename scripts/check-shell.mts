@@ -155,6 +155,11 @@ async function publicPages(page: Page, url: string) {
   await page.getByRole("link", { name: "Read item" }).click();
   await page.waitForURL(url + "/proposals/example");
   await page.getByText("Outcome unknown").waitFor();
+  await page.getByRole("link", { name: "Meetings", exact: true }).click();
+  await page.waitForURL(url + "/meetings");
+  await page.getByRole("link", { name: /View sample item/ }).click();
+  await page.waitForURL(url + "/proposals/example");
+  await page.getByText("Outcome unknown").waitFor();
   assert.equal(await page.locator("main button, main form").count(), 0);
   for (const [state, text] of [
     ["loading", "Loading records"],

@@ -21,22 +21,24 @@ export function highlights(items: readonly ReaderItem[]) {
   ).items.slice(0, 3);
 }
 
-export function ReaderHome({ catalog }: { catalog: Catalog }) {
+export function ReaderHome({ catalog, intro }: { catalog: Catalog; intro?: React.ReactNode }) {
   const items = catalog.availability === "ready" ? catalog.items : [];
   const selected = highlights(items);
   const recent = directory(items, new URLSearchParams()).items.slice(0, 3);
   return (
     <section className="reader">
-      <header className="heading">
-        <p className="kicker">Legation · Synthetic rehearsal</p>
-        <h1>Comal County meeting records</h1>
-        <p>Compare the original proposal with the motion recorded in the minutes.</p>
-        <nav aria-label="Explore">
-          <a href="#directory">All proposals</a>
-          <a href="#meetings">Meeting archive</a>
-          <a href="#method">Methodology and coverage</a>
-        </nav>
-      </header>
+      {intro ?? (
+        <header className="heading">
+          <p className="kicker">Legation · Synthetic rehearsal</p>
+          <h1>Comal County meeting records</h1>
+          <p>Compare the original proposal with the motion recorded in the minutes.</p>
+          <nav aria-label="Explore">
+            <a href="#directory">All proposals</a>
+            <a href="#meetings">Meeting archive</a>
+            <a href="#method">Methodology and coverage</a>
+          </nav>
+        </header>
+      )}
       <Coverage availability={catalog.availability} />
       {catalog.availability === "ready" && (
         <>
